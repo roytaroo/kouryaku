@@ -143,3 +143,5 @@
 - RPG（`site/js/rpg_plus.js`）：本文の単語を色分け（未定着のターゲット＝黄色、定着＝薄い点線、ほかの難しめの語＝青い点線）。訳を押すと日本語訳・全単語の意味（RPG_GLOSS）・用法のポイント（RPG_POINTS の正規表現）を出す。訳／次へ／ログは本文の下の独立したボタン。ログは直近40行。上に物語の進み具合（章のクリア数）のゲージ。
 - RPG_GLOSS（`site/js/rpg_gloss.js`）は `node site/tools/make_gloss.js <ejdict の lib/data>` で自動生成。辞書はパブリックドメインの EJDict-hand（npm の ejdict@1.4.2 に入っている）。物語の文を足したら作り直す。
 - Museに問題データを全部送る：記録タブの「英単語1500／古文単語317／政経945問」。ファイルで共有、できなければコピー。
+- 聞き流し（`site/js/listen.js`、勉強タブ「聞き流し」）：テスト版。1つの audio で「英語→間→日本語」を順番に再生、間は無音0.5秒ファイルのくり返し。チャレンジ（ピコン→英語→回答時間→日本語）。Media Session でロック画面操作。定着語は除外、間違いノート優先の重みづけ、再生履歴は S.game.listen[id]=[通常回数,チャレンジ回数,最後の時刻]。
+  音声は `minecraft/private/audio/<番号>_en.mp3・_ja.mp3`（git管理外）。いまは `site/tools/make_audio.py` が espeak-ng で作った仮の10語。本番はだいきのPCで Piper（英語）＋VOICEVOX（日本語）で作り直す予定。全部入れると約20MBなので、data.enc に入れず Supabase の非公開ストレージに置く案。

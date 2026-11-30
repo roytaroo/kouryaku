@@ -17,7 +17,7 @@ SITE = pathlib.Path(__file__).resolve().parent
 ROOT = SITE.parent
 PRIVATE = ROOT / "minecraft" / "private"
 OUT = PRIVATE / "site_out" / "index.html"
-JS = ["core", "voxel", "chars", "yokai_extra", "home", "timer", "grammar_q", "learn", "grammar_kobun", "kanji", "grammar_more", "kanji_rush", "kanji_rush2", "yokai_ui", "pass", "record", "fit", "rpg_story", "rpg_story2", "rpg", "game_data", "game_data2", "rpg_story3", "rpg_story4", "rpg_story5", "mon_lines", "rpg_story6", "rpg_side", "game", "rpg_gloss", "rpg_plus", "missions", "autotime", "extras", "main"]
+JS = ["core", "voxel", "chars", "yokai_extra", "home", "timer", "grammar_q", "learn", "grammar_kobun", "kanji", "grammar_more", "kanji_rush", "kanji_rush2", "yokai_ui", "pass", "record", "fit", "rpg_story", "rpg_story2", "rpg", "game_data", "game_data2", "rpg_story3", "rpg_story4", "rpg_story5", "mon_lines", "rpg_story6", "rpg_side", "game", "rpg_gloss", "rpg_plus", "missions", "autotime", "listen", "extras", "main"]
 PART12_MAX = 1500
 
 
@@ -69,6 +69,13 @@ def load_faces(name="rpg_face"):
     return {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted(d.glob("*.webp"))} if d.exists() else {}
 
 
+def load_audio():
+    """聞き流しの音声（minecraft/private/audio/<番号>_en.mp3 など。site/tools/make_audio.py で作る）"""
+    import base64
+    d = PRIVATE / "audio"
+    return {p.stem: "data:audio/mpeg;base64," + base64.b64encode(p.read_bytes()).decode() for p in sorted(d.glob("*.mp3"))} if d.exists() else {}
+
+
 def load_game_art():
     """王道RPGの絵（ぴぽやさんの素材。minecraft/private/pipoya）"""
     import base64
@@ -106,6 +113,7 @@ def main():
     js += "const RPG_FACE = " + json.dumps(load_faces()) + ";\nconst RPG_FOE = " + json.dumps(load_faces("rpg_foe")) + ";\n"
     js += "const GAME_ART = " + json.dumps(load_game_art()) + ";\n"
     js += "const IJIN_IMG = " + json.dumps(load_faces("ijin")) + ";\n"
+    js += "const AUDIO_PACK = " + json.dumps(load_audio()) + ";\n"
     js += "const RPG_MON = " + json.dumps(load_pngs("rpg_mon")) + ";\nconst RPG_ITEM = " + json.dumps(load_pngs("rpg_item")) + ";\n"
     js += "const TARGET_WORDS = " + json.dumps(words, ensure_ascii=False, separators=(",", ":")) + ";\n"
     js += "\n".join((SITE / "js" / f"{n}.js").read_text(encoding="utf-8") for n in JS)

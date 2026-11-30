@@ -139,7 +139,7 @@
 
 <!-- ===== 勉強 ===== -->
 <section class="view" id="v-learn" hidden>
-  <div class="seg" id="learnSeg"><button type="button" data-t="words">英単語</button><button type="button" data-t="kobun">古文</button><button type="button" data-t="seikei">政経</button><button type="button" data-t="cloze">穴埋め</button><button type="button" data-t="grammar">文法</button><button type="button" data-t="kanji">漢字</button><button type="button" data-t="miss">間違い</button></div>
+  <div class="seg" id="learnSeg"><button type="button" data-t="words">英単語</button><button type="button" data-t="kobun">古文</button><button type="button" data-t="seikei">政経</button><button type="button" data-t="cloze">穴埋め</button><button type="button" data-t="grammar">文法</button><button type="button" data-t="kanji">漢字</button><button type="button" data-t="miss">間違い</button><button type="button" data-t="listen">聞き流し</button></div>
   <div id="lt-words" class="view">
     <div class="card" id="wStartBox">
       <div class="eyebrow" id="wEyebrow"></div>
@@ -180,6 +180,16 @@
       <p class="note" style="margin:0">授業を見たら「確認問題」で8問。8割で合格、点は自動で記録される。別の問題集の点は「手で記録」でも入れられる。</p><ul class="units" id="units-jh"></ul></div>
     <div class="card gcard"><div class="head"><div><div class="eyebrow">スタサプ</div><h2>ハイレベル英文法</h2></div><span class="note" id="gsum-hl"></span></div><ul class="units" id="units-hl"></ul></div>
   </div>
+  <div id="lt-listen" class="view" hidden><div class="card" id="listenBox"></div>
+    <details class="card fold"><summary class="head"><div><div class="eyebrow">聞き流し</div><h2>設定</h2></div></summary>
+      <form id="listenSet" class="form ls-form">
+        <label>単語の選び方<select class="field" name="src"><option value="miss">間違いノート優先</option><option value="unknown">まだ見ていない語優先</option><option value="all">定着していない語からランダム</option></select></label>
+        <label>英語と日本語の間<select class="field" name="gap"><option value="1">1秒</option><option value="1.5">1.5秒</option><option value="2">2秒</option><option value="3">3秒</option></select></label>
+        <label>チャレンジの頻度<select class="field" name="freq"><option value="5">5語に1回</option><option value="10">10語に1回</option><option value="15">15語に1回</option><option value="20">20語に1回</option></select></label>
+        <label>チャレンジの回答時間<select class="field" name="ans"><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="6">6秒</option></select></label>
+        <label>定着した語の復習<select class="field" name="review"><option value="0">混ぜない</option><option value="30">30語に1語</option><option value="50">50語に1語</option><option value="100">100語に1語</option></select></label>
+        <label>音量（PC向け。iPhoneは本体のボタンで）<input type="range" name="vol" min="0.2" max="1" step="0.1"></label>
+      </form></details></div>
   <div id="lt-miss" class="view" hidden><div class="card" id="missBox"></div></div>
   <div id="lt-other" class="view" hidden>
     <div class="card">

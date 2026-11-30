@@ -148,6 +148,7 @@ function markClear() {
   const rr = renderRecord; renderRecord = function () { rr(); renderWeek(); };
   const rl = renderLearn; renderLearn = function () {
     rl(); const m = learnTab === "miss"; $("lt-miss").hidden = !m; if (m) renderMiss();
+    const ls = learnTab === "listen"; $("lt-listen").hidden = !ls; if (ls && typeof renderListen === "function") renderListen();
     // 漢字タブ：文法の画面を借りて、漢字のカードだけ出す
     const kj = learnTab === "kanji", g = learnTab === "grammar";
     if (kj) { $("lt-grammar").hidden = false; renderGrammar(); renderGQ(); }

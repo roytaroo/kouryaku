@@ -1018,3 +1018,15 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
 .g-prog span{position:relative;font-size:10px;font-weight:800;color:#fff;padding-left:10px;line-height:18px;text-shadow:0 1px 2px #000}
 .rpg-prog-g{display:grid;gap:4px}
 .rpg-prog-g span{font-size:12px;font-weight:800;color:var(--muted)}
+
+/* 聞き流し */
+.ls-now{display:grid;justify-items:center;gap:6px;padding:22px 12px;border-radius:18px;background:linear-gradient(160deg,#1b2350,#2a3a8f);color:#fff;text-align:center}
+.ls-now b{font-size:34px;font-weight:900;letter-spacing:.02em}
+.ls-now .ls-ja{font-size:17px;font-weight:700;color:#ffe9a8;min-height:1.4em}
+.ls-now.idle b{font-size:22px}.ls-now.idle .ls-ja{font-size:13px;color:#cfd8ff;font-weight:600}
+.ls-now.chal{background:linear-gradient(160deg,#ff8a3d,#ff4f5e)}
+.ls-tag{font-size:11px;font-weight:900;background:#fff;color:#ff4f5e;border-radius:999px;padding:2px 10px}
+.ls-ctl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:12px}
+.ls-ctl .ls-main{font-size:18px;padding:16px}
+.ls-form{display:grid;gap:10px}
+.ls-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
