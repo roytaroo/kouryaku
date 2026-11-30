@@ -225,3 +225,22 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-muse
 
 /* ---- 総ざらい：まだ定着していない語を全部、1語2秒で回す（前日の詰め込み用） ---- */
 document.addEventListener("click", e => { if (e.target.closest("[data-sweep]") && ready()) startWords(deckOfTab(), "sweep"); });
+
+/* ---- Museに問題データを全部送る（英単語・古文単語・政経）。ファイルで共有、だめならコピー ---- */
+function museList(kind) {
+  const strip = h => String(h || "").replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/\{|\}/g, "").replace(/&amp;/g, "&").trim();
+  const known = st => n => (((st && st.w) || {})[n] || [])[0] >= 3 ? "済" : (((st && st.w) || {})[n] || [])[2] > 0 ? "苦手" : "";
+  if (kind === "en") { const k = known(S.words); return { name: "target1900.txt", text: "ターゲット1900（Part1〜2）全" + TW.length + "語。形式：番号｜単語｜読み｜意味｜状態（済＝定着、苦手＝間違えたことあり）\n" + TW.map(w => [w[2], w[0], w[5] || "", w[1], k(w[2])].join("｜")).join("\n") }; }
+  if (kind === "ko") { const k = known(S.kobun); return { name: "kobun315.txt", text: "重要古文単語 全" + KO.length + "語。形式：番号｜古語｜漢字｜品詞｜意味｜状態\n" + KO.map(w => [w.n, w.word, w.kanji || "", w.pos || "", w.mean.map(strip).join(" / "), k(w.n)].join("｜")).join("\n") }; }
+  const k = known(S.seikei);
+  return { name: "seikei.txt", text: "政経 一問一答 全" + SQA.length + "問。形式：単元｜問題｜答え｜状態\n" + SQA.map(q => [q.unit, q.q, q.a, k(q.id)].join("｜")).join("\n") +
+    "\n\n政経 4択演習 全" + SQZ.length + "問。形式：単元｜問題｜選択肢｜正解番号｜解説\n" + SQZ.map(q => [q.unit, q.q, String(q.sel).replace(/\n/g, " "), q.ans, q.ex || ""].join("｜")).join("\n") };
+}
+async function sendListToMuse(kind) {
+  if (!ready()) return;
+  const { name, text } = museList(kind), head = "これは私の受験勉強アプリの問題データ（" + name + "）です。覚えておいて、これからのクイズや復習に使ってください。「苦手」の語を優先してください。\n\n";
+  try { const f = new File([head + text], name, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: head.trim() }); toast("共有した。Muse（Meta AI）を選べばOK"); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(head + text); toast("コピーした（" + Math.round(text.length / 1000) + "千字）。Museに貼って送って"); sfx("ok"); }
+  catch (e) { toast("コピーできなかった。もう一度押して"); }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-muselist]"); if (b) sendListToMuse(b.dataset.muselist); });

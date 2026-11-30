@@ -189,7 +189,8 @@ function gTalkResolve() {
 function gTalkNext() {
   const T = G.talk, n = T.nodes[T.i];
   if (n && n.flag) G.st.flags[n.flag] = 1;
-  T.i++; T.ja = false; gTalkResolve();
+  if (typeof rpgLogPush === "function") rpgLogPush(n);
+  T.i++; T.ja = false; G.showLog = false; gTalkResolve();
   const m = T.nodes[T.i];
   if (!m) { const done = T.done; G.talk = null; G.mode = "walk"; gRenderPanel(); gOver(); if (done) done(); return; }
   if (m.battle) { const key = GBOSS_OF[m.battle.name]; T.i++; return gBattle([key], () => { gTalkResolve(); G.mode = "talk"; gRenderPanel(); gOver(); }); }
@@ -358,6 +359,7 @@ function gTextBox(n, ja) {
 }
 function gRenderPanel() {
   const P = $("gPanel"); if (!P || !G) return; let h = "";
+  if (typeof gTopProgress === "function") gTopProgress();
   $("gGold").textContent = G.st.gold + "G";
   if (G.mode === "walk") {
     h = `<div class="g-ctrl"><div class="g-pad">${["up", "left", "right", "down"].map(d => `<button type="button" class="g-d ${d}" data-dir="${d}" aria-label="${d}"></button>`).join("")}<span class="g-c"></span></div>
@@ -366,6 +368,7 @@ function gRenderPanel() {
     const T = G.talk, n = T.nodes[T.i];
     if (n && n.choice) h = `<div class="g-win"><div class="g-head"><span class="g-name">${T.ja ? "選択" : "Choice"}</span><button type="button" class="g-tr${T.ja ? " on" : ""}" data-g="tr">訳</button></div><p class="g-q">${esc(T.ja ? n.choice.ja : n.choice.en)}</p>
       <div class="g-list">${n.opts.map((o, k) => `<button type="button" data-g="opt" data-k="${k}">▶ ${esc(T.ja ? o.ja : o.en)}</button>`).join("")}</div></div>`;
+    else if (G.showLog) h = rpgLogHtml();
     else if (n) h = gTextBox(n, T.ja);
   } else if (G.mode === "battle") h = gBattlePanel();
   else if (G.mode === "shop") h = gShopPanel();
@@ -442,6 +445,8 @@ function gClick(e) {
   if (k === "menu") return gOpenMenu();
   if (k === "tr") { e.stopPropagation(); G.talk.ja = !G.talk.ja; sfx("tap"); return gRenderPanel(); }
   if (k === "next") return gTalkNext();
+  if (k === "log") { G.showLog = true; sfx("tap"); return gRenderPanel(); }
+  if (k === "logclose") { G.showLog = false; return gRenderPanel(); }
   if (k === "opt") { const n = G.talk.nodes[G.talk.i], o = n.opts[Number(v)]; if (o.flag) st.flags[o.flag] = 1; G.talk.i = G.talk.nodes.findIndex(x => x.label === o.go); G.talk.ja = false; gTalkResolve(); sfx("ok"); return gRenderPanel(); }
   // 戦闘
   if (G.mode === "battle" && G.B) {

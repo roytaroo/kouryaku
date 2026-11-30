@@ -108,7 +108,7 @@ function renderRPG() {
 function rpgGameHtml(st) {
   const g = S.rpg && S.rpg.game, lead = g && g.party && g.party[0];
   const where = g && GMAPS[g.map] ? GMAPS[g.map].ja : "";
-  return rpgScene("cg_train", `<div class="rpg-title"><b>Aster Ⅰ</b><span>王道RPG　物語はすべて英語</span></div>`, "rpg-cover") + `<div class="rpg-box rpg-start">
+  return rpgScene("cg_train", `<div class="rpg-title"><b>Aster Ⅰ</b><span>王道RPG　物語はすべて英語</span></div>`, "rpg-cover") + `<div class="rpg-box rpg-start">${g && typeof rpgProgHtml === "function" ? rpgProgHtml() : ""}
     ${g ? `<div class="rpg-save"><span>${esc(where)}</span><span>レン Lv${lead ? lead.lv : 1}</span><span>${g.gold} G</span></div><button type="button" class="big-btn" data-r="gplay">つづきから</button>${rpgNewOk ? `<p class="note" style="margin:0;color:var(--seal)">はじめからにすると、今の冒険のデータ（レベル・装備・進み具合）は消える。本当にいい？</p><div class="row"><button type="button" class="btn" data-r="gnew" style="border-color:var(--seal);color:var(--seal)">消してはじめから</button><button type="button" class="btn ghost" data-r="gnewcancel">やめる</button></div>` : `<button type="button" class="btn" data-r="gnew">はじめから</button>`}` : `<button type="button" class="big-btn" data-r="gnew">冒険をはじめる</button>`}
     <button type="button" class="linkbtn" data-r="novel">物語だけ読む</button></div>`;
 }
