@@ -6063,7 +6063,7 @@ function renderListen() {
     : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語 → 間 → 日本語 を流しつづける。ときどき「ピコン」でチャレンジ。")}</span></div>`;
   const ctl = `<div class="ls-ctl"><button type="button" class="big-btn ls-main" data-ls="${playing ? "pause" : "play"}">${playing ? "一時停止" : LS.state === "pause" ? "再開" : "再生"}</button>
     <button type="button" class="btn" data-ls="skip"${c ? "" : " disabled"}>次の語</button><button type="button" class="btn" data-ls="stop"${LS.state === "stop" ? " disabled" : ""}>停止</button></div>`;
-  const h = now + ctl + `<p class="note">音声がある語：${n}語（いまはテスト用の仮の音声）。定着した語（3回連続で即答）は流さない。${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
+  const h = now + ctl + `<p class="note">${esc(lsPackInfo || "音声がある語：" + n + "語（いまはテスト用の仮の音声）")}。定着した語（3回連続で即答）は流さない。${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
   const f = $("listenSet"); if (f && !f.dataset.init) {
     f.dataset.init = "1";
@@ -6071,6 +6071,8 @@ function renderListen() {
   }
 }
 function bindListen() {
+  if (window.KR_SB) setTimeout(() => lsLoadPack(false), 3000);
+  const up = $("lsUpload"); if (up) up.addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (f) lsUploadPack(f); e.target.value = ""; });
   $("listenBox").addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if (!b) return; const k = b.dataset.ls; if (k === "play") lsPlay(); else if (k === "pause") lsPause(); else if (k === "stop") lsStop(); else if (k === "skip") lsSkip(); });
   $("listenSet").addEventListener("change", e => {
     const f = e.currentTarget, v = {};
@@ -6079,6 +6081,41 @@ function bindListen() {
     if (LS.state !== "stop") { LS.queue = lsBuildQueue(); LS.qi = 0; } // 選び方が変わったら順番表を作り直す（いまの語は最後まで流す）
     toast("設定を変えた"); renderListen();
   });
+}
+
+/* ---- 音声パック（アプリ版）：Supabase の非公開の保管場所から1回だけ取り込み、端末に保存して使う ---- */
+const LS_BUCKET = "kouryaku-audio", LS_CACHE = "kr-audio-v1";
+let lsPackInfo = "";
+function lsParsePack(buf) {
+  const dv = new DataView(buf), n = dv.getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n, out = {};
+  for (const [name, [off, len]] of Object.entries(head.files)) out[name] = URL.createObjectURL(new Blob([new Uint8Array(buf, base + off, len)], { type: "audio/mpeg" }));
+  return { ver: head.ver, files: out };
+}
+async function lsLoadPack(force) {
+  const sb = window.KR_SB; if (!sb) return;
+  try {
+    const { data: list } = await sb.storage.from(LS_BUCKET).list("", { search: "audio_pack.bin" });
+    const meta = (list || []).find(x => x.name === "audio_pack.bin"); if (!meta) { lsPackInfo = "音声パックはまだアップロードされていない（いまは仮の10語）"; return renderListen(); }
+    const key = "pack-" + (meta.updated_at || meta.created_at || "");
+    let buf = null, cache = null;
+    try { cache = await caches.open(LS_CACHE); const hit = await cache.match(key); if (hit && !force) buf = await hit.arrayBuffer(); } catch (e) {}
+    if (!buf) {
+      lsPackInfo = "音声を取り込み中…（最初の1回だけ）"; renderListen();
+      const { data, error } = await sb.storage.from(LS_BUCKET).download("audio_pack.bin"); if (error) throw error;
+      buf = await data.arrayBuffer();
+      try { if (cache) { for (const k of await cache.keys()) await cache.delete(k); await cache.put(key, new Response(buf)); } } catch (e) {}
+    }
+    const p = lsParsePack(buf); window.AUDIO_PACK = p.files;
+    lsPackInfo = "音声パック：" + Object.keys(p.files).filter(k => /_en$/.test(k)).length + "語（端末に保存ずみ）"; renderListen();
+  } catch (e) { lsPackInfo = "音声パックを読めなかった（通信を確認）"; renderListen(); }
+}
+async function lsUploadPack(file) {
+  const sb = window.KR_SB; if (!sb) return toast("アップロードはアプリ版（PCのブラウザ）で開いてやって");
+  try { lsParsePack(await file.arrayBuffer()); } catch (e) { return toast("音声パックのファイルではないみたい（audio_pack.bin を選んで）"); }
+  toast("アップロード中… " + Math.round(file.size / 1048576) + "MB");
+  const { error } = await sb.storage.from(LS_BUCKET).upload("audio_pack.bin", file, { upsert: true, contentType: "application/octet-stream" });
+  if (error) return toast("アップロードできなかった：" + error.message);
+  toast("アップロードした！"); lsLoadPack(true);
 }
 
 /* ===== 11/25 追加：偉人の言葉・ホームのミッション・小判の内訳・間違いノート・1/3/5分モード・

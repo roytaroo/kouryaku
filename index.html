@@ -1045,6 +1045,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
 .ls-ctl .ls-main{font-size:18px;padding:16px}
 .ls-form{display:grid;gap:10px}
 .ls-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.ls-up{display:grid;gap:6px;font-size:13px;font-weight:700;margin-top:10px}
 
 /* ---- 全画面アプリ版：ログインと読み込みの画面 ---- */
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
@@ -1239,7 +1240,8 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
         <label>チャレンジの回答時間<select class="field" name="ans"><option value="3">3秒</option><option value="4">4秒</option><option value="5">5秒</option><option value="6">6秒</option></select></label>
         <label>定着した語の復習<select class="field" name="review"><option value="0">混ぜない</option><option value="30">30語に1語</option><option value="50">50語に1語</option><option value="100">100語に1語</option></select></label>
         <label>音量（PC向け。iPhoneは本体のボタンで）<input type="range" name="vol" min="0.2" max="1" step="0.1"></label>
-      </form></details></div>
+      </form>
+      <label class="ls-up">音声パックをアップロード（PCで、audio_pack.bin を選ぶ）<input type="file" id="lsUpload" accept=".bin,application/octet-stream"></label></details></div>
   <div id="lt-miss" class="view" hidden><div class="card" id="missBox"></div></div>
   <div id="lt-other" class="view" hidden>
     <div class="card">
@@ -1385,7 +1387,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
     </form>
   </div>
 </div>
-<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796075528"};</script>
+<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796076782"};</script>
 <script src="supabase.js"></script>
 <script>/* ===== 全画面アプリ版の起動：ログイン → 鍵で単語データを開く → 本体（app.js）を読む =====
    記録は Supabase の kouryaku_docs に保存する（1行＝1文書。col と id は今までの "days/2026-11-13" の形を2つに分けたもの）。
@@ -1411,6 +1413,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
   });
 
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  window.KR_SB = sb; // 聞き流しの音声パック（非公開の保管場所）を読み書きするのに使う
 
   /* ---- 保存先：今までの db と同じ形（collection / doc / onSnapshot / set / delete） ---- */
   function makeDb(uid, rows) {
