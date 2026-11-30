@@ -1005,6 +1005,35 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
 .kr-over .row{width:100%}
 .sweep-btn{width:100%;padding:12px;border-color:var(--c-orange);color:var(--c-orange);box-shadow:0 3px 0 color-mix(in srgb,var(--c-orange) 40%,transparent)}
 
+/* RPG：下のボタン・意味・用法・ログ・進み具合 */
+.g-say{cursor:default}
+.g-say u{border-bottom:2px solid #ffd77a;color:#fff3c4}
+.g-say u.ok{border-bottom:1px dotted rgba(255,215,122,.45);color:inherit}
+.g-say u.g{border-bottom:1px dotted rgba(170,190,255,.7);color:inherit}
+.g-ja{margin:0;color:#ffe9a8;font-size:14px;line-height:1.7}
+.g-say .rpg-gloss{display:flex;flex-wrap:wrap;gap:6px}
+.g-say .rpg-gloss span{background:#0b0d12;color:#aab;border-radius:8px;padding:3px 8px;font-size:12px}
+.g-say .rpg-gloss span.t{background:#3a2f0c;color:#ffe9a8}
+.g-say .rpg-gloss b{color:#fff;margin-right:5px}
+.rpg-points{display:grid;gap:4px;border-top:1px dashed rgba(255,255,255,.2);padding-top:8px}
+.rpg-points p{margin:0;font-size:12px;color:#cfe0ff;line-height:1.6}
+.rpg-points p::before{content:"POINT";font-size:9px;font-weight:900;color:#141a2e;background:#9fc0ff;border-radius:4px;padding:1px 4px;margin-right:6px;vertical-align:1px}
+.g-tbar{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px}
+.g-tbar button{border:2px solid #e8e8f0;background:#141a2e;color:#fff;border-radius:12px;padding:12px 6px;font-weight:800;font-size:15px;box-shadow:0 3px 0 #000}
+.g-tbar button:active{transform:translateY(2px);box-shadow:none}
+.g-tbar .g-tr2.on{background:#ffd77a;color:#141a2e;border-color:#ffd77a}
+.g-tbar .g-next{background:#ffd77a;color:#141a2e;border-color:#ffd77a}
+.g-logwin{max-height:60vh;overflow:auto}
+.g-logrow{display:grid;gap:2px;padding:8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.g-logrow small{color:#ffd77a;font-weight:800}
+.g-logrow p{margin:0;font-size:14px;line-height:1.6;color:#e8e8f0}
+.g-logrow .g-ja{font-size:12px}
+.g-prog{position:relative;height:18px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08)}
+.g-prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#5b82ff,#ffd77a)}
+.g-prog span{position:relative;font-size:10px;font-weight:800;color:#fff;padding-left:10px;line-height:18px;text-shadow:0 1px 2px #000}
+.rpg-prog-g{display:grid;gap:4px}
+.rpg-prog-g span{font-size:12px;font-weight:800;color:var(--muted)}
+
 /* ---- 全画面アプリ版：ログインと読み込みの画面 ---- */
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
 .gate-in{width:min(100%,340px);display:grid;gap:14px;justify-items:center;text-align:center}
@@ -1251,7 +1280,9 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
   <dl class="stats stats4" id="stats" style="margin:0"></dl>
   <div class="card musecard"><div class="head"><div><div class="eyebrow">AIに渡す</div><h2>Museに今の状況を送る</h2></div></div>
     <p class="note" style="margin:0">勉強時間・ノルマ・間違いノート・成績・体づくりを1つにまとめる。「送る」で共有シートが開くから、Meta AI（Muse）を選ぶ。</p>
-    <div class="row"><button class="big-btn" type="button" data-muse="share" style="flex:1">送る</button><button class="btn" type="button" data-muse="copy">コピーだけ</button></div></div>
+    <div class="row"><button class="big-btn" type="button" data-muse="share" style="flex:1">送る</button><button class="btn" type="button" data-muse="copy">コピーだけ</button></div>
+    <div class="eyebrow" style="margin-top:4px">問題データを全部送る（ファイルで共有）</div>
+    <div class="row"><button class="btn" type="button" data-muselist="en">英単語1500</button><button class="btn" type="button" data-muselist="ko">古文単語317</button><button class="btn" type="button" data-muselist="se">政経945問</button></div></div>
   <div class="card" id="weekCard"></div>
   <details class="card fold" id="misCard"><summary class="head"><div><div class="eyebrow">ミッション</div><h2 class="num" id="misSum">0</h2></div></summary><div id="misList"></div></details>
   <div class="card"><div class="head"><div><div class="eyebrow">直近30日</div><h2>毎日の勉強時間</h2></div><span class="note">線＝目標</span></div><div id="bars"></div></div>
@@ -1332,7 +1363,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
     </form>
   </div>
 </div>
-<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1795836078"};</script>
+<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796074871"};</script>
 <script src="supabase.js"></script>
 <script>/* ===== 全画面アプリ版の起動：ログイン → 鍵で単語データを開く → 本体（app.js）を読む =====
    記録は Supabase の kouryaku_docs に保存する（1行＝1文書。col と id は今までの "days/2026-11-13" の形を2つに分けたもの）。
