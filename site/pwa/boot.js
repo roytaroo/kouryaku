@@ -22,6 +22,7 @@
   });
 
   const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  window.KR_SB = sb; // 聞き流しの音声パック（非公開の保管場所）を読み書きするのに使う
 
   /* ---- 保存先：今までの db と同じ形（collection / doc / onSnapshot / set / delete） ---- */
   function makeDb(uid, rows) {

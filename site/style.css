@@ -1030,3 +1030,4 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
 .ls-ctl .ls-main{font-size:18px;padding:16px}
 .ls-form{display:grid;gap:10px}
 .ls-form label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.ls-up{display:grid;gap:6px;font-size:13px;font-weight:700;margin-top:10px}

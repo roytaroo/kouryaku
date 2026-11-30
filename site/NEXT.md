@@ -145,3 +145,9 @@
 - Museに問題データを全部送る：記録タブの「英単語1500／古文単語317／政経945問」。ファイルで共有、できなければコピー。
 - 聞き流し（`site/js/listen.js`、勉強タブ「聞き流し」）：テスト版。1つの audio で「英語→間→日本語」を順番に再生、間は無音0.5秒ファイルのくり返し。チャレンジ（ピコン→英語→回答時間→日本語）。Media Session でロック画面操作。定着語は除外、間違いノート優先の重みづけ、再生履歴は S.game.listen[id]=[通常回数,チャレンジ回数,最後の時刻]。
   音声は `minecraft/private/audio/<番号>_en.mp3・_ja.mp3`（git管理外）。いまは `site/tools/make_audio.py` が espeak-ng で作った仮の10語。本番はだいきのPCで Piper（英語）＋VOICEVOX（日本語）で作り直す予定。全部入れると約20MBなので、data.enc に入れず Supabase の非公開ストレージに置く案。
+- 聞き流しの本番音声の流れ（だいきは Windows、VOICEVOX は入っている）：
+  1) `python3 site/tools/export_words.py` → minecraft/private/audio_words.json（1500語、読む日本語は意味2つまで）
+  2) PC（Remote Control でつなぐ）で `site/tools/make_audio_win.py`（Piper＋VOICEVOX、lameenc でMP3）→ 3000ファイル
+  3) `site/tools/pack_audio.py <フォルダ>` で audio_pack.bin に1つにまとめる（_pikon.mp3・_gap.mp3 も入れる）
+  4) だいきが Supabase で `site/pwa/audio.sql` を1回実行（非公開バケット kouryaku-audio、is_daiki() のみ読み書き）
+  5) PCのアプリ版で 勉強→聞き流し→設定→「音声パックをアップロード」。iPhone は開くと1回だけ取り込み、Cache Storage（kr-audio-v1）に保存。
