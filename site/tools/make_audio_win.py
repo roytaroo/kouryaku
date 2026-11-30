@@ -41,6 +41,18 @@ def japanese(text, path):
     wav = urllib.request.urlopen(urllib.request.Request(f"{a.vv}/synthesis?speaker={a.speaker}", data=json.dumps(qj).encode(), headers={"Content-Type": "application/json"}), timeout=120).read()
     to_mp3(*wav_pcm(wav), path)
 
+# 効果音（ピコン）と0.5秒の無音も作る
+import math, struct
+def tone(path):
+    rate, pcm = 22050, bytearray()
+    for f, d in ((1320, 0.12), (1760, 0.18)):
+        for i in range(int(rate * d)):
+            env = min(1, i / 200, (int(rate * d) - i) / 400)
+            pcm += struct.pack("<h", int(12000 * env * math.sin(2 * math.pi * f * i / rate)))
+    to_mp3(bytes(pcm), rate, path)
+if not (out / "_pikon.mp3").exists(): tone(out / "_pikon.mp3")
+if not (out / "_gap.mp3").exists(): to_mp3(bytes(int(22050 * 0.5) * 2), 22050, out / "_gap.mp3")
+
 t0, made = time.time(), 0
 for i, (no, en, ja) in enumerate(words, 1):
     for kind, fn, text in (("en", english, en), ("ja", japanese, ja)):
@@ -52,3 +64,11 @@ for i, (no, en, ja) in enumerate(words, 1):
 missing = [f"{no}_{k}" for no, _, _ in words for k in ("en", "ja") if not (out / f"{no}_{k}.mp3").exists()]
 print(f"できた：{len(words) * 2 - len(missing)} / {len(words) * 2} ファイル（今回 {made} 個作成）")
 if missing: print("作れなかったもの：", " ".join(missing[:40]), "…" if len(missing) > 40 else "")
+# 1つのファイル audio_pack.bin にまとめる（アプリの「音声パックをアップロード」で選ぶファイル）
+files, blob, pos = {}, bytearray(), 0
+for p in sorted(out.glob("*.mp3")):
+    b = p.read_bytes(); files[p.stem] = [pos, len(b)]; blob += b; pos += len(b)
+head = json.dumps({"ver": int(time.time()), "files": files}, separators=(",", ":")).encode()
+pack = out.parent / "audio_pack.bin"
+pack.write_bytes(struct.pack("<I", len(head)) + head + bytes(blob))
+print(f"まとめた：{pack}（{len(files)}ファイル・{pack.stat().st_size // 1048576}MB）")

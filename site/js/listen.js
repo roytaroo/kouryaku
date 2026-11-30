@@ -158,3 +158,16 @@ async function lsUploadPack(file) {
   if (error) return toast("アップロードできなかった：" + error.message);
   toast("アップロードした！"); lsLoadPack(true);
 }
+
+/* ---- PCで音声を作るための単語リスト（audio_words.json）を保存 ---- */
+function lsJaText(m) {
+  return String(m).split(/[；;]/).slice(0, 2).map(s => s.replace(/（.*?）|\(.*?\)|〈.*?〉|［.*?］|\[.*?\]|…|～/g, "").trim().replace(/^(を|に|が|と|で|から|の)/, "").replace(/^[ ，,、]+|[ ，,、]+$/g, "")).filter(Boolean).join("、");
+}
+async function lsSaveWords() {
+  const list = (typeof TARGET_WORDS !== "undefined" ? TARGET_WORDS : []).map(w => [w[2], w[0], lsJaText(w[1])]);
+  if (!list.length) return toast("単語データが読み込めていない");
+  const dl = await claude.use("downloads").catch(() => null);
+  if (!dl) return toast("この画面ではファイル保存が使えない");
+  try { await dl.save({ filename: "audio_words.json", data: JSON.stringify(list) }); toast("保存した（" + list.length + "語）"); } catch (e) { toast("保存しなかった"); }
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-lswords]")) lsSaveWords(); });
