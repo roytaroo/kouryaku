@@ -5957,6 +5957,130 @@ function renderRunbar() {
   if (el.dataset.v !== h) { el.innerHTML = h; el.dataset.v = h; }
 }
 
+/* ===== 聞き流し（バックグラウンド英単語モード） =====
+   方式：音声ファイルを1つの <audio> で順番に再生する（Media Session でロック画面から操作）。
+   「間」もタイマーではなく無音ファイル（0.5秒）をくり返して作る。iPhone は裏に回るとタイマーが遅れるため。
+   1語＝1セット。通常：英語 → 間 → 日本語 → 短い間。チャレンジ：ピコン → 英語 → 回答時間 → 日本語 → 短い間。
+   一時停止して再開すると、止めた「段階」の頭からやり直す（英語の途中で止めたら英語をもう一度）。
+   正解・不正解は記録しない（頭の中で答える形なので）。記録するのは再生の履歴だけ。 */
+const LISTEN_DEF = { gap: 1.5, freq: 10, ans: 4, src: "miss", review: 0, vol: 1 };
+const LS = { state: "stop", queue: [], qi: 0, steps: [], si: 0, rep: 0, cur: null, chal: false, toChal: 0, token: 0, done: 0, hist: {}, msg: "" };
+let lsAudio = null;
+const lsSet = () => ({ ...LISTEN_DEF, ...((S.settings && S.settings.listen) || {}) });
+const lsPack = () => (typeof AUDIO_PACK !== "undefined" && AUDIO_PACK) || {};
+const lsHas = id => { const p = lsPack(); return !!(p[id + "_en"] && p[id + "_ja"]); };
+const lsKnown = id => ((((S.words && S.words.w) || {})[id] || [])[0] || 0) >= 3;
+const lsMiss = id => ((((S.words && S.words.w) || {})[id] || [])[2] || 0);
+
+/* 順番表（キュー）を先に作る：定着した語は外す → 重みづけ → シャッフル → 復習枠を混ぜる */
+function lsBuildQueue() {
+  const set = lsSet(), items = DECKS.en.items.filter(w => lsHas(w.id)), seen = (S.words && S.words.w) || {};
+  const hist = { ...(((S.game || {}).listen) || {}), ...LS.hist };
+  let pool = items.filter(w => !lsKnown(w.id));
+  if (set.src === "unknown") pool = pool.filter(w => !seen[w.id] || (seen[w.id][1] || 0) === 0).concat(pool.filter(w => seen[w.id] && (seen[w.id][1] || 0) > 0)).slice(0, Math.max(1, pool.length));
+  const weight = w => {
+    let x = 1;
+    if (set.src === "miss") x += lsMiss(w.id) * 3;
+    if (set.src === "unknown" && !(seen[w.id] && seen[w.id][1])) x += 2;
+    const h = hist[w.id]; if (h && h[2]) { const hrs = (Date.now() - h[2]) / 36e5; if (hrs < 2) x *= 0.3; else if (hrs > 48) x *= 1.5; } // 最近流しすぎた語は減らし、長く流れていない語は増やす
+    return x;
+  };
+  // 重みつきシャッフル（重いものほど前に来やすい）
+  const q = pool.map(w => ({ id: w.id, k: Math.pow(Math.random(), 1 / weight(w)) })).sort((a, b) => b.k - a.k).map(x => x.id);
+  if (set.review > 0) { const known = items.filter(w => lsKnown(w.id)).map(w => w.id).sort(() => Math.random() - 0.5); for (let i = set.review - 1, j = 0; i < q.length && j < known.length; i += set.review, j++) q.splice(i, 0, known[j]); }
+  return q;
+}
+function lsSteps(chal) {
+  const set = lsSet(), g = n => ({ k: "gap", n: Math.max(1, Math.round(n / 0.5)) });
+  return chal ? [{ k: "pikon" }, g(0.5), { k: "en" }, g(set.ans), { k: "ja" }, g(1)] : [{ k: "en" }, g(set.gap), { k: "ja" }, g(1)];
+}
+function lsNextChalCount() { const f = Math.max(2, lsSet().freq); return Math.max(1, Math.round(f * (0.6 + Math.random() * 0.8))); }
+/* 次のセットへ（前のセットが完全に終わってから呼ぶ） */
+function lsNextSet() {
+  // 再生中にほかの練習で定着した語は、ここで飛ばす
+  while (LS.qi < LS.queue.length && lsKnown(LS.queue[LS.qi]) && lsSet().review === 0) LS.qi++;
+  if (LS.qi >= LS.queue.length) { LS.queue = lsBuildQueue(); LS.qi = 0; }
+  if (!LS.queue.length) { LS.msg = "流せる単語がない（全部定着ずみ、または音声がまだない）。"; lsStop(); return false; }
+  const id = LS.queue[LS.qi++], w = DECKS.en.items[DECKS.en.index.get(id)];
+  LS.toChal--; LS.chal = LS.toChal <= 0; if (LS.chal) LS.toChal = lsNextChalCount();
+  LS.cur = { id, en: w ? w.q : id, ja: w ? lsShortJa(w.a) : "" }; LS.steps = lsSteps(LS.chal); LS.si = 0; LS.rep = 0; LS.showJa = false;
+  const h = LS.hist[id] || [...((((S.game || {}).listen) || {})[id] || [0, 0, 0])]; h[0] = (h[0] || 0) + (LS.chal ? 0 : 1); h[1] = (h[1] || 0) + (LS.chal ? 1 : 0); h[2] = Date.now(); LS.hist[id] = h;
+  if (++LS.done % 10 === 0) lsSaveHist();
+  lsMeta(); return true;
+}
+function lsShortJa(a) { return String(a).replace(/<br\s*\/?>/g, "　").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").split("　")[0].replace(/^①/, ""); }
+/* いまの段階を鳴らす。終わったら ended で次の段階へ */
+function lsPlayStep() {
+  const st = LS.steps[LS.si]; if (!st) { if (!lsNextSet()) return; return lsPlayStep(); }
+  const p = lsPack(), src = st.k === "en" ? p[LS.cur.id + "_en"] : st.k === "ja" ? p[LS.cur.id + "_ja"] : st.k === "pikon" ? p._pikon : p._gap;
+  if (st.k === "ja") LS.showJa = true;
+  lsAudio.src = src; lsAudio.volume = Math.min(1, Math.max(0, lsSet().vol)); const tk = LS.token;
+  const pr = lsAudio.play(); if (pr && pr.catch) pr.catch(() => { if (tk === LS.token && LS.state === "play") { LS.state = "pause"; renderListen(); } });
+  renderListen();
+}
+function lsEnded() {
+  if (LS.state !== "play") return;
+  const st = LS.steps[LS.si];
+  if (st && st.k === "gap" && ++LS.rep < st.n) return lsPlayStep();
+  LS.si++; LS.rep = 0;
+  if (LS.si >= LS.steps.length) { if (!lsNextSet()) return; }
+  lsPlayStep();
+}
+function lsEnsureAudio() {
+  if (lsAudio) return;
+  lsAudio = new Audio(); lsAudio.preload = "auto"; lsAudio.setAttribute("playsinline", "");
+  lsAudio.addEventListener("ended", () => lsEnded());
+  if ("mediaSession" in navigator) {
+    const ms = navigator.mediaSession, h = (a, f) => { try { ms.setActionHandler(a, f); } catch (e) {} };
+    h("play", () => lsPlay()); h("pause", () => lsPause()); h("stop", () => lsStop()); h("nexttrack", () => lsSkip());
+  }
+}
+function lsMeta() {
+  if (!("mediaSession" in navigator) || !LS.cur) return;
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: (LS.chal ? "チャレンジ！ " : "") + LS.cur.en.replace(/<[^>]+>/g, ""), artist: "聞き流し英単語", album: "攻略" }); } catch (e) {}
+}
+function lsPlay() {
+  lsEnsureAudio(); LS.msg = "";
+  if (LS.state === "pause" && LS.cur) { LS.state = "play"; LS.rep = 0; lsPlayStep(); }
+  else { LS.token++; LS.state = "play"; LS.queue = lsBuildQueue(); LS.qi = 0; LS.toChal = lsNextChalCount(); if (!lsNextSet()) return; lsPlayStep(); }
+  if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
+  renderListen();
+}
+function lsPause() { if (LS.state !== "play") return; LS.state = "pause"; LS.token++; try { lsAudio.pause(); } catch (e) {} lsSaveHist(); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; renderListen(); }
+function lsStop() { LS.state = "stop"; LS.token++; try { if (lsAudio) { lsAudio.pause(); lsAudio.removeAttribute("src"); lsAudio.load(); } } catch (e) {} LS.cur = null; lsSaveHist(); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "none"; renderListen(); }
+function lsSkip() { if (!LS.cur) return; LS.token++; LS.si = LS.steps.length; LS.rep = 0; if (!lsNextSet()) return; if (LS.state === "play") lsPlayStep(); else renderListen(); }
+function lsSaveHist() {
+  const add = LS.hist; if (!Object.keys(add).length || typeof backend === "undefined" || !backend || !allLoaded()) return;
+  LS.hist = {};
+  patchDoc("game", v => { v.listen = v.listen || {}; for (const [id, h] of Object.entries(add)) v.listen[id] = h; }).catch(() => {});
+}
+
+/* ---- 画面（勉強タブ「聞き流し」） ---- */
+function renderListen() {
+  const box = $("listenBox"); if (!box) return;
+  const set = lsSet(), n = Object.keys(lsPack()).filter(k => /_en$/.test(k)).length, c = LS.cur, playing = LS.state === "play";
+  const now = c ? `<div class="ls-now${LS.chal ? " chal" : ""}">${LS.chal ? '<span class="ls-tag">チャレンジ</span>' : ""}<b>${c.en}</b><span class="ls-ja">${LS.chal && !LS.showJa ? "？" : LS.showJa ? esc(c.ja) : "…"}</span></div>`
+    : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語 → 間 → 日本語 を流しつづける。ときどき「ピコン」でチャレンジ。")}</span></div>`;
+  const ctl = `<div class="ls-ctl"><button type="button" class="big-btn ls-main" data-ls="${playing ? "pause" : "play"}">${playing ? "一時停止" : LS.state === "pause" ? "再開" : "再生"}</button>
+    <button type="button" class="btn" data-ls="skip"${c ? "" : " disabled"}>次の語</button><button type="button" class="btn" data-ls="stop"${LS.state === "stop" ? " disabled" : ""}>停止</button></div>`;
+  const h = now + ctl + `<p class="note">音声がある語：${n}語（いまはテスト用の仮の音声）。定着した語（3回連続で即答）は流さない。${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
+  if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
+  const f = $("listenSet"); if (f && !f.dataset.init) {
+    f.dataset.init = "1";
+    for (const [k, v] of Object.entries(set)) { const el = f.querySelector(`[name="${k}"]`); if (el) el.value = v; }
+  }
+}
+function bindListen() {
+  $("listenBox").addEventListener("click", e => { const b = e.target.closest("[data-ls]"); if (!b) return; const k = b.dataset.ls; if (k === "play") lsPlay(); else if (k === "pause") lsPause(); else if (k === "stop") lsStop(); else if (k === "skip") lsSkip(); });
+  $("listenSet").addEventListener("change", e => {
+    const f = e.currentTarget, v = {};
+    for (const el of f.querySelectorAll("[name]")) v[el.name] = el.name === "src" ? el.value : Number(el.value);
+    if (typeof ready === "function" && backend && allLoaded()) backend.save("settings", { ...S.settings, listen: v });
+    if (LS.state !== "stop") { LS.queue = lsBuildQueue(); LS.qi = 0; } // 選び方が変わったら順番表を作り直す（いまの語は最後まで流す）
+    toast("設定を変えた"); renderListen();
+  });
+}
+
 /* ===== 11/25 追加：偉人の言葉・ホームのミッション・小判の内訳・間違いノート・1/3/5分モード・
    単語の読み上げ・タイマー後のメモ・週のふり返り・全クリアの記録 ===== */
 
@@ -6107,6 +6231,7 @@ function markClear() {
   const rr = renderRecord; renderRecord = function () { rr(); renderWeek(); };
   const rl = renderLearn; renderLearn = function () {
     rl(); const m = learnTab === "miss"; $("lt-miss").hidden = !m; if (m) renderMiss();
+    const ls = learnTab === "listen"; $("lt-listen").hidden = !ls; if (ls && typeof renderListen === "function") renderListen();
     // 漢字タブ：文法の画面を借りて、漢字のカードだけ出す
     const kj = learnTab === "kanji", g = learnTab === "grammar";
     if (kj) { $("lt-grammar").hidden = false; renderGrammar(); renderGQ(); }
@@ -6271,7 +6396,7 @@ function bindMain() {
   window.addEventListener("hashchange", () => go(location.hash.slice(1)));
   $("homeMode").onclick = () => { if (!ready()) return; const k = dayKey(), m = modeOf(k) === "refresh" ? "normal" : "refresh"; patchDay(k, d => { d.mode = m; }); toast(m === "refresh" ? "今日はリフレッシュ日。ゲームは2時間まで。" : "今日は通常日。"); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
-  bindHome(); bindTimer(); bindLearn(); bindYokai(); bindRecord(); bindFit(); bindRPG(); bindMissions(); bindAutoTime(); bindExtras(); bindKR();
+  bindHome(); bindTimer(); bindLearn(); bindYokai(); bindRecord(); bindFit(); bindRPG(); bindMissions(); bindAutoTime(); bindExtras(); bindKR(); bindListen();
 }
 
 async function boot() {
