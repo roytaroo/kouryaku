@@ -88,8 +88,11 @@
     window.KR_AUDIO = CFG.audio ? { file: CFG.audio, key } : null; // 聞き流しの本番音声（listen.js が読みこむ）
     return key;
   }
-  async function openData(key) {
-    const buf = new Uint8Array(await (await fetch("data.enc?v=" + CFG.ver)).arrayBuffer());
+  async function openData(key, fresh) {
+    // fresh のときは、端末に残っているかもしれない壊れた写しを使わずに取り直す
+    const r = await fetch("data.enc?v=" + CFG.ver + (fresh ? "&r=" + Date.now() : ""), fresh ? { cache: "reload" } : {});
+    if (!r.ok) throw new Error("通信エラー " + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
     const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12));
     const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
     return JSON.parse(txt);
@@ -107,9 +110,21 @@
   async function start(session) {
     gForm.hidden = true; say("読み込み中…");
     const uid = session.user.id;
-    let D;
-    try { D = await openData(await getKey()); }
-    catch (e) { try { localStorage.removeItem(KEY_LS); } catch (x) {} console.warn(e); say("単語データを開けなかった。" + (e.message || "")); return; }
+    let D, last = null;
+    // 失敗しても3回までやり直す（電波が一瞬切れる・iPhoneが通信を止めることがあるため）
+    for (let i = 0; i < 3 && !D; i++) {
+      try { D = await openData(await getKey(), i > 0); }
+      catch (e) {
+        last = e; console.warn(e);
+        if (e && e.name === "OperationError" && i === 1) { try { localStorage.removeItem(KEY_LS); } catch (x) {} } // 鍵が古いかもしれないので取り直す
+        say("読み込みをやり直している…（" + (i + 2) + "回目）"); await new Promise(r => setTimeout(r, 800 * (i + 1)));
+      }
+    }
+    if (!D) {
+      say("単語データを開けなかった。" + ((last && last.message) || "") + "　下のボタンでもう一度。");
+      const b = document.createElement("button"); b.type = "button"; b.className = "big-btn"; b.textContent = "もう一度読み込む";
+      b.onclick = () => { b.remove(); start(session); }; gMsg.after(b); return;
+    }
     let rows = await loadRows(uid);
     rows = await migrate(uid, rows, D.MIGRATE);
     for (const n of ["CHARS", "SEIKEI_QA", "SEIKEI_QUIZ", "KOBUN", "TARGET_WORDS", "RPG_BG", "RPG_MON", "RPG_ITEM", "RPG_FACE", "RPG_FOE", "GAME_ART", "IJIN_IMG", "AUDIO_PACK"]) window[n] = D[n];
