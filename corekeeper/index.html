@@ -42,8 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(18,14,11,.96);border-bottom:2px solid var(--edge)}
 .top{display:flex;align-items:center;gap:10px;padding-block:10px 8px}
 .logo{display:flex;align-items:center;gap:8px;font-family:var(--dot);font-size:18px;white-space:nowrap;letter-spacing:.02em}
-.gem{width:16px;height:16px;transform:rotate(45deg);background:linear-gradient(135deg,#bff0ff,var(--core) 45%,#1b7fa6);border:2px solid #0b2a36;animation:pulse 3s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(99,211,255,.18)}}
+.logo .core{width:30px;height:30px;margin:-4px 0}
 .search{flex:1;min-width:0;position:relative}
 .search input{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--well);border:2px solid var(--edge);border-radius:6px;padding:6px 10px 6px 32px}
 .search::before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;border:2px solid var(--muted);border-radius:50%;transform:translateY(-62%)}
@@ -64,7 +63,6 @@ nav a[aria-current="page"]{color:var(--fg);background:var(--panel2);border-color
 main{padding-block:16px 64px}
 section[hidden]{display:none}
 h2{font-family:var(--dot);font-weight:400;font-size:20px;margin:30px 0 10px;display:flex;align-items:center;gap:10px}
-h2::before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
 h2:first-child{margin-top:4px}
 h3{margin:0;font-size:16px;font-weight:900;line-height:1.4}
 p{margin:0 0 10px}
@@ -130,7 +128,7 @@ p{margin:0 0 10px}
 .mon b{display:block;font-size:14px;line-height:1.3}
 .mon small{display:block;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mon .no{position:absolute;left:8px;top:6px;font-family:var(--dot);font-size:11px;color:var(--dim)}
-.mon .req{position:absolute;right:6px;top:6px;width:10px;height:10px;transform:rotate(45deg);background:var(--gold);border:2px solid #241a06}
+.mon .req{position:absolute;right:5px;top:5px;font-size:10px;font-weight:900;line-height:1.5;padding:0 4px;border-radius:3px;background:var(--gold);color:#241a06}
 .mon.beat{border-color:var(--core)}
 .mon.beat::after{content:"撃破";position:absolute;right:6px;bottom:40px;font-family:var(--dot);font-size:12px;color:var(--core);border:2px solid var(--core);border-radius:4px;padding:0 4px;transform:rotate(-12deg);background:rgba(15,53,70,.85)}
 
@@ -180,9 +178,13 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 
 /* 地図 */
 .mapbox{padding:10px;display:grid;gap:10px}
-.mapbox svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;touch-action:manipulation}
-.mapbox path,.mapbox circle.hit{cursor:pointer;transition:fill-opacity .15s,stroke-width .15s}
-.mapbox .sel{fill-opacity:.95!important;stroke:var(--fg);stroke-width:3}
+.wmap{position:relative;max-width:520px;width:100%;margin:0 auto;border-radius:6px;overflow:hidden;border:2px solid var(--edge-in);background:#000}
+.wmap>img{display:block;width:100%;height:auto;image-rendering:auto}
+.pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;display:grid;place-items:center;border-radius:6px;background:rgba(18,14,11,.85);border:2px solid var(--edge-hi);box-shadow:0 2px 0 rgba(0,0,0,.6);transition:transform .12s}
+.pin img{width:24px;height:24px}
+.pin:hover{transform:scale(1.12)}
+.pin.sel{border-color:var(--gold);background:var(--gold-deep);transform:scale(1.18);z-index:2;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.18) translateY(-3px)}}
 .areaCard{padding:12px 14px}
 .areaCard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .areaCard h3{font-family:var(--dot);font-weight:400;font-size:20px}
@@ -243,7 +245,7 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="logo"><i class="gem"></i>コアキーパー攻略帳</div>
+      <div class="logo"><img class="core" src="img/i-the-core.png" alt="">コアキーパー攻略帳</div>
       <div class="search">
         <input id="q" type="search" placeholder="ボス・アイテム・防具" autocomplete="off" aria-label="サイト内検索">
         <div class="results pn" id="results" hidden></div>
@@ -274,7 +276,7 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
 
 <section id="areas" hidden>
   <h2>ワールドマップ</h2>
-  <p class="lead">エリアを押すと詳しく出ます。中心がコア、点線が大いなる壁。</p>
+  <p class="lead">ピンを押すと詳しく出ます。マップは一例で、エリアの向きはワールドごとに違います。</p>
   <div class="pn mapbox"><div id="map"></div><div class="well areaCard" id="areaCard"></div></div>
 </section>
 
@@ -632,7 +634,7 @@ function renderDex(){
   $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
   const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
   $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
-    return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?'<span class="req" title="必須"></span>':""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
+    return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?'<span class="req">必須</span>':""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
 }
 
 // ===== ボスのシート =====
@@ -677,27 +679,14 @@ function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeA
 // ===== 地図 =====
 const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
 const BANNER={0:"b-banner-the-undergrounds.png",4:"b-banner-the-sunken-sea.png",7:"b-banner-the-passage.png"};
+// マップ画像上の位置(%)
+const PINS=[[50,51],[42,59],[58,45],[25,40],[40,76],[73,38],[13,62],[6,47],[50,6]];
+const PIN_ICON=["i-copper-ore","i-tin-ore","i-iron-ore","i-scarlet-ore","i-octarine-ore","i-galaxite-ore","i-solarite-ore","i-giant-mitochondrion","i-relucite-ore"];
 let areaSel=store.get("area",0);
 function renderMap(){
-  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
-  const W=440,C=W/2,R=r=>C*0.98*Math.pow(r/1290,0.62);
-  const P=(r,a)=>[C+R(r)*Math.cos(a*Math.PI/180),C+R(r)*Math.sin(a*Math.PI/180)];
-  const sec=(i,r0,r1,a0,a1,col)=>{const [x0,y0]=P(r1,a0),[x1,y1]=P(r1,a1),[x2,y2]=P(r0,a1),[x3,y3]=P(r0,a0),lg=(a1-a0)>180?1:0;
-    return `<path data-area="${i}" class="${areaSel===i?"sel":""}" d="M${x0},${y0}A${R(r1)},${R(r1)} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${R(r0)},${R(r0)} 0 ${lg} 0 ${x3},${y3}Z" fill="${col}" fill-opacity=".6" stroke="${v("--edge-in")}" stroke-width="2"><title>${AREAS[i].jp}</title></path>`};
-  const lab=(r,a,t)=>{const [x,y]=P(r,a);return `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-family="DotGothic16,monospace" fill="${v("--fg")}" pointer-events="none" style="paint-order:stroke" stroke="${v("--bg")}" stroke-width="3">${t}</text>`};
-  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ワールドの模式図">
-    <circle cx="${C}" cy="${C}" r="${R(1290)}" fill="${v("--well")}"/>
-    ${sec(7,1170,1290,0,359.99,v("--dim"))}${sec(6,900,1170,0,359.99,v("--solarite"))}
-    ${sec(3,450,900,-90,30,v("--scarlet"))}${sec(4,450,900,30,150,v("--octarine"))}${sec(5,450,900,150,270,v("--galaxite"))}
-    ${sec(1,150,400,-150,30,v("--tin"))}${sec(2,150,400,30,210,v("--iron"))}
-    <circle data-area="0" class="hit ${areaSel===0?"sel":""}" cx="${C}" cy="${C}" r="${R(150)}" fill="${v("--copper")}" fill-opacity=".6" stroke="${v("--edge-in")}" stroke-width="2"><title>地下世界</title></circle>
-    <circle cx="${C}" cy="${C}" r="${R(425)}" fill="none" stroke="${v("--core")}" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>
-    <rect x="${C-7}" y="${C-7}" width="14" height="14" transform="rotate(45 ${C} ${C})" fill="${v("--core")}" stroke="#0b2a36" stroke-width="2" pointer-events="none"/>
-    ${lab(70,-90,"地下世界")}${lab(270,-60,"粘土洞窟")}${lab(270,120,"遺跡")}${lab(680,-30,"原生地")}${lab(680,90,"沈んだ海")}${lab(680,210,"砂漠")}${lab(1035,-90,"きらめく辺境")}${lab(1232,90,"パッセージ")}
-  </svg><div class="chips" style="justify-content:center;margin:8px 0 0"><button class="chip" data-area="8" aria-pressed="${areaSel===8}">ブレイカーズ・リーチ(北の端)</button></div>`;
+  $("#map").innerHTML=`<div class="wmap"><img src="${IMG}worldmap.webp" alt="ワールドマップの例" width="900" height="975">${PINS.map((p,i)=>`<button class="pin${areaSel===i?" sel":""}" data-area="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${AREAS[i].jp}"><img src="${IMG+PIN_ICON[i]}.png" alt=""></button>`).join("")}</div>`;
   const a=AREAS[areaSel];
-  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}
-   <p class="small muted" style="margin:8px 0 0">${areaSel===8?"ブレイカーズ・リーチはパッセージのさらに北の端にあり、図には入っていません。":"各エリアの向きはワールドごとに違います。"}</p>`;
+  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}`;
 }
 
 // ===== 防具 =====
