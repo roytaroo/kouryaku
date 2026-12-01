@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コアキーパー攻略帳</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+/* 洞窟の暗い土の上に、コアの青を差し色1色。鉱石ランクは鉱石の色のチップで示す。
+   上: 見出し+全体検索 / タブ / 中身(1カラム、最大760px) */
+:root{
+  --bg:#15120f; --panel:#1f1b17; --panel2:#28231e; --line:#3b332b;
+  --fg:#eee6da; --muted:#a89c8c; --core:#5ccfff; --core-dim:#1d3a47;
+  --ok:#7fd48a; --warn:#f0b24a; --bad:#ef6b5f;
+  --copper:#d9824a; --tin:#b9c3c9; --iron:#8f9aa3; --gold:#e6c24c; --scarlet:#e0524f;
+  --octarine:#8a78ff; --galaxite:#c98cff; --solarite:#f2c94c; --pandorium:#ff8ad8; --relucite:#5fe0c0;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--core)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;padding-block:10px 8px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;white-space:nowrap}
+.logo i{width:14px;height:14px;border-radius:3px;background:var(--core);transform:rotate(45deg);display:block}
+.search{flex:1;min-width:0;position:relative}
+.search input{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+.search input:focus{outline:2px solid var(--core);outline-offset:0;border-color:transparent}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:700;font-size:14px;padding:6px 12px;border-radius:8px}
+nav a[aria-current="page"]{color:var(--bg);background:var(--core)}
+nav a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--core);outline-offset:2px}
+main{padding-block:16px 48px}
+h1,h2,h3{line-height:1.35;text-wrap:balance;margin:0}
+h2{font-size:21px;font-weight:900;margin:28px 0 10px}
+h2:first-child{margin-top:4px}
+h3{font-size:16px;font-weight:900}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.lead{color:var(--muted);font-size:14px;margin-bottom:14px}
+section[hidden]{display:none}
+main>section{scroll-margin-top:200px}
+
+/* 次にやること */
+.next{background:var(--core-dim);border:1px solid var(--core);border-radius:14px;padding:14px 16px;margin-bottom:8px}
+.next .k{font-size:12px;font-weight:700;color:var(--core);letter-spacing:.05em}
+.next h3{font-size:19px;margin:2px 0 6px}
+.next ul{margin:0;padding-left:1.2em}
+.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar b{display:block;height:100%;background:var(--core);width:0}
+/* 進行チャート */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.step{display:grid;grid-template-columns:32px 1fr;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.step.done{opacity:.55}
+.step input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--core)}
+.step .t{font-weight:900}
+.step .d{font-size:14px;color:var(--muted)}
+.step .d b{color:var(--fg);font-weight:700}
+.gate{display:flex;align-items:center;gap:10px;color:var(--core);font-weight:900;font-size:13px;margin:6px 0}
+.gate::before,.gate::after{content:"";flex:1;height:1px;background:var(--core);opacity:.5}
+
+/* チップ */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
+.tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.req{color:var(--bg);background:var(--warn);border-color:var(--warn)}
+.tag.imm{color:var(--bad);border-color:var(--bad)}
+.ore{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
+.ore::before{content:"";width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:var(--c,var(--muted))}
+
+/* 表 */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;background:var(--panel);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;white-space:nowrap}
+td a{text-decoration:none;font-weight:700;color:var(--fg)}
+td .en{display:block;font-size:11px;color:var(--muted);font-weight:400}
+
+/* ボスカード */
+.cards{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;scroll-margin-top:120px}
+.card.hit{border-color:var(--core)}
+.card summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
+.card summary::-webkit-details-marker{display:none}
+.card .nm{font-weight:900;font-size:17px}
+.card .en{font-size:12px;color:var(--muted)}
+.card .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.card .chev{color:var(--muted);transition:transform .2s}
+.card[open] .chev{transform:rotate(90deg)}
+.card .body{padding:0 14px 14px;display:grid;gap:10px}
+.kv{display:grid;grid-template-columns:5.5em 1fr;gap:4px 10px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:700}
+.kv dd{margin:0;min-width:0}
+.box h4{margin:0 0 4px;font-size:13px;color:var(--core)}
+.box ul{margin:0;padding-left:1.2em;font-size:14px}
+.box li{margin-bottom:3px}
+.beat{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.beat input{width:20px;height:20px;accent-color:var(--core)}
+.dead .nm{text-decoration:line-through;text-decoration-color:var(--muted)}
+
+/* 地図 */
+.map{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.map svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
+
+/* 小技 */
+.tips{display:grid;gap:10px}
+.tip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;scroll-margin-top:120px}
+.tip h3{margin-bottom:4px}
+.tip p,.tip ul{font-size:14px;margin:0}
+.tip ul{padding-left:1.2em}
+
+/* 検索結果 */
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;max-height:60vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.results a{display:block;padding:9px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
+.results a:last-child{border-bottom:0}
+.results a span{font-size:12px;color:var(--muted);margin-right:6px}
+.results .none{padding:10px 12px;color:var(--muted);font-size:14px}
+
+footer{border-top:1px solid var(--line);padding-block:16px 32px;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><i></i>コアキーパー攻略帳</div>
+      <div class="search">
+        <input id="q" type="search" placeholder="ボス・エリア・防具を検索" autocomplete="off" aria-label="サイト内検索">
+        <div class="results" id="results" hidden></div>
+      </div>
+    </div>
+    <nav id="tabs">
+      <a href="#guide">進め方</a>
+      <a href="#bosses">ボス</a>
+      <a href="#areas">エリア</a>
+      <a href="#armor">防具</a>
+      <a href="#ores">鉱石・設備</a>
+      <a href="#tips">小技</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="guide">
+  <div class="next" id="next"></div>
+  <h2>進行チャート</h2>
+  <p class="lead">終わったらチェック。チェックはこの端末に保存されます。</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section id="bosses" hidden>
+  <h2>ボス早見表</h2>
+  <p class="lead">距離はコアからのタイル数。名前を押すと攻略に飛びます。</p>
+  <div class="chips" id="bossFilter"></div>
+  <div class="tbl"><table id="bossTable"></table></div>
+  <h2>ボス攻略</h2>
+  <div class="cards" id="bossCards"></div>
+</section>
+
+<section id="areas" hidden>
+  <h2>ワールドの形</h2>
+  <div class="map" id="map"></div>
+  <h2>エリア一覧</h2>
+  <div class="tbl"><table id="areaTable"></table></div>
+</section>
+
+<section id="armor" hidden>
+  <h2>防具セット</h2>
+  <p class="lead">Lv順。数値はセット効果(3部位そろえた時など)。</p>
+  <div class="chips" id="armorFilter"></div>
+  <div class="tbl"><table id="armorTable"></table></div>
+</section>
+
+<section id="ores" hidden>
+  <h2>鉱石</h2>
+  <div class="tbl"><table id="oreTable"></table></div>
+  <h2>精錬炉</h2>
+  <div class="tbl"><table id="smeltTable"></table></div>
+  <h2>作業台と金床</h2>
+  <p class="lead">銅の作業台から先は、前の段階のレシピもすべて作れます(左の段階を切り替える)。金床は防具・武器用。</p>
+  <div class="tbl"><table id="benchTable"></table></div>
+</section>
+
+<section id="tips" hidden>
+  <h2>料理</h2>
+  <div class="tips" id="foodTips"></div>
+  <h2>知っておくと得</h2>
+  <div class="tips" id="miscTips"></div>
+  <h2>魂(ソウル)</h2>
+  <p class="lead">タイタンを倒すと出る魂の下に立つと手に入ります。5分で消えます。オンオフはスキルの隣の魂タブ。</p>
+  <div class="tbl"><table id="soulTable"></table></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    データはバージョン1.3系、<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(CC BY-SA)の情報をもとに日本語でまとめ直したものです。ボス・アイテムの日本語名は英語名からの仮の読みで、ゲーム内の表記と違う場合があります。英語名を併記しています。
+  </div>
+</footer>
+
+<script>
+// ===== データ =====
+const ORE = {copper:["銅","--copper"],tin:["錫","--tin"],iron:["鉄","--iron"],gold:["金","--gold"],scarlet:["スカーレット","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ギャラクサイト","--galaxite"],solarite:["ソーラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["レルサイト","--relucite"]};
+const ore = k => `<span class="ore" style="--c:var(${ORE[k][1]})">${ORE[k][0]}</span>`;
+
+const STAGES = [
+  {id:"in", name:"壁の内側"}, {id:"out", name:"壁の外"}, {id:"end", name:"終盤"}
+];
+
+// 要: 進行に必須 / 無効: 効かない属性
+const BOSSES = [
+ {id:"glurch", jp:"グラーチ", en:"Glurch the Abominous Mass", st:"in", req:true, area:"地下世界", dist:"約65",
+  how:"最初からいる。ドスドスという音と画面の揺れが目印。",
+  again:"Giant Slime Summoning Idol を元の場所のルーンに置く",
+  get:"Glurch Eye(コアの上の像に置く)", drop:"レンジャー防具など",
+  prep:["遠距離武器(パチンコなど)が有効","爆弾を置いて離れると、グラーチが踏んで爆発する。10〜20個が目安","銅かレインの防具。レインはスライムの減速を弱める","Yellow Blister Head の料理でスライム減速を無効化できる","くわでスライムの床を耕すと減速しない"],
+  fight:["飛び上がった瞬間の位置に落ちてくる。飛んだのを見てから横に動く","着地の0.35秒後にダメージ。着地の後が攻撃のチャンス","怒ると溜めが0.65秒→0.43秒、着地後のすきが0.5秒→0.2秒に短くなる"]},
+ {id:"ghorm", jp:"ゴーム", en:"Ghorm the Devourer", st:"in", req:true, area:"粘土洞窟・忘れられた遺跡", dist:"190〜210を周回",
+  how:"2つのエリアを円を描いて回っている。",
+  again:"Ghorm Summoning Idol を元の出現地点(約230タイル)の下のルーンに置く",
+  get:"Ghorm's Horn(コアの左の像に置く)", drop:"料理鍋の防具など",
+  prep:["青銅かレンジャーの防具。レンジャーの3部位で弾が体を貫通する","爆弾はゴームが踏むとすぐ爆発する。安くて強い","くわ(錫か鉄)で通った跡のスライムを消す","Larva Ring と Grub Egg Necklace を両方つけるとスライム減速が無効"],
+  fight:["通り過ぎる時に横から攻撃。進路の上に立たない","HP80%以下で怒り、追いかけてくる。速さ1.5倍","壁や宝箱も壊して進む(箱の中身は床に散らばる)"]},
+ {id:"malugaz", jp:"マルガズ", en:"Malugaz the Corrupted", st:"in", req:true, area:"忘れられた遺跡(玉座の間)", dist:"約300",
+  how:"Malugaz Summoning Idol を玉座の間の中央のルーンに置く。部屋はカベリングだらけの迷路の奥。Malugaz the Corrupted Scanner で場所がわかる。",
+  again:"同じ召喚像を同じルーンに", imm:["燃焼"],
+  get:"Stolen Crystal Heart(コアの右の像に置く)", drop:"シャーマンの頭骨など",
+  prep:["鉄の防具。石の胸当てとズボンはボスからのダメージを減らす","遠距離なら Arcane Staff・Grubzooka・Iron Bow","燃焼が効かないので、燃焼頼みの武器は避ける","回復薬。移動速度の料理(Bomb Pepper)もあると楽","序盤は迷路の壁が硬いので、通路に沿って進む"],
+  fight:["火の玉の合間に攻撃。ワープしたらすぐ探し直す","床の火から離れる。壁を盾にして火の玉を防げる","第2形態は遠距離勢に厳しい。狙われたら回避を優先","召喚のルーンの近くで戦う"]},
+ {id:"hive", jp:"ハイブマザー", en:"The Hive Mother", st:"in", req:false, area:"幼虫の巣(粘土洞窟の中)", dist:"約330",
+  how:"大きな幼虫の巣の中央にいる。Hive Mother Scanner で場所がわかる。",
+  again:"Hive Mother Summoning Idol をルーンに",
+  get:"なし(コアの起動には不要になった)", drop:"ハイブボーン防具(3部位で酸無効)・幼虫の防具",
+  prep:["周りの幼虫と障害物を先に片付けて、動ける場所を作る","くわ(鉄があると良い)で酸のスライムの床を消す","Green Blister Head の料理で酸のダメージが無効"],
+  fight:["赤い着弾の印から離れる。当たると酸のスライムが残る","15タイル以内なら壁越しでも狙ってくる","卵と幼虫を放っておかない"]},
+ {id:"king", jp:"キングスライム", en:"King Slime", st:"in", req:false, area:"スライムボスのルーンならどこでも", dist:"—",
+  how:"Crown Summoning Idol をスライムボスのルーンに置く。『テラリア』とのコラボ。",
+  again:"同じ", get:"なし", drop:"キングスライムの王冠",
+  prep:["鉄の防具など。近接ならカベリング・ハイブボーン、魔法ならソアリング、召喚ならチーフテン","Yellow Blister Head の料理でスライム減速を無効化"],
+  fight:["跳び方はグラーチと同じ。跳んだ瞬間の位置に落ちる","HPが700減るごとにロイヤルスライムを1体呼ぶ(標準難易度)","近くにロイヤルスライムが12体以上いると呼ばなくなる"]},
+
+ {id:"azeos", jp:"アゼオス", en:"Azeos the Sky Titan", st:"out", req:true, area:"アゼオスの原生地", dist:"約550",
+  how:"Large Shiny Glimmering Object をアリーナに置く。Azeos the Sky Titan Scanner で場所がわかる。",
+  again:"魂が消える5〜6分後にまた呼べる",
+  get:"アゼオスの魂", drop:"",
+  prep:["穴を埋めて、つながった広い足場を作る","ツルハシを持っていく。青い結晶がボスを回復させるので掘って壊す","毒を当てると結晶の回復が1個あたり300→75に減る(Blowpipe・Poisonous Sickle など)","盾があると雷のビームのダメージを減らせる"],
+  fight:["ワープした後、雷のビームの形を見てから攻撃する","輪が縮んで広がる動きを目で追う"]},
+ {id:"ivy", jp:"アイビー", en:"Ivy the Poisonous Mass", st:"out", req:false, area:"アゼオスの原生地", dist:"約600",
+  how:"最初からいる(音と揺れが目印)。Ivy the Poisonous Mass Scanner で場所がわかる。",
+  again:"Giant Slime Summoning Idol をルーンに", imm:["毒"],
+  get:"なし", drop:"アイビーの防具(毒を当てると会心率+25%)",
+  prep:["Remedaisy Necklace で毒が無効。Poison Aid Potion で毒を消せる","Yellow Blister Head の料理でスライム減速を無効化"],
+  fight:["跳び方はグラーチと同じ。着地に毒のスライムが残る","毒の迫撃弾からポイズンスライムが湧く"]},
+ {id:"omoroth", jp:"オモロス", en:"Omoroth the Sea Titan", st:"out", req:true, area:"沈んだ海", dist:"約650",
+  how:"Expert Lure をつけて、アリーナの大きな渦で釣りをする。釣り力180以上が必要(Octarine Fishing Rod で足りる)。Omoroth the Sea Titan Scanner で場所がわかる。",
+  again:"魂が消える5〜6分後にまた呼べる",
+  get:"オモロスの魂", drop:"オモロスの防具",
+  prep:["海を渡るボートが要る(スカーレットの段階で作れる)","遠距離武器がおすすめ。近いと竜巻を避けにくい","回復薬と、武器に合わせた料理"],
+  fight:["竜巻は壁をすり抜け、10秒の間に引き返してくることもある","撃っている3秒間も狙いを合わせてくるので動き続ける"]},
+ {id:"morpha", jp:"モーファ", en:"Morpha the Aquatic Mass", st:"out", req:false, area:"沈んだ海", dist:"約700",
+  how:"最初からいる(音と揺れが目印)。Morpha the Aquatic Mass Scanner で場所がわかる。",
+  again:"Giant Slime Summoning Idol をルーンに",
+  get:"なし", drop:"スライムの防具",
+  prep:["遠距離武器がおすすめ。近いと泡に囲まれる","アリーナを5〜10ブロック広げて、スカーレットのくわで滑るスライムを消しておく。ほかの敵も湧かなくなる"],
+  fight:["跳び方はグラーチと同じ","泡がランダムな方向に飛ぶので距離をとる"]},
+ {id:"raakar", jp:"ラーアカー", en:"Ra-Akar the Sand Titan", st:"out", req:true, area:"始まりの砂漠", dist:"約600",
+  how:"Thumper をアリーナに置く。Ra-Akar the Sand Titan Scanner で場所がわかる。",
+  again:"魂が消える5〜6分後にまた呼べる",
+  get:"ラーアカーの魂", drop:"スカラベの防具",
+  prep:["移動速度か回復の料理","盾を使うなら、防げる攻撃を確認しておく"],
+  fight:["地中にいる間は無敵。突進の進路から離れて待つ","追尾弾は走って振り切るか、壁に当てて消す","爆発するスカラベが湧く。近づかせない"]},
+ {id:"igneous", jp:"イグニアス", en:"Igneous the Molten Mass", st:"out", req:false, area:"溶岩採石場(砂漠の中)", dist:"約650",
+  how:"最初からいる(音と揺れが目印)。Igneous the Molten Mass Scanner で場所がわかる。",
+  again:"Giant Slime Summoning Idol をルーンに", imm:["燃焼"],
+  get:"なし", drop:"マグマの防具(3部位で燃焼無効)",
+  prep:["コスモスの防具を2部位で燃焼が無効","溶岩採石場で釣れる魚の料理が燃焼対策になる","くわでマグマのスライムの床を消す"],
+  fight:["ボスを回復させるマグマの塊は、連射できる遠距離(Galaxite Chakram など)で壊す","跳び方はグラーチと同じ。合間に速い火の玉を撃ってくる"]},
+ {id:"worm", jp:"アトランティスワーム", en:"Atlantean Worm", st:"out", req:false, area:"沈んだ海", dist:"海を周回",
+  how:"Bait Pillar を近くに置くと水面に出てくる。Bait Pillar は Brave Merchant から買う。Atlantean Worm Scanner で場所がわかる。",
+  again:"倒すとすぐ別の場所に湧く",
+  get:"なし", drop:"ワームの兜",
+  prep:["ボートかスピーダーで、広い水面で戦う"],
+  fight:["頭と尾は無敵。青い弱点を狙う","弱点を壊すと短いワームに分かれる。次に向かってくるのを確認してから攻撃"]},
+ {id:"druidra", jp:"ドルイドラ", en:"Druidra the Wild Titan", st:"out", req:true, area:"アゼオスの原生地(地中)", dist:"原生地を周回",
+  how:"Wind Organ of Wilderness を近くに置くと地上に出る。Druidra the Wild Titan Scanner で場所がわかる。どちらもクリスタル像の祠で作れる。",
+  again:"魂が消えた後、原生地のどこかに再び出る",
+  get:"ドルイドラの魂", drop:"ヒドラの骨の防具(すね)",
+  prep:["落ちてくるブロックを避けられる広い場所で戦う。細い通路はだめ","移動しながら当てられる武器"],
+  fight:["黄色の装甲ゲージを削ると、最大9.3秒だけ本体に大ダメージが入る","攻撃のチャンス中にHPの25%以上削ると早めに終わる","潜って出てくる場所から離れる"]},
+ {id:"crydra", jp:"クライドラ", en:"Crydra the Ice Titan", st:"out", req:true, area:"沈んだ海(地中)", dist:"海を周回",
+  how:"Wind Organ of Ice を近くに置く。Crydra the Ice Titan Scanner で場所がわかる。",
+  again:"魂が消えた後、海のどこかに再び出る",
+  get:"クライドラの魂", drop:"ヒドラの骨の防具(胸当て)",
+  prep:["2体分の攻撃を避けられる、つながった足場","氷の結晶を離れた場所から壊せる武器"],
+  fight:["ドルイドラの魂も一緒に出るが、魂には攻撃が効かない。クライドラだけを狙う","装甲を削る→チャンスに本体、の繰り返しはドルイドラと同じ"]},
+ {id:"pyrdra", jp:"パイドラ", en:"Pyrdra the Fire Titan", st:"out", req:true, area:"始まりの砂漠(地中)", dist:"砂漠を周回",
+  how:"Wind Organ of Fire を近くに置く。Pyrdra the Fire Titan Scanner で場所がわかる。",
+  again:"魂が消えた後、砂漠のどこかに再び出る", imm:["燃焼"],
+  get:"パイドラの魂", drop:"ヒドラの骨の防具(兜)",
+  prep:["印のついた着弾とドルイドラの衝撃波から逃げられる広さ"],
+  fight:["ドルイドラとクライドラの魂は無敵。パイドラだけを狙う"]},
+ {id:"commander", jp:"コア・コマンダー", en:"Core Commander", st:"out", req:true, area:"始まりの砂漠(水晶の隕石)", dist:"—",
+  how:"タイタンの魂6つを集めてコアと話し、水晶の隕石を調べる。",
+  again:"Core Commander Summoning Idol を隕石の中のルーンに",
+  get:"エンディング(その後も物語は続く)", drop:"コア・コマンダーの防具",
+  prep:["回る球を狙いやすい武器","移動速度・最大HPの料理"],
+  fight:["本体は3つの球に守られている。先に球を壊すほど本体の装甲が減る","第2形態は最大20秒、安全地帯3つの外が虚無になる。外にいると毎秒最大HPの20%減る","光る竜巻のルーンが出たら、竜巻になる前に離れる"]},
+ {id:"urschleim", jp:"ウルシュライム", en:"Urschleim", st:"end", req:false, area:"パッセージ", dist:"1240〜1280",
+  how:"パッセージを周回している。Urschleim Scanner で場所がわかる。",
+  again:"Primeval Slime Cell をパッセージのどこかで使う",
+  get:"なし", drop:"サルフォッシルの防具",
+  prep:["逃げ道を一本、先に掘っておく(ボスは壁をすり抜けるが自分はできない)","移動速度の料理。Heart Berry+Bomb Pepper で+21%(1分)、Spirit Veil+Golden Bloat Oat のレアなら+45.2%(2分)"],
+  fight:["殻は無敵。前の光る球根3つを壊す","球根を壊すと0.5秒だけ遅くなる","頭が出たら直接ダメージ。頭には燃焼が効かない"]},
+ {id:"nimruza", jp:"ニムルザ", en:"Nimruza, Queen of the Burrowed Sands", st:"end", req:true, area:"始まりの砂漠", dist:"—",
+  how:"Corrupted Sap をアリーナのルーンに置く。Nimruza Scanner で場所がわかる。古いワールドでアリーナが無い時は、ワールド情報から追加できる。",
+  again:"同じ", get:"Brood Void Neuron(ブレイカーズ・リーチの門の鍵)", drop:"",
+  prep:["遠距離か魔法(Phantom Spark・Sun Caller など)","魔法ならアーケインモンク、汎用ならコスモスの防具"],
+  fight:["爪の叩きつけは決まった6か所のどこか。赤い印と爪を見る","HPが減るとセミを呼ぶ。60%を切ると数が増える","虚無の攻撃中は安全地帯に入る"]},
+ {id:"sahabar", jp:"サハバー", en:"S.A.H.A.B.A.R.", st:"end", req:true, area:"ブレイカーズ・リーチ(工場)", dist:"—",
+  how:"Profane Override を中央の部屋のコンソールに差す。S.A.H.A.B.A.R. Scanner で場所がわかる。",
+  again:"Profane Override をコンソールがあった場所のルーンに",
+  get:"Herald Void Neuron(掘削機の扉を開ける)", drop:"溶接工の防具",
+  prep:["工場のワープポイントを起動しておくと戻りやすい","脚を1本ずつ狙える武器"],
+  fight:["歩いている間は本体が守られている","脚は壊れて22秒で直る。最初の1本が直る前に4本とも壊すと倒れて本体に当たる","何本か削っておいてから、まとめて壊すと楽"]},
+ {id:"oblidra", jp:"オブリドラ", en:"Oblidra the Void Lord", st:"end", req:false, area:"ブレイカーズ・リーチ(地中)", dist:"—",
+  how:"Wind Organ of Void を近くに置く。虚無の水たまりが居場所の目印。Oblidra the Void Lord Scanner で場所がわかる。",
+  again:"倒した後、ブレイカーズ・リーチのどこかに再び出る", imm:["燃焼"],
+  get:"なし", drop:"シャドウの防具",
+  prep:["移動速度・最大HPの料理。火力より生き残ることを優先"],
+  fight:["装甲ゲージを削ってから本体。ほかのヒドラの魂は攻撃しても意味がない","エネルギーのビームは狙った相手を追ってくる"]},
+];
+
+const STEPS = [
+ {t:"地下世界で準備", d:"<b>銅</b>を掘って作業台・炉・銅の金床を作る。銅の防具をそろえる。", boss:null},
+ {t:"グラーチを倒す", d:"コアから約65タイル。爆弾か遠距離で。<b>Glurch Eye</b> を手に入れる。", boss:"glurch"},
+ {t:"錫を集める", d:"粘土洞窟の<b>錫</b>で錫のツルハシを作る。これで石の壁が掘れる。", boss:null},
+ {t:"ゴームを倒す", d:"190〜210タイルを周回。進路に爆弾を置く。<b>Ghorm's Horn</b>。", boss:"ghorm"},
+ {t:"鉄を集める", d:"忘れられた遺跡の石の壁から<b>鉄</b>。鉄の防具は3部位でHPが低い時に装甲+19%。", boss:null},
+ {t:"マルガズを倒す", d:"約300タイルの玉座の間。燃焼が効かない。<b>Stolen Crystal Heart</b>。", boss:"malugaz"},
+ {t:"コアを起動する", d:"3つをコアの上・左・右の像に置き、コアと話す。その後、<b>大いなる壁</b>に触れると壁が下がる。", boss:null, gate:true},
+ {t:"アゼオスを倒す", d:"原生地の<b>スカーレット</b>で装備を更新。ツルハシで回復の結晶を壊す。", boss:"azeos"},
+ {t:"ボートを作ってオモロス", d:"ボート作業台で <b>Boat</b>(板50・スカーレット20・機械部品8)。海の<b>オクタリン</b>で釣り竿を作り、渦で釣る。", boss:"omoroth"},
+ {t:"ラーアカーを倒す", d:"砂漠の<b>ギャラクサイト</b>で装備を更新。Thumper で呼ぶ。", boss:"raakar"},
+ {t:"ヒドラ3体", d:"ドルイドラ→クライドラ→パイドラの順。オルガンはクリスタル像の祠で作れる。きらめく辺境の<b>ソーラライト</b>も集める。", boss:"druidra"},
+ {t:"コア・コマンダー", d:"魂6つでコアと話し、水晶の隕石を調べる。倒すとエンディング。", boss:"commander", gate:true},
+ {t:"ニムルザ→ブレイカーズ・リーチ", d:"ニムルザの <b>Brood Void Neuron</b> をパッセージ北端の門に差す。", boss:"nimruza"},
+ {t:"サハバー", d:"工場で倒して <b>Herald Void Neuron</b>。掘削機の扉を開ける。<b>レルサイト</b>で最終装備。", boss:"sahabar"},
+];
+
+const AREAS = [
+ {jp:"地下世界", en:"The Undergrounds", ring:"0〜150", ore:"copper", note:"最初のエリア。土は素手でも掘れる。敵が遅いので操作を覚える場所。", boss:"グラーチ"},
+ {jp:"粘土洞窟", en:"The Clay Caves", ring:"地下世界の外側", ore:"tin", note:"金も出る。幼虫が置いたたいまつを壊しに来る。中に幼虫の巣。", boss:"ゴーム・ハイブマザー"},
+ {jp:"忘れられた遺跡", en:"The Forgotten Ruins", ring:"粘土洞窟の反対側", ore:"iron", note:"石の壁は錫のツルハシから掘れる。カベリングの集落。中に苔の地帯(オレックスがいる)。", boss:"マルガズ"},
+ {jp:"アゼオスの原生地", en:"Azeos' Wilderness", ring:"壁の外(1つ目)", ore:"scarlet", note:"草ブロックの地形。中にカビのダンジョン(カビの上で止まると1段ごとに7%遅くなる。最大70%)。", boss:"アゼオス・アイビー・ドルイドラ"},
+ {jp:"沈んだ海", en:"The Sunken Sea", ring:"壁の外(2つ目)", ore:"octarine", note:"ボートが必須。島と浜辺。中に忘れられた都市の廃墟(自販機がある)。", boss:"オモロス・モーファ・クライドラ・ワーム"},
+ {jp:"始まりの砂漠", en:"The Desert of Beginnings", ring:"壁の外(3つ目)", ore:"galaxite", note:"中に溶岩採石場(橋を持っていく。マグマのスライムで燃える)とオアシス。", boss:"ラーアカー・イグニアス・パイドラ・コマンダー・ニムルザ"},
+ {jp:"きらめく辺境", en:"The Shimmering Frontier", ring:"900〜1170(1080で一周)", ore:"solarite", note:"硬いクリスタルのブロックに囲まれている。手前の3エリアにも卵形に点在する。", boss:"—"},
+ {jp:"パッセージ", en:"The Passage", ring:"外周(約1240〜)", ore:null, note:"暗く広い。敵がどんどん湧くので拠点を置きにくい。硫黄の虫が落とす爆弾に注意。", boss:"ウルシュライム"},
+ {jp:"ブレイカーズ・リーチ", en:"Breaker's Reach", ring:"ワールドの北の端", ore:"relucite", note:"ニムルザを倒すと入れる。油・火・爆発が多い。中に虚無の地帯。", boss:"サハバー・オブリドラ"},
+];
+
+// build: melee range magic summon boom misc
+const ARMOR = [
+ {lv:3,jp:"銅",en:"Copper",b:"misc",how:"銅の延べ棒21(銅の金床)",set:"—",ore:"copper"},
+ {lv:3,jp:"ウォリアー",en:"Warrior",b:"melee",how:"木箱・ウィングリング",set:"近接の攻撃速度+3.6%"},
+ {lv:3,jp:"レンジャー",en:"Ranger",b:"range",how:"グラーチ・木箱",set:"弾が+1体貫通"},
+ {lv:3,jp:"レイン",en:"Rain",b:"misc",how:"スライム22・銅9(銅の金床)",set:"スライムの減速を50〜72%弱める"},
+ {lv:3,jp:"見習い",en:"Apprentice",b:"magic",how:"鍵付きの銅の箱",set:"魔法バリアの6%を魔法ダメージに"},
+ {lv:3,jp:"呪医",en:"Witch Doctor",b:"summon",how:"鍵付きの銅の箱・木箱",set:"ミニオンの攻撃速度+31.5%"},
+ {lv:5,jp:"青銅",en:"Bronze",b:"misc",how:"銅15・錫15・繊維12(錫の金床)",set:"—",ore:"tin"},
+ {lv:5,jp:"チーフテン",en:"Chieftain",b:"summon",how:"カベリングのスカーミッシャー",set:"2部位でミニオン上限+2"},
+ {lv:6,jp:"料理鍋",en:"Cooking Pot",b:"misc",how:"ゴーム",set:"2部位で料理の効果+84%"},
+ {lv:7,jp:"鉄",en:"Iron",b:"misc",how:"鉄38・金6・繊維17(鉄の金床)",set:"HPが低い時に装甲+19%",ore:"iron"},
+ {lv:7,jp:"カベリング",en:"Caveling",b:"melee",how:"カベリング",set:"—(近接ダメージと回避)"},
+ {lv:7,jp:"ソアリング",en:"Soaring",b:"magic",how:"鍵付きの鉄の箱",set:"2部位で移動速度+6.4%、3部位で会心時に魔法+23%"},
+ {lv:7,jp:"ブラスト",en:"Blast",b:"boom",how:"鍵付きの銅・鉄の箱",set:"爆発範囲+31%"},
+ {lv:9,jp:"ハイブボーン",en:"Hivebone",b:"melee",how:"ハイブマザー",set:"酸のダメージ無効"},
+ {lv:10,jp:"スカーレット",en:"Scarlet",b:"misc",how:"スカーレット47・鉄9・羊毛12(スカーレットの金床)",set:"敵を倒すごとに会心率+3%(5回まで)",ore:"scarlet"},
+ {lv:10,jp:"ハンター",en:"Hunter",b:"range",how:"鍵付きのスカーレットの箱・カベリングのハンター",set:"3秒止まると会心率+15%"},
+ {lv:10,jp:"モールドウェブ",en:"Moldweb",b:"melee",how:"カビに覆われた箱",set:"カビの感染を無効"},
+ {lv:10,jp:"リリーパッド",en:"Lily Pad",b:"magic",how:"原生地の水で釣る",set:"水のそばで魔法+30%"},
+ {lv:10,jp:"堕ちた番人",en:"Corrupt Warden",b:"summon",how:"鍵付きのスカーレットの箱",set:"ミニオンの会心率+15%"},
+ {lv:10,jp:"ワイルドワーデン",en:"Wildwarden",b:"misc",how:"原生地の箱",set:"ペット装備時にHP+15%"},
+ {lv:11,jp:"アイビー",en:"Ivy's",b:"misc",how:"アイビー",set:"毒を当てると少しの間会心率+25%"},
+ {lv:12,jp:"オクタリン",en:"Octarine",b:"misc",how:"オクタリン67・スカーレット13・金11(オクタリンの金床)",set:"減ったHP1%ごとに攻撃速度+0.2%",ore:"octarine"},
+ {lv:12,jp:"スライム",en:"Slime",b:"melee",how:"モーファ",set:"2部位で滑らない"},
+ {lv:12,jp:"ドリーマー",en:"Dreamer",b:"range",how:"沈んだ海の箱",set:"撃つたびに遠距離+2%(10回まで)"},
+ {lv:13,jp:"オモロス",en:"Omoroth's",b:"misc",how:"オモロス",set:"水のそばで装甲+23.1%"},
+ {lv:13,jp:"ソーサラー",en:"Sorcerer",b:"magic",how:"鍵付きのオクタリンの箱",set:"残りマナに応じて魔法+最大26%"},
+ {lv:13,jp:"スカラー",en:"Scholar's",b:"summon",how:"カベリングのスカラー",set:"2部位でミニオン+23.7%"},
+ {lv:13,jp:"ダイビング",en:"Diving",b:"misc",how:"釣り",set:"釣り力の24%を遠距離ダメージに"},
+ {lv:14,jp:"ギャラクサイト",en:"Galaxite",b:"misc",how:"ギャラクサイト84・オクタリン30・ストローリーポリーの甲羅12(ギャラクサイトの金床)",set:"HP満タンの時ダメージ+12.7%",ore:"galaxite"},
+ {lv:14,jp:"アサシン",en:"Assassin",b:"melee",how:"鍵付きのギャラクサイトの箱",set:"2部位で回避後に攻撃速度+26.6%"},
+ {lv:14,jp:"タッセル",en:"Tassel",b:"range",how:"オアシスの箱",set:"自分よりHPが低い敵を15%で即死"},
+ {lv:14,jp:"ストーン",en:"Stone",b:"misc",how:"鍵付きの鉄の箱(胸・脚)",set:"2部位でボスへのダメージ+20%。各部位でボスからの被ダメ減"},
+ {lv:15,jp:"スカラベ",en:"Scarab",b:"melee",how:"ラーアカー",set:"トゲのダメージを近接・遠距離に上乗せ"},
+ {lv:16,jp:"ソーラライト",en:"Solarite",b:"misc",how:"ソーラライト100・金33・甲羅18(ソーラライトの金床)",set:"HP満タンの時ダメージ+23.6%",ore:"solarite"},
+ {lv:16,jp:"コスモス",en:"Cosmos",b:"misc",how:"チャレンジアリーナ・鍵付きのソーラライトの箱",set:"2部位で燃焼無効"},
+ {lv:16,jp:"マグマ",en:"Magma",b:"melee",how:"イグニアス",set:"燃焼無効"},
+ {lv:16,jp:"ハズマット",en:"Hazmat",b:"melee",how:"Brave Merchant で購入",set:"放射能のダメージ無効"},
+ {lv:16,jp:"グリム",en:"Grim",b:"summon",how:"いろいろな宝箱",set:"魔法の強化分の48%をミニオンにも"},
+ {lv:16,jp:"神授の王",en:"Godsent King",b:"misc",how:"砂漠の王・女王・王子の箱",set:"ダッシュ時間+85%。各部位で魂の発動率アップ"},
+ {lv:16,jp:"マイナー",en:"Miner's",b:"misc",how:"溶岩で釣る・宝箱",set:"壁を掘ると少しの間移動速度+16%"},
+ {lv:17,jp:"パンドリウム",en:"Pandorium",b:"melee",how:"パンドリウム75・ソーラライト26・細胞質28(裂け目の像)",set:"5秒被弾しないと近接+80%",ore:"pandorium"},
+ {lv:17,jp:"アーケインモンク",en:"Arcane Monk",b:"magic",how:"鍵付きのソーラライトの箱",set:"詠唱中マナ回復+30%"},
+ {lv:17,jp:"ヒドラの骨",en:"Hydra Bone",b:"melee",how:"ヒドラ3体(1体1部位)",set:"2部位で近接を当てると20%で遠距離+30%"},
+ {lv:17,jp:"コア・コマンダー",en:"Core Commander",b:"misc",how:"コア・コマンダー",set:"2部位で自分と仲間のダメージ+25%"},
+ {lv:17,jp:"ニンジャ",en:"Ninja",b:"misc",how:"きらめく水で釣る",set:"—(回避と会心)"},
+ {lv:18,jp:"ヴォイドフューズ",en:"Void-Fused",b:"melee",how:"レルサイト75・パンドリウム26・腐食合金28",set:"受けたダメージをためて周りに放つ",ore:"relucite"},
+ {lv:18,jp:"砂漠の守護者",en:"Desert Guardian",b:"summon",how:"砂漠の水で釣る",set:"2部位でミニオン+25%"},
+ {lv:18,jp:"サルフォッシル",en:"Sulfossil",b:"boom",how:"ウルシュライム",set:"2部位で爆発+25%"},
+ {lv:19,jp:"溶接工",en:"Welder",b:"melee",how:"サハバー",set:"燃えている間ダメージ+100%"},
+ {lv:19,jp:"シャドウ",en:"Shadow",b:"misc",how:"オブリドラ",set:"2部位で自分と仲間のダメージ+31.3%"},
+];
+const BUILD = {all:"すべて",melee:"近接",range:"遠距離",magic:"魔法",summon:"召喚",boom:"爆発",misc:"汎用・その他"};
+
+const ORES = [
+ ["copper","土ブロック","地下世界"],["tin","粘土ブロック","粘土洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘れられた遺跡"],
+ ["scarlet","草ブロック","アゼオスの原生地"],["octarine","ビーチブロック","沈んだ海"],["galaxite","砂漠ブロック","始まりの砂漠"],
+ ["solarite","クリスタルブロック","きらめく辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","ブレイカーズ・リーチ"]];
+const SMELT = [
+ ["炉","Furnace","銅・錫・鉄"],["スメルターキルン","Smelter Kiln","金・スカーレット・オクタリン"],
+ ["フューリーフォージ","Fury Forge","ギャラクサイト・ソーラライト・パンドリウム・レルサイト"],["ガラスの炉","Glass Smelter","砂→ガラス"]];
+const BENCH = [
+ ["基本の作業台","Basic Workbench","最初の道具・木の防具"],["銅の作業台・金床","Copper","銅の道具と防具。レインの防具"],
+ ["錫の作業台・金床","Tin","錫の道具、青銅の防具"],["鉄の作業台・金床","Iron","鉄の道具と防具"],
+ ["スカーレットの作業台・金床","Scarlet","スカーレットの装備。ボート作業台もこの頃"],["オクタリンの作業台・金床","Octarine","オクタリンの装備・釣り竿"],
+ ["ギャラクサイトの作業台・金床","Galaxite","ギャラクサイトの装備"],["ソーラライトの作業台・金床","Solarite","ソーラライトの装備"],
+ ["裂け目の像","Rift Statue","パンドリウムの防具"],["レルサイトの鍛冶台","Relucite Smithing Table","ヴォイドフューズの防具など"]];
+
+const FOOD = [
+ {t:"スライムで遅くならない", d:"<b>Yellow Blister Head</b> の料理でスライムの減速が無効(基本10分)。グラーチ・ゴーム・キングスライム戦で効く。"},
+ {t:"酸のダメージを受けない", d:"<b>Green Blister Head</b> の料理で酸のダメージが無効。ハイブマザー戦に。"},
+ {t:"移動速度を上げる", d:"<b>Heart Berry</b>+<b>Bomb Pepper</b> で移動速度+21%(1分)。<b>Spirit Veil</b>+<b>Golden Bloat Oat</b> のレア料理なら+45.2%(2分)。"},
+ {t:"武器に合わせた料理", d:"<b>Dagger Fin</b>=ミニオンのダメージ、<b>Pink Palace Fish</b>=近接の攻撃速度、<b>Teal Palace Fish</b>=遠距離の攻撃速度、<b>Devil Worm</b>=遠距離の物理ダメージ、<b>Pewpaya</b>=遠距離の物理。"},
+ {t:"燃焼対策", d:"溶岩採石場で釣れる魚の料理。イグニアス戦に。"},
+ {t:"料理の効果を強くする", d:"料理鍋の防具(ゴームが落とす)を2部位で料理の効果+84%。ポットの防具は+40%。"},
+];
+const MISC = [
+ {t:"ワープポイント", d:"ほとんどのボスの入口に Ancient Waypoint がある。近くを通ると起動して、コアの前のワープポイントから飛べる。拾って好きな場所に置くこともできる(置いてから約6分で使える)。リスポーン地点はベッドで決める。"},
+ {t:"大いなる壁が開かない", d:"像に3つ置いただけでは開かない。コアと最後まで話してから、壁に触れる。採掘では壊れない。"},
+ {t:"鉱石の見つけ方", d:"暗い所の白いキラキラが鉱石。鉱石のある壁の近くでは風鈴のような音が鳴る。まれにある鉱石の大岩からは1,800個出る。"},
+ {t:"防具の計算", d:"1回の攻撃は防具で最大75%まで減る。防具の値が攻撃の値と同じになると上限。100ダメージなら装甲100で25まで減る。壊れた防具は効果もセット効果も無くなるので修理する。"},
+ {t:"タレントの振り直し", d:"スキルのタレントは、古代のコイン200枚でそのスキルの分だけ振り直せる。レベルは下がらない。"},
+ {t:"カビのダンジョン", d:"カビの床の上で止まると減速が溜まる(1段7%、最大70%)。Mold Vein Necklace と Mold Ring を両方つけると無効。モールドウェブの防具3部位でも無効。"},
+];
+const SOULS = [
+ ["アゼオス","近接の会心時、10%で雷のビーム"],["オモロス","遠距離・魔法の命中時、3%で竜巻"],
+ ["ラーアカー","近接・遠距離・魔法の命中時、5%で追尾する古代の弾"],["ドルイドラ","HP+10%"],["クライドラ","装甲+10%"],["パイドラ","ダメージ+10%"]];
+
+// ===== 保存 =====
+const store = {
+  get(k,d){try{const v=localStorage.getItem("ck_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("ck_"+k,JSON.stringify(v))}catch(e){}}
+};
+let doneSteps = store.get("steps",[]);
+let beaten = store.get("beaten",[]);
+
+// ===== 描画 =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bossById = Object.fromEntries(BOSSES.map(b=>[b.id,b]));
+
+function renderSteps(){
+  const ol=$("#steps"); ol.innerHTML="";
+  STEPS.forEach((s,i)=>{
+    if(s.gate && i>0){}
+    const li=document.createElement("li");
+    li.className="step"+(doneSteps.includes(i)?" done":"");
+    const link = s.boss?` <a href="#boss-${s.boss}" data-boss="${s.boss}">攻略</a>`:"";
+    li.innerHTML=`<input type="checkbox" id="st${i}" ${doneSteps.includes(i)?"checked":""} aria-label="${esc(s.t)}を完了"><div><label class="t" for="st${i}">${esc(s.t)}</label><div class="d">${s.d}${link}</div></div>`;
+    li.querySelector("input").addEventListener("change",e=>{
+      doneSteps = e.target.checked ? [...new Set([...doneSteps,i])] : doneSteps.filter(x=>x!==i);
+      store.set("steps",doneSteps); renderSteps(); renderNext();
+    });
+    ol.appendChild(li);
+    if(s.gate){const g=document.createElement("li");g.className="gate";g.textContent=i===6?"大いなる壁の外へ":"エンディングの後";ol.appendChild(g)}
+  });
+}
+function renderNext(){
+  const i = STEPS.findIndex((_,k)=>!doneSteps.includes(k));
+  const pct = Math.round(doneSteps.length/STEPS.length*100);
+  let html;
+  if(i<0){ html=`<div class="k">すべて完了</div><h3>おつかれさまでした</h3><p class="small muted">任意のボス(アイビー・モーファ・イグニアス・ワーム・ウルシュライム・オブリドラ)で防具を集められます。</p>`; }
+  else{
+    const s=STEPS[i], b=s.boss&&bossById[s.boss];
+    const tips = b ? `<ul class="small">${b.prep.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small" style="margin:8px 0 0"><a href="#boss-${b.id}" data-boss="${b.id}">${esc(b.jp)}の攻略を見る</a></p>` : "";
+    html=`<div class="k">次にやること(${i+1}/${STEPS.length})</div><h3>${esc(s.t)}</h3><p class="small">${s.d}</p>${tips}`;
+  }
+  $("#next").innerHTML = html + `<div class="bar" aria-hidden="true"><b style="width:${pct}%"></b></div>`;
+}
+
+let bossFilter="all";
+function renderBossFilter(){
+  const opts={all:"すべて",req:"必須のみ",in:"壁の内側",out:"壁の外",end:"終盤"};
+  $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
+}
+function bossVisible(b){return bossFilter==="all"||(bossFilter==="req"?b.req:b.st===bossFilter)}
+function renderBosses(){
+  const list=BOSSES.filter(bossVisible);
+  $("#bossTable").innerHTML=`<thead><tr><th>ボス</th><th>場所</th><th>距離</th><th>呼び方</th></tr></thead><tbody>`+
+    list.map(b=>`<tr><td><a href="#boss-${b.id}" data-boss="${b.id}">${esc(b.jp)}</a>${b.req?' <span class="tag req">必須</span>':""}<span class="en">${esc(b.en)}</span></td><td>${esc(b.area)}</td><td class="n">${esc(b.dist)}</td><td class="small">${esc(b.how.split("。")[0])}</td></tr>`).join("")+`</tbody>`;
+  $("#bossCards").innerHTML=list.map(b=>{
+    const dead=beaten.includes(b.id);
+    const imm=(b.imm||[]).map(x=>`<span class="tag imm">${x}無効</span>`).join("");
+    return `<details class="card${dead?" dead":""}" id="boss-${b.id}">
+      <summary><div><div class="nm">${esc(b.jp)}</div><div class="en">${esc(b.en)}</div></div><span class="chev" aria-hidden="true">›</span>
+      <div class="meta">${b.req?'<span class="tag req">必須</span>':'<span class="tag">任意</span>'}<span class="tag">${esc(b.area)}</span>${b.dist!=="—"?`<span class="tag">${esc(b.dist)}</span>`:""}${imm}</div></summary>
+      <div class="body">
+        <dl class="kv"><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}${b.drop?`<br><span class="muted small">防具: ${esc(b.drop)}</span>`:""}</dd></dl>
+        <div class="box"><h4>準備</h4><ul>${b.prep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="box"><h4>立ち回り</h4><ul>${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+        <label class="beat"><input type="checkbox" data-beat="${b.id}" ${dead?"checked":""}>倒した</label>
+      </div></details>`;
+  }).join("");
+}
+
+function renderAreas(){
+  $("#areaTable").innerHTML=`<thead><tr><th>エリア</th><th>特徴</th></tr></thead><tbody>`+
+    AREAS.map(a=>`<tr id="area-${esc(a.en.replace(/\W+/g,"-"))}"><td style="width:9.5em"><b>${esc(a.jp)}</b><span class="en">${esc(a.en)}</span><span class="en">${esc(a.ring)}</span>${a.ore?`<div style="margin-top:4px">${ore(a.ore)}</div>`:""}</td><td class="small">${esc(a.note)}<br><span class="muted">ボス: ${esc(a.boss)}</span></td></tr>`).join("")+`</tbody>`;
+  // 同心円の模式図(縮尺はおおよそ)
+  const cs=getComputedStyle(document.documentElement), v=n=>cs.getPropertyValue(n).trim();
+  const W=520,C=W/2,R=r=>C*0.99*Math.pow(r/1290,0.62);
+  const sector=(r0,r1,a0,a1,col)=>{const p=(r,a)=>[C+R(r)*Math.cos(a*Math.PI/180),C+R(r)*Math.sin(a*Math.PI/180)];
+    const [x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0),lg=(a1-a0)>180?1:0;
+    return `<path d="M${x0},${y0}A${R(r1)},${R(r1)} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${R(r0)},${R(r0)} 0 ${lg} 0 ${x3},${y3}Z" fill="${col}" fill-opacity=".55"/>`};
+  const lab=(r,a,t)=>{const x=C+R(r)*Math.cos(a*Math.PI/180),y=C+R(r)*Math.sin(a*Math.PI/180)+5;return `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="${v("--fg")}">${t}</text>`};
+  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="コアを中心にしたエリアの配置の模式図">
+    <circle cx="${C}" cy="${C}" r="${R(1290)}" fill="${v("--panel2")}"/>
+    ${sector(1170,1290,0,359.99,v("--muted"))}
+    ${sector(900,1170,0,359.99,v("--solarite"))}
+    ${sector(450,900,-90,30,v("--scarlet"))}${sector(450,900,30,150,v("--octarine"))}${sector(450,900,150,270,v("--galaxite"))}
+    ${sector(150,400,-150,30,v("--tin"))}${sector(150,400,30,210,v("--iron"))}
+    <circle cx="${C}" cy="${C}" r="${R(150)}" fill="${v("--copper")}" fill-opacity=".55"/>
+    <circle cx="${C}" cy="${C}" r="${R(425)}" fill="none" stroke="${v("--core")}" stroke-width="3" stroke-dasharray="6 5"/>
+    <rect x="${C-6}" y="${C-6}" width="12" height="12" transform="rotate(45 ${C} ${C})" fill="${v("--core")}"/>
+    ${lab(60,-90,"地下世界")}${lab(270,-60,"粘土洞窟")}${lab(270,120,"遺跡")}
+    ${lab(680,-30,"原生地")}${lab(680,90,"沈んだ海")}${lab(680,210,"砂漠")}${lab(1035,-90,"きらめく辺境")}${lab(1232,90,"パッセージ")}
+    <text x="${C}" y="${C+R(425)+16}" text-anchor="middle" font-size="12" fill="${v("--core")}">大いなる壁</text>
+  </svg><p class="small muted" style="margin:8px 0 0">中心がコア。点線が大いなる壁。各エリアの向きはワールドごとに違い、大きさはおおよそです。ブレイカーズ・リーチはパッセージのさらに北の端。</p>`;
+}
+
+let armorFilter="all";
+function renderArmor(){
+  $("#armorFilter").innerHTML=Object.entries(BUILD).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="${k===armorFilter}">${v}</button>`).join("");
+  const list=ARMOR.filter(a=>armorFilter==="all"||a.b===armorFilter);
+  $("#armorTable").innerHTML=`<thead><tr><th>Lv</th><th>防具</th><th>セット効果</th><th>入手</th></tr></thead><tbody>`+
+    list.map(a=>`<tr id="armor-${a.en.replace(/\W+/g,"-")}"><td class="n">${a.lv}</td><td>${a.ore?ore(a.ore):`<b>${esc(a.jp)}</b>`}<span class="en">${esc(a.en)} · ${BUILD[a.b]}</span></td><td>${esc(a.set)}</td><td class="small">${esc(a.how)}</td></tr>`).join("")+`</tbody>`;
+}
+
+function renderOres(){
+  $("#oreTable").innerHTML=`<thead><tr><th>鉱石</th><th>入っているブロック</th><th>主なエリア</th></tr></thead><tbody>`+
+    ORES.map(o=>`<tr><td>${ore(o[0])}</td><td>${esc(o[1])}</td><td>${esc(o[2])}</td></tr>`).join("")+`</tbody>`;
+  $("#smeltTable").innerHTML=`<thead><tr><th>炉</th><th>溶かせるもの</th></tr></thead><tbody>`+
+    SMELT.map(s=>`<tr><td><b>${esc(s[0])}</b><span class="en">${esc(s[1])}</span></td><td>${esc(s[2])}</td></tr>`).join("")+`</tbody>`;
+  $("#benchTable").innerHTML=`<thead><tr><th>設備</th><th>作れるもの</th></tr></thead><tbody>`+
+    BENCH.map(s=>`<tr><td><b>${esc(s[0])}</b><span class="en">${esc(s[1])}</span></td><td>${esc(s[2])}</td></tr>`).join("")+`</tbody>`;
+}
+
+function renderTips(){
+  const card=(x,p)=>`<div class="tip" id="${p}-${encodeURIComponent(x.t)}"><h3>${esc(x.t)}</h3><p>${x.d}</p></div>`;
+  $("#foodTips").innerHTML=FOOD.map(x=>card(x,"food")).join("");
+  $("#miscTips").innerHTML=MISC.map(x=>card(x,"tip")).join("");
+  $("#soulTable").innerHTML=`<thead><tr><th>魂</th><th>効果</th></tr></thead><tbody>`+SOULS.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join("")+`</tbody>`;
+}
+
+// ===== タブ(#で切り替え) =====
+const TABS=["guide","bosses","areas","armor","ores","tips"];
+function show(tab){
+  if(!TABS.includes(tab)) tab="guide";
+  TABS.forEach(t=>{$("#"+t).hidden=t!==tab});
+  document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+tab?"page":"false"));
+  store.set("tab",tab);
+}
+function go(tab, targetId){
+  show(tab);
+  if(targetId){
+    const el=document.getElementById(targetId);
+    if(el){ if(el.tagName==="DETAILS") el.open=true; el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),1600);
+      el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
+  } else window.scrollTo(0,0);
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(h.startsWith("boss-")){ bossFilter="all"; renderBossFilter(); renderBosses(); go("bosses",h); }
+  else go(h||store.get("tab","guide"));
+}
+
+// ===== 検索 =====
+const INDEX=[
+  ...BOSSES.map(b=>({k:"ボス",t:b.jp,s:[b.jp,b.en,b.area,b.how,b.get,b.drop,...b.prep,...b.fight].join(" "),h:"boss-"+b.id})),
+  ...AREAS.map(a=>({k:"エリア",t:a.jp,s:[a.jp,a.en,a.note,a.boss,a.ore?ORE[a.ore][0]:""].join(" "),tab:"areas",id:"area-"+a.en.replace(/\W+/g,"-")})),
+  ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),tab:"armor",id:"armor-"+a.en.replace(/\W+/g,"-")})),
+  ...ORES.map(o=>({k:"鉱石",t:ORE[o[0]][0],s:[ORE[o[0]][0],o[0],o[1],o[2]].join(" "),tab:"ores"})),
+  ...FOOD.map(x=>({k:"料理",t:x.t,s:x.t+" "+x.d.replace(/<[^>]+>/g,""),tab:"tips",id:"food-"+encodeURIComponent(x.t)})),
+  ...MISC.map(x=>({k:"小技",t:x.t,s:x.t+" "+x.d,tab:"tips",id:"tip-"+encodeURIComponent(x.t)})),
+];
+const norm=s=>s.toLowerCase().replace(/[ァ-ン]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function search(q){
+  const box=$("#results");
+  if(!q.trim()){box.hidden=true;return}
+  const words=norm(q).split(/\s+/).filter(Boolean);
+  const hits=INDEX.filter(x=>{const s=norm(x.s+" "+x.t);return words.every(w=>s.includes(w))})
+    .sort((a,b)=>(norm(b.t).includes(words[0])?1:0)-(norm(a.t).includes(words[0])?1:0)).slice(0,12);
+  box.innerHTML=hits.length?hits.map((x,i)=>`<a href="#" data-i="${INDEX.indexOf(x)}"><span>${x.k}</span>${esc(x.t)}</a>`).join(""):`<div class="none">見つかりません</div>`;
+  box.hidden=false;
+}
+
+// ===== イベント =====
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-boss]");
+  if(b){e.preventDefault(); bossFilter="all"; renderBossFilter(); renderBosses(); history.replaceState(null,"","#bosses"); go("bosses","boss-"+b.dataset.boss); return}
+  const f=e.target.closest("[data-f]"); if(f){bossFilter=f.dataset.f; renderBossFilter(); renderBosses(); return}
+  const a=e.target.closest("[data-a]"); if(a){armorFilter=a.dataset.a; renderArmor(); return}
+  const r=e.target.closest("#results a");
+  if(r){e.preventDefault(); const x=INDEX[+r.dataset.i]; $("#results").hidden=true; $("#q").value="";
+    if(x.h){bossFilter="all";renderBossFilter();renderBosses();history.replaceState(null,"","#bosses");go("bosses",x.h)}
+    else{ if(x.tab==="armor"){armorFilter="all";renderArmor()} history.replaceState(null,"","#"+x.tab); go(x.tab,x.id) }
+    return}
+  if(!e.target.closest(".search")) $("#results").hidden=true;
+});
+document.addEventListener("change",e=>{
+  const id=e.target.dataset&&e.target.dataset.beat; if(!id) return;
+  beaten=e.target.checked?[...new Set([...beaten,id])]:beaten.filter(x=>x!==id); store.set("beaten",beaten);
+  e.target.closest(".card").classList.toggle("dead",e.target.checked);
+});
+$("#q").addEventListener("input",e=>search(e.target.value));
+$("#q").addEventListener("keydown",e=>{ if(e.key==="Escape"){e.target.value="";search("")} if(e.key==="Enter"){const f=$("#results a"); if(f) f.click()} });
+window.addEventListener("hashchange",route);
+
+renderSteps(); renderNext(); renderBossFilter(); renderBosses(); renderAreas(); renderArmor(); renderOres(); renderTips(); route();
+</script>
+</body>
+</html>
