@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>コアキーパー攻略帳</title>
+<title>まよナビ｜コアキーパー</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -274,20 +274,46 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
 .srcRow span{flex:1;min-width:0}
 .srcRow b{font-family:var(--dot);color:var(--gold);font-size:14px;white-space:nowrap}
 #accCount{margin-left:6px}
+
+/* まよナビ */
+.logo span{display:flex;flex-direction:column;line-height:1.05}
+.logo small{font-family:var(--body,inherit);font-size:10px;color:var(--muted);letter-spacing:.08em}
+.nvstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.nvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+@media (max-width:420px){.nvgrid{grid-template-columns:1fr}}
+.nv{padding:12px;min-width:0}
+.nvh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.nvh b{font-family:var(--dot);font-size:15px;color:var(--gold)}
+.nvl{margin:0 0 10px;padding-left:1.1em;font-size:14px;line-height:1.55}
+.nvacc{display:grid;gap:6px}
+.nva,.nvarm,.nvmob button{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);font:inherit;color:inherit;text-align:left;min-width:0}
+.nva,.nvmob button{cursor:pointer}.nva:hover,.nvmob button:hover{border-color:var(--core)}
+.nvarm{margin-bottom:6px}
+.nva img{width:32px;height:32px;image-rendering:pixelated;flex:none}
+.nvarm img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;flex:none}
+.nva span,.nvarm span{min-width:0}
+.nva b,.nvarm b{display:block;font-size:14px;line-height:1.3}
+.nva small,.nvarm small{display:block;font-size:12px;line-height:1.35;color:var(--fg)}
+.nv small.src{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvmob{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.nvmob button{flex-direction:column;gap:2px;text-align:center;padding:8px 4px}
+.nvmob img{height:44px;max-width:64px;object-fit:contain;image-rendering:pixelated}
+.nvmob b{font-size:13px;line-height:1.3}.nvmob small{font-size:11px;color:var(--muted);line-height:1.3}
+.nv .more{display:inline-block;margin-top:8px;font-size:13px;color:var(--core)}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="logo"><img class="core" src="img/i-the-core.png" alt="">コアキーパー攻略帳</div>
+      <div class="logo"><img class="core" src="img/i-the-core.png" alt=""><span>まよナビ<small>コアキーパー</small></span></div>
       <div class="search">
         <input id="q" type="search" placeholder="ボス・アイテム・防具" autocomplete="off" aria-label="サイト内検索">
         <div class="results pn" id="results" hidden></div>
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">進め方</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -297,6 +323,9 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
   <div class="pn hero" id="hero"></div>
   <div class="counters" id="counters"></div>
   <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
+  <h2>いまのおすすめ</h2>
+  <p class="lead">ルートとボスの進み具合に合わせて、ここの中身が変わります。</p>
+  <div id="navi"></div>
   <h2>ルート</h2>
   <p class="lead">アイコンを押すと完了。進み具合はこの端末に残ります。</p>
   <ol class="route" id="route"></ol>
@@ -670,6 +699,7 @@ function renderGuide(){
     return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" data-step="${k}" aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}"><img src="${stepImg(k)}" alt=""></button><div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div></li>`+
       (s.gate?`<li class="gate">${k===6?"大いなる壁の外へ":"エンディングの後"}</li>`:"");
   }).join("");
+  if(typeof renderNavi==="function"&&typeof ENEMIES!=="undefined") try{renderNavi()}catch(e){}
 }
 function toggleStep(k){
   const b=stepBoss(k);
@@ -821,7 +851,7 @@ const ACC_T={all:"すべて",Ring:"リング",Necklace:"ネックレス",Offhand
 const STAT_G={"":"効果で絞る",hp:"体力・回復",armor:"防具・回避",crit:"クリティカル",melee:"近接",range:"遠距離",magic:"魔法",minion:"ミニオン",speed:"移動・攻撃スピード",mine:"採掘・鉱石",fish:"釣り",boom:"爆発",light:"光"};
 const STAT_RE={hp:/Health|HealOverTime|LifeOnHit|Regen/,armor:/Armor|Dodge|Barrier|ReducedDamage|Immune/,crit:/Crit/,melee:/Melee|LifeOnHit|Thorns/,range:/Range/,magic:/Magic|Mana/,minion:/Minion/,speed:/Speed/,mine:/Mining|Ore/,fish:/Fish|Boat/,boom:/Explos|Napalm/,light:/Glow/};
 let accType=store.get("acct","all"),accStat="";
-const statTxt=([id,v])=>{const c=CL[id];if(!c)return id;const n=c[1]?(v/10).toFixed(1).replace(/\.0$/,""):v;return c[0].replace("{v}",n)};
+const statTxt=([id,v])=>{const c=CL[id];if(!c)return id;const n=c[1]?(v/10).toFixed(1).replace(/\.0$/,""):v;let t=c[0];if(+n<0)t=t.replace("+{v}","{v}").replace("-{v}","+{v}").replace(/ -?\{v\}/," {v}");return t.replace("{v}",n)};
 function accSrc(a){
   const s=[];
   if(a.m.length) s.push(a.cs?a.cs:"クラフト");
@@ -851,6 +881,61 @@ function openAcc(s){
      ${a.ch?`<p class="small">宝箱やダンジョンの箱から出ることがあります。</p>`:""}
      ${!a.m.length&&!srcs&&!a.ch&&!a.pol?`<p class="small muted">${a.se?"季節イベントの期間に手に入ります。":"宝箱や商人など、特別な方法で手に入ります。"}</p>`:""}
    </div>`,"acc-"+s);
+}
+
+// ===== ナビ(進み具合に合わせたおすすめ) =====
+// ルートの段階 → 目安のレベルと行けるエリア
+const STAGE_LV=[2,2,3,4,5,6,7,8,10,12,14,15,16,17,20];
+const STAGE_AREA=[1,1,2,2,3,3,3,4,5,6,7,7,8,9,9];
+const STYLE={any:"こだわらない",melee:"近接",range:"遠距離",magic:"魔法",summon:"召喚"};
+const STYLE_RE={melee:/^(PhysicalMeleeDamageIncrease|MeleeDamageIncrease|MeleeAttackSpeedIncrease|AttackSpeed|LifeOnHit|ThornsDamage)$/,range:/^(PhysicalRangeDamageIncrease|RangeDamageIncrease|RangeAttackSpeedIncrease|AttackSpeed|GainRangeDamageIncreaseFromStandingStill|CriticalDamagePercentageIncreaseFromRange)$/,magic:/^(IncreasedMagicDamagePercentage|IncreasedManaRegen|IncreasedMaxMana|MagicBarrier|ManaBarrier)$/,summon:/^(IncreasedMinion\w+|IncreasedMaxMinions|ReducedManaReservationPercentage)$/};
+const GEN_RE=/^(AllDamageIncrease|CritChance|CriticalDamagePercentageIncrease)$/;
+let style=store.get("style","any");
+function naviState(){
+  const i=STEPS.findIndex((_,k)=>!stepDone(k)), s=i<0?STEPS.length:i;
+  return {i,lv:STAGE_LV[s],areas:STAGE_AREA[s]};
+}
+function accReach(a,st){
+  if(a.se) return null;
+  const inArea=a.src.find(([,ref])=>{const [k,id]=ref.split(":");
+    if(k==="e") return mobById[id]&&mobById[id].a<st.areas;
+    return beaten.includes(id)||AREA_BOSS.some((l,ai)=>ai<st.areas&&l.includes(id));});
+  if(inArea) return inArea[0]+"が落とす";
+  if(a.lv>st.lv+1) return null;
+  if(a.m.length) return (a.cs||"クラフト")+"で作れる";
+  if(a.pol) return "宝飾品作業台で上質化";
+  if(a.ch) return "宝箱から出る";
+  return null;
+}
+function accScore(a,st){
+  const hit=style==="any"?0:a.st.filter(([id])=>STYLE_RE[style].test(id)).length*8+a.st.filter(([id])=>GEN_RE.test(id)).length*3;
+  return hit+a.lv-Math.max(0,a.lv-st.lv)*6;
+}
+function renderNavi(){
+  const st=naviState(), el=$("#navi"); if(!el) return;
+  const nb=st.i>=0&&stepBoss(st.i)?bossById[stepBoss(st.i)]:null;
+  // 1. 次のボスの準備
+  let prep="";
+  if(nb){const my=packs[nb.id]||[],left=nb.prep.map((x,k)=>[x,k]).filter(([,k])=>!my.includes(k));
+    prep=`<div class="pn nv"><div class="nvh"><b>${esc(nb.jp)}の準備</b><span class="muted small">${nb.prep.length-left.length}/${nb.prep.length}</span></div>
+      <ul class="nvl">${left.slice(0,3).map(([x])=>`<li>${esc(x)}</li>`).join("")||"<li>準備はすべて済んでいます</li>"}</ul>
+      <button class="btn ghost" data-open="${nb.id}" data-tab="pack">倒し方を開く</button></div>`}
+  // 2. いま狙えるアクセサリー
+  const acc=ACCS.map(a=>[a,accReach(a,st)]).filter(([,r])=>r).sort((x,y)=>accScore(y[0],st)-accScore(x[0],st));
+  const slot={};const pick=[];
+  for(const [a,r] of acc){ if((slot[a.t]||0)>=(a.t==="Ring"?2:1)) continue; slot[a.t]=(slot[a.t]||0)+1; pick.push([a,r]); if(pick.length>=6) break; }
+  const accHtml=`<div class="pn nv"><div class="nvh"><b>いま狙えるアクセサリー</b><span class="muted small">Lv.${st.lv}前後</span></div>
+    <div class="nvacc">${pick.map(([a,r])=>`<button class="nva r-${a.r}" data-acc="${a.s}"><img src="${IMG}i-${a.s}.png" alt=""><span><b>${esc(a.jp)}</b><small>${esc(a.st.slice(0,2).map(statTxt).join(" ・ "))}</small><small class="src">${esc(r)}</small></span></button>`).join("")}</div>
+    <a class="more" href="#acc">アクセサリー図鑑で探す</a></div>`;
+  // 3. おすすめの防具
+  const arm=ARMOR.filter(a=>a.lv<=st.lv+1&&(style==="any"||a.b===style||a.b==="misc")).sort((x,y)=>y.lv-x.lv||((y.b===style)-(x.b===style))).slice(0,2);
+  const armHtml=arm.length?`<div class="pn nv"><div class="nvh"><b>防具の目安</b></div>${arm.map(a=>`<div class="nvarm"><img src="${aimg(a)}" alt=""><span><b>${esc(a.jp)}の防具</b><small>Lv.${a.lv} ・ ${esc(a.set)}</small><small class="src">${esc(a.how)}</small></span></div>`).join("")}<a class="more" href="#armor">防具をすべて見る</a></div>`:"";
+  // 4. いちばん奥のエリアの敵
+  const ai=st.areas-1, ms=ENEMIES.filter(m=>m.a===ai);
+  const mobHtml=ms.length?`<div class="pn nv"><div class="nvh"><b>${AREA_SHORT[ai]}の敵</b><span class="muted small">いちばん新しいエリア</span></div>
+    <div class="nvmob">${ms.map(m=>{const g=m.d.find(r=>accByEn[r[1]]);return `<button data-mob="${m.id}"><img src="${mimg(m)}" alt=""><b>${esc(m.jp)}</b>${g?`<small>${esc(g[0])} ${esc(g[3])}</small>`:`<small>HP ${m.hp?m.hp.toLocaleString():"—"}</small>`}</button>`}).join("")}</div></div>`:"";
+  el.innerHTML=`<div class="nvstyle"><span class="small muted">戦い方</span>${Object.entries(STYLE).map(([k,v])=>`<button class="chip" data-style="${k}" aria-pressed="${k===style}">${v}</button>`).join("")}</div>
+    <div class="nvgrid">${prep}${accHtml}${armHtml}${mobHtml}</div>`;
 }
 
 // ===== タブ =====
@@ -901,9 +986,10 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const h=t.closest("[data-hit]");if(h){e.preventDefault();pick(+h.dataset.hit);return}
   if(!t.closest(".search")) $("#results").hidden=true;
-  const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open);return}
+  const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
   const ac=t.closest("[data-acc]");if(ac){openAcc(ac.dataset.acc);return}
+  const sy=t.closest("[data-style]");if(sy){style=sy.dataset.style;store.set("style",style);renderNavi();return}
   const mf=t.closest("[data-mf]");if(mf){mobFilter=+mf.dataset.mf;store.set("mobf",mobFilter);renderMobs();return}
   const at=t.closest("[data-at]");if(at){accType=at.dataset.at;store.set("acct",accType);renderAcc();return}
   const ga=t.closest("[data-goarea]");if(ga){areaSel=+ga.dataset.goarea;store.set("area",areaSel);renderMap();closeSheet();location.hash="areas";return}
@@ -919,7 +1005,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("change",e=>{
   if(e.target.id==="accStat"){accStat=e.target.value;renderAcc();return}
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
-  const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);
+  const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);renderNavi();
 });
 $("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
