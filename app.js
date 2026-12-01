@@ -19,7 +19,7 @@ const dow = k => parseDate(k).getDay();
 
 const DEFAULTS = {
   goalHours: 1100, startDate: "2026-10-03", deadline: "2027-02-15",
-  exams: ["2026-11-29 東洋 年内入試（要項で確認）", "2027-01-16 共通テスト（要確認）", "2027-02-04 明治 全学部統一（要確認）", "2027-02-05 法政 T日程（要確認）", "2027-02-08 東洋 一般前期（要確認）"].join("\n"),
+  exams: ["2026-11-29 東洋 年内入試", "2027-01-16 共通テスト", "2027-02-04 明治 全学部統一", "2027-02-05 法政 T日程", "2027-02-08 東洋 一般前期"].join("\n"),
   normal: ["06:30-07:00 起床・朝食", "07:00-09:00 英単語・英文法", "09:00-09:10 休憩", "09:10-12:10 英語長文", "12:10-13:00 昼食・休憩", "13:00-16:00 国語（現代文・古文）", "16:00-16:15 休憩", "16:15-19:15 政経（一問一答＋問題演習）", "19:15-20:15 夕食・風呂", "20:15-22:45 過去問・今日の復習", "22:45-23:30 就寝準備", "23:30-06:30 就寝"].join("\n"),
   refresh: ["06:30-07:00 起床・朝食", "07:00-09:00 英単語・英文法", "09:00-09:15 休憩", "09:15-12:15 英語長文", "12:15-13:00 昼食・休憩", "13:00-16:00 国語・政経", "16:00-18:00 ゲーム", "18:00-19:00 夕食・風呂", "19:00-22:30 今週の復習", "22:30-23:30 就寝準備", "23:30-06:30 就寝"].join("\n"),
   refreshDow: 0, sound: true, wordsPerDay: 50
@@ -179,7 +179,7 @@ function cacheSave() { try { localStorage.setItem(CACHE, JSON.stringify({ days: 
 function cacheLoad() { try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) for (const k in c) if (c[k] != null) S[k] = k === "settings" ? { ...DEFAULTS, ...c[k] } : c[k]; } catch (e) {} }
 function makeBackend(db) {
   const chains = {};
-  const write = (path, fn) => (chains[path] = (chains[path] || Promise.resolve()).then(fn).catch(e => { console.warn(e); toast("保存できなかった。通信を確認して、もう一度やって。"); setSync("err"); }));
+  const write = (path, fn) => (chains[path] = (chains[path] || Promise.resolve()).then(fn).catch(e => { console.warn(e); toast("保存できなかった。通信を確認して"); setSync("err"); }));
   const docs = { timer: "state/timer", settings: "settings/main", words: "learn/words", kobun: "learn/kobun", seikei: "learn/seikei", cloze: "learn/cloze", grammar: "learn/grammar", game: "game/yokai", tickets: "game/tickets", rpg: "game/rpg" };
   const local = !db;
   let store = {};
@@ -227,13 +227,13 @@ function makeBackend(db) {
     }
   };
 }
-function setSync(s) { const el = $("sync"); if (!el) return; el.dataset.s = s; el.title = s === "db" ? "クラウドに保存中（スマホとPCで同じ記録）" : s === "local" ? "この端末だけに保存中" : s === "err" ? "保存エラー。再読み込みして" : "接続中"; }
+function setSync(s) { const el = $("sync"); if (!el) return; el.dataset.s = s; el.title = s === "db" ? "同期済み" : s === "local" ? "この端末に保存" : s === "err" ? "保存エラー。再読み込みして" : "接続中"; }
 function day(k = dayKey()) { return { date: k, min: 0, ...(S.days[k] || {}) }; }
 function patchDay(k, fn) { const d = JSON.parse(JSON.stringify(day(k))); fn(d); if (!d.mode) d.mode = modeOf(k); return backend.saveDay(k, d); }
 function patchDoc(name, fn) { const v = JSON.parse(JSON.stringify(S[name])); fn(v); return backend.save(name, v); }
 const NEED = ["days", "timer", "settings", "words", "kobun", "seikei", "cloze", "grammar", "game", "tickets", "rpg"];
 const allLoaded = () => NEED.every(k => S.loaded[k]);
-function ready() { if (!backend || !allLoaded()) { toast("読み込み中。少し待ってからもう一度。"); return false; } return true; }
+function ready() { if (!backend || !allLoaded()) { toast("読み込み中…"); return false; } return true; }
 
 /* ---------- 効果音・振動・お知らせ ---------- */
 let AC = null;
@@ -446,7 +446,7 @@ function renderCountdown() {
   const H = Math.floor(ms / 36e5); ms -= H * 36e5; const M = Math.floor(ms / 6e4); ms -= M * 6e4;
   $("cdName").textContent = n.label.replace(/（.*?）/g, ""); $("cdD").textContent = D; $("cdHms").textContent = pad(H) + ":" + pad(M) + ":" + pad(Math.floor(ms / 1000));
   const avg = (6 * targetFor("normal") + targetFor("refresh")) / 7;
-  $("cdSub").textContent = labelDay(n.key) + " " + n.at.getHours() + ":" + pad(n.at.getMinutes()) + " 開始。今の時間割なら、それまでに勉強できるのは約" + Math.round(avg * (n.at - Date.now()) / 864e5 / 60) + "時間。";
+  $("cdSub").textContent = labelDay(n.key) + " " + n.at.getHours() + ":" + pad(n.at.getMinutes()) + " 開始・残り約" + Math.round(avg * (n.at - Date.now()) / 864e5 / 60) + "時間。";
   const others = ex.slice(1, 3).map(e => `<span><b>D-${Math.ceil((e.at - Date.now()) / 864e5)}</b>${esc(e.label.replace(/（.*?）/g, ""))}</span>`).join("");
   if ($("cdOthers").dataset.v !== others) { $("cdOthers").innerHTML = others; $("cdOthers").dataset.v = others; }
 }
@@ -475,8 +475,8 @@ function renderBuddy() {
   const id = S.game.partner, y = YK[id], img = $("buddyImg");
   $("buddyCanvas").hidden = true;
   if (!y) {
-    $("bName").textContent = "相棒募集中"; $("bRar").hidden = true; $("bLv").textContent = ""; $("evolveBtn").hidden = true; img.hidden = true; $("buddyGear").innerHTML = "";
-    $("bEvo").textContent = YOKAI.length ? "図鑑から相棒を選ぼう" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
+    $("bName").textContent = "相棒なし"; $("bRar").hidden = true; $("bLv").textContent = ""; $("evolveBtn").hidden = true; img.hidden = true; $("buddyGear").innerHTML = "";
+    $("bEvo").textContent = YOKAI.length ? "図鑑から選ぶ" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
     if (!$("bubble").textContent) pickLine(); return;
   }
   const outfit = (S.game.outfits && S.game.outfits.equipped) || {};
@@ -503,7 +503,7 @@ function renderTasks() {
     const ctl = t.auto ? `<button type="button" data-go="learn" data-tab="${t.auto === "words" ? "words" : t.auto}">始める</button>` :
       `<button type="button" data-t="${t.id}" data-d="-1">−1</button><button type="button" data-t="${t.id}" data-d="1">＋1</button>` +
       (t.goal >= 10 ? `<button type="button" data-t="${t.id}" data-d="10">＋10</button>` : "") + (t.custom ? `<button type="button" data-del="${t.id}">消す</button>` : "");
-    return `<li class="task${done ? " done" : ""}" data-s="${t.subj || ""}"><span class="nm">${esc(t.name)}<small>${t.subj ? SUBJ[t.subj] : "自分で足したタスク"}${t.auto ? "・即答モードで自動で数える" : ""}</small></span>
+    return `<li class="task${done ? " done" : ""}" data-s="${t.subj || ""}"><span class="nm">${esc(t.name)}<small>${t.subj ? SUBJ[t.subj] : "自分で足したタスク"}${t.auto ? "・自動カウント" : ""}</small></span>
       <span class="ct num">${t.count}<small>/${t.goal}${esc(t.unit)}</small></span><div class="bar-p"><i class="${done ? "ok" : ""}" style="width:${pct}%"></i></div><div class="ctl">${ctl}</div></li>`;
   }).join("");
   if (ul.dataset.v !== html) { ul.innerHTML = html; ul.dataset.v = html; }
@@ -524,20 +524,20 @@ function renderDayNotes() {
 }
 /* 今やること：ノルマのうち、まだ終わっていない最初の1つと、そのやり方 */
 const HOW = {
-  words: "見た瞬間に意味が浮かぶまで。数は自動で数える。",
+  words: "見た瞬間に意味が浮かぶまで",
   lecture: "授業を1講見る。",
-  gq: "問題集か、勉強タブの「文法」で。",
+  gq: "問題集か 勉強 › 文法",
   reading: "時間を計って1題。",
   past: "本番と同じ時間で解いて、答え合わせまで。",
   kobun: "見た瞬間に意味が浮かぶまで。",
   seikei: "一問一答。",
   pastja: "漢字・知識 → 古文 → 現代文の順。迷ったら飛ばす。",
   jodo: "意味と接続、「で」「ぬ」「なり」の見分け。",
-  kanji: "勉強タブの「漢字」で解くと自動で数える。",
+  kanji: "勉強 › 漢字 で自動カウント",
   fix: "今週間違えた問題だけ。",
   bag: "受験票・時計・鉛筆・消しゴム・お金。",
-  idiom: "勉強タブの「文法」→英熟語。解いた数は自動で数える。",
-  kogo: "勉強タブの「文法」→古文の品詞・助動詞。解いた数は自動で数える。",
+  idiom: "勉強 › 文法 › 英熟語",
+  kogo: "勉強 › 文法 › 古文",
   exam: "いってらっしゃい。"
 };
 function nextTask() { return tasksOf(dayKey()).find(t => t.count < t.goal) || null; }
@@ -585,7 +585,7 @@ function bindHome() {
     e.preventDefault(); if (!ready()) return;
     const name = $("atName").value.trim(), goal = Math.max(1, parseInt($("atGoal").value, 10) || 1); if (!name) return;
     patchDay(dayKey(), d => { d.custom = [...(d.custom || []), { id: "c" + Date.now().toString(36), name, goal, unit: $("atUnit").value.trim() }]; });
-    $("atName").value = ""; $("atUnit").value = ""; toast("タスクを足した。");
+    $("atName").value = ""; $("atUnit").value = ""; toast("追加した");
   });
   let gT = 0;
   $("goalText").addEventListener("input", () => { clearTimeout(gT); gT = setTimeout(() => { if (ready()) patchDay(dayKey(), d => { d.goal = $("goalText").value.trim(); }); }, 700); });
@@ -626,8 +626,8 @@ const QUOTES = [
   ["為せば成る　為さねば成らぬ何事も", "上杉鷹山"], ["千里の道も一歩から", "老子"], ["天才とは、1%のひらめきと99%の努力である", "トーマス・エジソン"],
   ["あきらめたらそこで試合終了ですよ", "安西先生『SLAM DUNK』"], ["明日死ぬかのように生きよ。永遠に生きるかのように学べ。", "マハトマ・ガンディー"],
   ["It always seems impossible until it's done.", "ネルソン・マンデラ"], ["努力は必ず報われる。もし報われない努力があるのならば、それはまだ努力と呼べない。", "王貞治"],
-  ["今日の1時間は、本番の1点になる。", "攻略メモ"], ["才能の差より、続けた日数の差のほうがでかい。", "攻略メモ"], ["やる気は待っても来ない。机に座った5分後に来る。", "攻略メモ"],
-  ["試験会場で頼れるのは、今日までに積んだものだけだ。", "攻略メモ"], ["休憩は短く、戻るのは早く。", "攻略メモ"]
+  ["今日の1時間は、本番の1点になる。", "FLASH PASS"], ["才能の差より、続けた日数の差のほうがでかい。", "FLASH PASS"], ["やる気は待っても来ない。机に座った5分後に来る。", "FLASH PASS"],
+  ["試験会場で頼れるのは、今日までに積んだものだけだ。", "FLASH PASS"], ["休憩は短く、戻るのは早く。", "FLASH PASS"]
 ];
 let tSubj = "en", tPreset = "25-5";
 function timerView() {
@@ -704,7 +704,7 @@ function renderTimer() {
   const v = timerView(), t = S.timer || {};
   const ring = $("ring"), C = 2 * Math.PI * 46;
   let label, clock, frac;
-  if (v.phase === "legacy") { const s = Math.floor(v.el / 1000); clock = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); label = "計測中（前の版のタイマー）"; frac = 1; }
+  if (v.phase === "legacy") { const s = Math.floor(v.el / 1000); clock = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); label = "計測中"; frac = 1; }
   else { const s = Math.ceil(v.left / 1000); clock = pad(Math.floor(s / 60)) + ":" + pad(s % 60); frac = v.total ? v.left / v.total : 1; label = v.phase === "work" ? (v.paused ? "一時停止中" : SUBJ[t.subject || "en"] + "を勉強中") : v.phase === "break" ? (v.paused ? "一時停止中" : "休憩中") : "準備OK"; }
   $("tClock").textContent = clock; $("tPhase").textContent = label; ring.dataset.phase = v.phase;
   $("ringArc").style.strokeDasharray = C; $("ringArc").style.strokeDashoffset = C * (1 - frac);
@@ -721,7 +721,7 @@ function renderTimer() {
   if (t.running && !t.phase) sub.en = (sub.en || 0) + timerRunMin();
   const max = Math.max(60, ...Object.values(sub).map(Number));
   $("subjBars").innerHTML = Object.entries(SUBJ).map(([s, n]) => `<div><span>${n}</span><div class="bar-p"><i style="width:${100 * (sub[s] || 0) / max}%"></i></div><span class="num dot">${hrs(sub[s] || 0)}h</span></div>`).join("");
-  $("pomoCount").textContent = "今日 " + (d.pomos || 0) + "セット（1セットごとに小判＋5）";
+  $("pomoCount").textContent = "今日 " + (d.pomos || 0) + "セット";
   $("timerToday").textContent = "今日の合計 " + hrs(minOf(k)) + "h / 目標 " + trimH(targetFor(modeOf(k))) + "h";
 }
 function bindTimer() {
@@ -1151,7 +1151,7 @@ function judgeWord(ok) {
   if (fast) { sess.queue.shift(); sess.cleared++; sfx("coin"); }
   else { requeue(); sfx(ok ? "tap" : "ng"); }
   if (!ok) { sess.phase = "miss"; sess.why = "違った"; renderFlash(); return; }
-  if (!fast) toast("正解。でも" + (sess.ms / 1000).toFixed(1) + "秒。即答できるまで、また出る。");
+  if (!fast) toast("正解。でも" + (sess.ms / 1000).toFixed(1) + "秒。即答できるまで出題");
   nextWord();
 }
 function requeue() { const n = sess.queue.shift(); const at = Math.min(sess.queue.length, 3 + Math.floor(Math.random() * 4)); sess.queue.splice(at, 0, n); }
@@ -1177,7 +1177,7 @@ function renderFlash() {
   h += `<div class="no">No.${esc(w.id)}</div><div class="word${D.small ? " small" : D.mid ? " mid" : ""}">${w.q}</div>` + (w.kana ? `<div class="kana">${esc(w.kana)}</div>` : "");
   const ans = `<div class="mean">${w.a}</div>${w.sub ? `<div class="ex">${w.sub}</div>` : ""}${w.ex ? `<div class="ex">${w.ex}</div>` : ""}`;
   if (sess.phase === "ask") {
-    h += `<div class="limit go"><i style="animation-duration:${lim}ms"></i></div><div class="note">${D.small ? "読んで答えを思い浮かべて押せ" : "見た瞬間に意味を思い浮かべて押せ"}（${lim / 1000}秒）</div>
+    h += `<div class="limit go"><i style="animation-duration:${lim}ms"></i></div><div class="note">${D.small ? "答えを思い浮かべてタップ" : "意味を思い浮かべてタップ"}（${lim / 1000}秒）</div>
       <div class="pair"><button class="big-btn" type="button" data-a="yes">浮かんだ</button><button class="big-btn ng" type="button" data-a="no">わからない</button></div>`;
   } else if (sess.phase === "judge") {
     h += ans + `<div class="note">思い浮かべた答えは合ってた？　${(sess.ms / 1000).toFixed(1)}秒${sess.ms <= lim ? "（即答）" : "（遅い）"}</div>
@@ -1185,7 +1185,7 @@ function renderFlash() {
   } else {
     h += `<div class="note" style="color:var(--seal);font-weight:700">${esc(sess.why)}。もう一度出る。</div>` + ans + `<button class="big-btn ink" type="button" data-n="1">次へ</button>`;
   }
-  h += `<button class="btn ghost sm" type="button" data-q="1" style="justify-self:center">やめる（ここまでは記録済み）</button>`;
+  h += `<button class="btn ghost sm" type="button" data-q="1" style="justify-self:center">やめる</button>`;
   box.innerHTML = h;
 }
 /* ---- 穴埋め4択 ---- */
@@ -1264,7 +1264,7 @@ function renderGQ() {
   box.hidden = false;
   if (gq.n >= gq.qs.length) {
     const pass = gq.ok / gq.qs.length >= 0.8;
-    box.innerHTML = `<div class="flash"><div class="eyebrow">${esc(gqName(gq.id))}</div><div class="word dot">${gq.ok} / ${gq.qs.length}</div><div class="note">${pass ? "合格！記録した。" : "8割に届かず。記録はした。もう一回やれ。"}</div><button class="big-btn" type="button" data-gq="again">もう一回</button><button class="btn ghost" type="button" data-gq="end">閉じる</button></div>`; return;
+    box.innerHTML = `<div class="flash"><div class="eyebrow">${esc(gqName(gq.id))}</div><div class="word dot">${gq.ok} / ${gq.qs.length}</div><div class="note">${pass ? "合格！記録した。" : "8割に届かず。もう一回"}</div><button class="big-btn" type="button" data-gq="again">もう一回</button><button class="btn ghost" type="button" data-gq="end">閉じる</button></div>`; return;
   }
   const q = gq.qs[gq.n];
   let h = `<div class="qprog"><span>${esc(gqName(gq.id))}　${gq.n + 1} / ${gq.qs.length}</span><span>正解 ${gq.ok}</span></div><div class="cloze">${esc(q.q).replace("（　）", '<span class="blank">' + (gq.picked == null ? "？" : esc(q.c[q.ans])) + "</span>")}</div><div class="choices">`;
@@ -1288,7 +1288,7 @@ function nextGQ() {
 function saveUnit(id, ok, tot) {
   const before = !!((S.grammar.units || {})[id] || {}).passed;
   patchDoc("grammar", v => { v.units = v.units || {}; const u = v.units[id] || { tries: 0 }; u.tries = (u.tries || 0) + 1; if (!u.best || ok / tot > u.best[0] / u.best[1]) u.best = [ok, tot]; if (ok / tot >= 0.8) u.passed = true; v.units[id] = u; })
-    .then(() => { if (!before && ok / tot >= 0.8) { sfx("done"); confetti(); toast("合格！小判＋30。新しい仲間が来る。"); checkUnlocks(); } else sfx(ok / tot >= 0.8 ? "ok" : "tap"); });
+    .then(() => { if (!before && ok / tot >= 0.8) { sfx("done"); confetti(); toast("合格！小判＋30"); checkUnlocks(); } else sfx(ok / tot >= 0.8 ? "ok" : "tap"); });
 }
 /* ---- 政経 演習（共通テスト形式の選択問題） ---- */
 let qz = null, qzUnit = "";
@@ -1304,7 +1304,7 @@ function renderQuiz() {
   const sel = $("qzUnit"); if (!sel.options.length) { sel.add(new Option("全単元から", "")); for (const u of [...new Set(SQZ.map(q => q.unit))]) sel.add(new Option(u, u)); }
   sel.value = qzUnit;
   const done = Object.values(st).filter(v => v[0] > 0).length;
-  $("qzStats").textContent = "正解したことがある問題 " + done + " / " + SQZ.length + "（1問正解ごとに小判＋1）";
+  $("qzStats").textContent = "正解したことがある問題 " + done + " / " + SQZ.length + "";
   $("qzStart").hidden = !!qz;
   if (!qz) { box.hidden = true; return; }
   box.hidden = false;
@@ -2358,7 +2358,7 @@ function gearHtml(eq) { return Object.values(eq || {}).filter(o => OK[o]).map(o 
 /* ---- 図鑑 ---- */
 let thumbQ = [], thumbT = 0;
 function renderDex() {
-  if (!YOKAI.length) { $("dexCount").textContent = "準備中"; $("dexBar").style.width = "0%"; $("dexGrid").innerHTML = '<p class="note" style="grid-column:1/-1">新しいキャラを準備中。そろったらここに並ぶ。それまでの勉強時間や文法の合格は、ちゃんと仲間になる分として数えておく。</p>'; $("dexGrid").dataset.v = ""; return; }
+  if (!YOKAI.length) { $("dexCount").textContent = "準備中"; $("dexBar").style.width = "0%"; $("dexGrid").innerHTML = '<p class="note" style="grid-column:1/-1">新しいキャラは準備中</p>'; $("dexGrid").dataset.v = ""; return; }
   const own = S.game.owned || {}, n = YOKAI.filter(y => own[y.id]).length;
   $("dexCount").textContent = n + " / " + YOKAI.length + " 体";
   $("dexBar").style.width = (100 * n / YOKAI.length) + "%";
@@ -2375,12 +2375,12 @@ function openYokai(id) {
   const voiceName = { kid: "元気な子ども", elder: "古風な長老", samurai: "侍ことば", cool: "クール", lady: "お嬢さま", yankee: "ヤンキー" }[y.voice] || y.voice;
   let h = `<div class="head"><div><div class="eyebrow">${esc(y.kana)}</div><h2>${has ? esc(y.name) : "？？？"}</h2></div><span class="rar ${RARITY[y.rarity].cls}">${RARITY[y.rarity].name}</span></div>
     <div class="aura ${has ? RARITY[y.rarity].cls : ""}"><img class="big" alt="" src="${thumb(id)}" style="${has ? "" : "filter:brightness(0) opacity(.2)"}"></div>
-    <p style="margin:0">${has ? esc(y.desc) : y.stage > 0 ? "進化前の「" + esc((YOKAI.find(z => z.line === y.line && z.stage === y.stage - 1) || {}).name || "") + "」を相棒にして、ポモドーロでLv." + EVOLVE_LV[y.rarity] + "まで育てると進化する。ガチャには出ない。" : "まだ出会っていない。ガチャか、百鬼の道（勉強時間）で仲間になる。"}</p>
+    <p style="margin:0">${has ? esc(y.desc) : y.stage > 0 ? "進化前の「" + esc((YOKAI.find(z => z.line === y.line && z.stage === y.stage - 1) || {}).name || "") + "」を相棒にして、ポモドーロでLv." + EVOLVE_LV[y.rarity] + "まで育てると進化する。ガチャには出ない。" : "未発見"}</p>
     ${has ? `<div class="lvrow"><b class="dot">Lv.${lvOf(expOf(id))}</b>${nextForm(id) ? `<div class="bar-p"><i style="width:${clamp(100 * expOf(id) / ((evolveLv(id) - 1) * LV_MIN), 0, 100)}%"></i></div><small>進化 Lv.${evolveLv(id)}</small>` : `<small>最終形態</small>`}</div>` : ""}
     ${has ? `<div class="note">しゃべり方：${voiceName}${line.length > 1 ? "　・" + (y.stage + 1) + "段階目 / " + line.length : "　・進化しない"}${o.at ? "　・" + labelDay(dayKey(o.at)) + "に仲間入り" : ""}</div>` : ""}${evo}`;
   if (has && canEvolve(id)) h += `<button class="big-btn evolve-btn" type="button" data-evolve="${id}">進化させる！</button>`;
   if (has && id !== S.game.partner) h += `<button class="big-btn${canEvolve(id) ? " ink" : ""}" type="button" data-partner="${id}">相棒にする</button>`;
-  else if (id === S.game.partner) h += `<div class="note" style="text-align:center">いまの相棒。ポモドーロ1セット（25分）でLv.1上がる。</div>`;
+  else if (id === S.game.partner) h += `<div class="note" style="text-align:center">相棒。ポモドーロ1セットでLv.1アップ</div>`;
   h += `<button class="btn ghost" type="button" data-close="1">閉じる</button>`;
   openSheet(h);
 }
@@ -2415,9 +2415,9 @@ function reveal(list) {
 let rolling = false;
 function rollGacha() {
   if (!ready() || rolling) return;
-  if (!YOKAI.length) { toast("キャラを準備中。そろったら回せる。"); return; }
+  if (!YOKAI.length) { toast("準備中"); return; }
   const free = (S.game.freeRolls || 0) > 0;
-  if (!free && econ().koban < GACHA_COST) { toast("小判が足りない。あと" + (GACHA_COST - econ().koban) + "枚。勉強して稼げ。"); sfx("ng"); return; }
+  if (!free && econ().koban < GACHA_COST) { toast("小判が足りない。あと" + (GACHA_COST - econ().koban) + "枚。"); sfx("ng"); return; }
   const base = YOKAI.filter(y => y.stage === 0);
   let r = Math.random() * 100, rar = 1; for (const [t, p] of GACHA_BASE_ODDS) { if (r < p) { rar = t; break; } r -= p; }
   let pool = base.filter(y => y.rarity === rar);
@@ -2446,7 +2446,7 @@ function renderOutfits() {
   const own = new Set((S.game.outfits || {}).owned || []), eq = (S.game.outfits || {}).equipped || {}, k = econ().koban;
   $("outfitPrev").src = thumb(S.game.partner);
   $("outfitGear").innerHTML = gearHtml(eq);
-  $("outfitName").textContent = YK[S.game.partner] ? YK[S.game.partner].name + "の着せ替え" : "着せ替え（相棒が来たら着せられる）";
+  $("outfitName").textContent = YK[S.game.partner] ? YK[S.game.partner].name + "の着せ替え" : "着せ替え";
   const html = OUTFITS.map(o => {
     const has = own.has(o.id), on = eq[o.slot] === o.id;
     return `<div class="outfit"><b>${esc(o.name)}</b><span class="note">${o.slot === "head" ? "頭" : "手"}${has ? "・持っている" : "・小判 " + o.price}</span>
@@ -2500,7 +2500,7 @@ function renderActiveTicket(id) {
 let tixRang = 0;
 function ticketTick() {
   const a = S.tickets.active; if (!a || !a.endsAt) return;
-  if (Date.now() >= a.endsAt && tixRang !== a.endsAt) { tixRang = a.endsAt; sfx("bell"); toast("券の時間が終わった。勉強に戻れ。"); }
+  if (Date.now() >= a.endsAt && tixRang !== a.endsAt) { tixRang = a.endsAt; sfx("bell"); toast("時間終了。勉強に戻ろう"); }
 }
 function endTicket() { if (ready()) patchDoc("tickets", v => { v.active = null; }); }
 function renderTix() {
@@ -2524,7 +2524,7 @@ function renderYokai() {
   const fr = S.game.freeRolls || 0;
   $("gachaBtn").disabled = !YOKAI.length || (!fr && econ().koban < GACHA_COST) || rolling;
   $("gachaBtn").innerHTML = fr ? "無料券で回す（のこり " + fr + "枚）" : "小判 " + GACHA_COST + " 枚で回す";
-  if (!YOKAI.length) $("gachaRes").innerHTML = '<div class="note">キャラを準備中。そろったら回せる。</div>';
+  if (!YOKAI.length) $("gachaRes").innerHTML = '<div class="note">準備中</div>';
   if (yokaiTab === "dex") renderDex();
   if (yokaiTab === "outfit") renderOutfits();
   if (yokaiTab === "tix") renderTix();
@@ -2762,7 +2762,7 @@ function addScore() {
   const prev = (S.scores || []).filter(s => (s.kind || "past") === kind).reduce((a, s) => Math.max(a, s.score / s.max), -1);
   const best = prev >= 0 && score / max > prev;
   backend.addTo("scores", { date, kind, name: $("scName").value.trim(), score, max, best, at: Date.now() }).then(() => {
-    if (best) { sfx("done"); confetti(); toast("自己ベスト更新！小判＋40。相棒も認めてる。"); $("bubble").textContent = ""; } else { sfx("ok"); toast("記録した。"); }
+    if (best) { sfx("done"); confetti(); toast("自己ベスト更新！小判＋40"); $("bubble").textContent = ""; } else { sfx("ok"); toast("記録した。"); }
   });
   $("scScore").value = ""; $("scName").value = "";
 }
@@ -2783,7 +2783,7 @@ function badgeList() {
   const jh = GRAMMAR.jh.units.every((_, i) => ((S.grammar.units || {})["jh" + i] || {}).passed), hl = GRAMMAR.hl.units.every((_, i) => ((S.grammar.units || {})["hl" + i] || {}).passed);
   return [
     ["はじめの一歩", "累計10時間", e.totalMin >= 600], ["百時間の壁", "累計100時間", e.totalMin >= 6000], ["三百の修羅", "累計300時間", e.totalMin >= 18000],
-    ["千の灯", "累計1000時間", e.totalMin >= 60000], ["攻略完了", "累計" + S.settings.goalHours + "時間", e.totalMin >= S.settings.goalHours * 60],
+    ["千の灯", "累計1000時間", e.totalMin >= 60000], ["完走", "累計" + S.settings.goalHours + "時間", e.totalMin >= S.settings.goalHours * 60],
     ["10時間の日", "1日に10時間", maxDay >= 600], ["三日坊主卒業", "連続達成3日", st >= 3], ["一週間の鬼", "連続達成7日", st >= 7],
     ["全クリ職人", "ノルマ全クリア10日", e.clears >= 10], ["ポモ50", "ポモドーロ50セット", e.pomos >= 50],
     ["即答100", "100語を3回以上即答", words >= 100], ["即答1000", "1000語を3回以上即答", words >= 1000], ["Part1〜2制覇", "1500語を3回以上即答", words >= 1500],
@@ -2793,7 +2793,7 @@ function badgeList() {
 }
 function renderBadges() { renderMissions(); if (!$("badges")) return; const b = badgeList(); $("badgeSum").textContent = b.filter(x => x[2]).length + " / " + b.length; $("badges").innerHTML = b.map(([n, d, g]) => `<div class="badge${g ? " got" : ""}"><b>${g ? "★ " : "☆ "}${n}</b><span>${d}</span></div>`).join(""); }
 /* ---- 言葉・設定・バックアップ ---- */
-function renderQuotes() { $("quoteList").innerHTML = (S.quotes || []).length ? S.quotes.map(q => `<li><span>${esc(q.text)}${q.by ? `<span class="note">　— ${esc(q.by)}</span>` : ""}</span><button class="btn ghost sm" type="button" data-q="${q.id}">消す</button></li>`).join("") : '<li><span class="note">休憩中に出す、自分の好きな言葉を足せる。</span></li>'; }
+function renderQuotes() { $("quoteList").innerHTML = (S.quotes || []).length ? S.quotes.map(q => `<li><span>${esc(q.text)}${q.by ? `<span class="note">　— ${esc(q.by)}</span>` : ""}</span><button class="btn ghost sm" type="button" data-q="${q.id}">消す</button></li>`).join("") : '<li><span class="note">休憩中に表示する言葉</span></li>'; }
 function fillSettings() {
   const s = S.settings;
   for (const [id, key] of [["setExams", "exams"], ["setNormal", "normal"], ["setRefresh", "refresh"], ["setGoal", "goalHours"], ["setStart", "startDate"], ["setDeadline", "deadline"], ["setWords", "wordsPerDay"], ["setDow", "refreshDow"]]) if (document.activeElement !== $(id)) $(id).value = s[key] ?? "";
@@ -6000,7 +6000,7 @@ function lsNextSet() {
   // 再生中にほかの練習で定着した語は、ここで飛ばす
   while (LS.qi < LS.queue.length && lsKnown(LS.queue[LS.qi]) && lsSet().review === 0) LS.qi++;
   if (LS.qi >= LS.queue.length) { LS.queue = lsBuildQueue(); LS.qi = 0; }
-  if (!LS.queue.length) { LS.msg = "流せる単語がない（全部定着ずみ、または音声がまだない）。"; lsStop(); return false; }
+  if (!LS.queue.length) { LS.msg = "再生できる単語がない"; lsStop(); return false; }
   const id = LS.queue[LS.qi++], w = DECKS.en.items[DECKS.en.index.get(id)];
   LS.toChal--; LS.chal = LS.toChal <= 0; if (LS.chal) LS.toChal = lsNextChalCount();
   LS.cur = { id, en: w ? w.q : id, ja: w ? lsShortJa(w.a) : "" }; LS.steps = lsSteps(LS.chal); LS.si = 0; LS.rep = 0; LS.showJa = false;
@@ -6063,10 +6063,10 @@ function renderListen() {
   const box = $("listenBox"); if (!box) return;
   const set = lsSet(), n = Object.keys(lsPack()).filter(k => /_en$/.test(k)).length, c = LS.cur, playing = LS.state === "play";
   const now = c ? `<div class="ls-now${LS.chal ? " chal" : ""}">${LS.chal ? '<span class="ls-tag">チャレンジ</span>' : ""}<b>${c.en}</b><span class="ls-ja">${LS.chal && !LS.showJa ? "？" : LS.showJa ? esc(c.ja) : "…"}</span></div>`
-    : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語 → 間 → 日本語 を流しつづける。ときどき「ピコン」でチャレンジ。")}</span></div>`;
+    : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語と訳を流し続ける。ピコンが鳴ったらチャレンジ")}</span></div>`;
   const ctl = `<div class="ls-ctl"><button type="button" class="big-btn ls-main" data-ls="${playing ? "pause" : "play"}">${playing ? "一時停止" : LS.state === "pause" ? "再開" : "再生"}</button>
     <button type="button" class="btn" data-ls="skip"${c ? "" : " disabled"}>次の語</button><button type="button" class="btn" data-ls="stop"${LS.state === "stop" ? " disabled" : ""}>停止</button></div>`;
-  const h = now + ctl + `<p class="note">${esc(lsPackInfo || "音声がある語：" + n + "語（いまはテスト用の仮の音声）")}。定着した語（3回連続で即答）は流さない。${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
+  const h = now + ctl + `<p class="note">${esc(lsPackInfo || "音声がある語：" + n + "語")}。定着した語は除外${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
   const f = $("listenSet"); if (f && !f.dataset.init) {
     f.dataset.init = "1";
@@ -6100,14 +6100,14 @@ async function lsLoadPack(force) {
     let buf = null, cache = null;
     try { cache = await caches.open("kr-audio-v2"); const hit = await cache.match(A.file); if (hit && !force) buf = await hit.arrayBuffer(); } catch (e) {}
     if (!buf) {
-      lsPackInfo = "本番の音声を取り込み中…（最初の1回だけ・約15MB）"; renderListen();
+      lsPackInfo = "音声をダウンロード中…（初回のみ・約15MB）"; renderListen();
       const r = await fetch(A.file); if (!r.ok) throw new Error(r.status);
       buf = await r.arrayBuffer();
       try { if (cache) { for (const k of await cache.keys()) await cache.delete(k); await cache.put(A.file, new Response(buf)); } } catch (e) {}
     }
     const u = new Uint8Array(buf), plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, A.key, u.slice(12));
     const p = lsParsePack(plain); window.AUDIO_PACK = p.files;
-    lsPackInfo = "本番の音声：" + Object.keys(p.files).filter(k => /_en$/.test(k)).length + "語（東北きりたん・端末に保存ずみ）"; renderListen();
+    lsPackInfo = "音声：" + Object.keys(p.files).filter(k => /_en$/.test(k)).length + "語・ダウンロード済み"; renderListen();
   } catch (e) { lsPackInfo = "音声を読めなかった。電波のいいところで開き直して"; renderListen(); }
 }
 async function lsUploadPack(file) {
@@ -6195,7 +6195,7 @@ function openCoinSheet() {
     <div class="cs-total"><i class="koban"></i><b class="num">${e.koban.toLocaleString()}</b></div>
     <div class="cs-sec">もらった ${e.kobanEarn.toLocaleString()}</div>${e.parts.filter(p => p[1]).map(p => row(p[0], p[1])).join("") || '<div class="note">まだなし</div>'}
     <div class="cs-sec">使った ${e.kobanSpent.toLocaleString()}</div>${Object.entries(sp).filter(([, v]) => v).map(([k, v]) => row(SPEND_JA[k] || k, v, v > 0)).join("") || '<div class="note">まだ使っていない</div>'}
-    <p class="note">小判は記録から毎回計算している。一度もらった分は消えない（使った分だけ減る）。</p>`);
+    <p class="note">もらった小判は消えない。減るのは使った分だけ</p>`);
 }
 
 /* ---- 単語の読み上げ（設定でオン／オフ） ---- */
@@ -6225,7 +6225,7 @@ function renderMiss() {
     ${rows.map(([tab, dk, nm, list]) => `<div class="mn-sec"><div class="mn-head"><b>${nm}</b><span class="note">${list.length}${DECKS[dk].unit}</span>${list.length ? `<button type="button" class="btn pri sm" data-mn="${tab}" data-dk="${dk}">復習する</button>` : ""}</div>${list.length ? `<ul class="mn-list">${wordList(dk, list)}</ul>` : '<p class="note">なし</p>'}</div>`).join("")}
     <div class="mn-sec"><div class="mn-head"><b>文法・古文の助動詞</b><span class="note">${gm.length}問</span>${gm.length ? `<button type="button" class="btn pri sm" data-mn="grammar">復習する</button>` : ""}</div>
       ${gm.length ? `<ul class="mn-list">${gm.slice(0, 6).map(([k, n]) => { const [u, j] = k.split(":"), q = (GQ[u] || [])[Number(j)]; return q ? `<li><span>${esc(q[0])}</span><span>→ ${esc(q[1][q[2]])}</span><em>×${n}</em></li>` : ""; }).join("")}</ul>` : '<p class="note">なし</p>'}</div>
-    <p class="note">復習で正解すると、ノートから消える（単語は3回連続で即答したら消える）。</p>`;
+    <p class="note">正解すると消える（単語は3回連続即答で）</p>`;
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
 }
 
@@ -6234,7 +6234,7 @@ const MEMO_OPTS = ["英単語", "英文法", "英語長文", "過去問", "古�
 function askMemo(min) {
   if (min < 3) return;
   openSheet(`<div class="sheet-head"><b>${hrs(min)}時間、何をやった？</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div>
-    <div class="memo-opts">${MEMO_OPTS.map(o => `<button type="button" data-memo="${o}">${o}</button>`).join("")}</div><p class="note">押すだけで記録。あとで週のふり返りに出る。</p>`);
+    <div class="memo-opts">${MEMO_OPTS.map(o => `<button type="button" data-memo="${o}">${o}</button>`).join("")}</div><p class="note">タップで記録</p>`);
   $("sheet").onclick = e => {
     const b = e.target.closest("[data-memo]"); if (!b) return;
     patchDay(dayKey(), d => { d.memo = [...(d.memo || []), { at: Date.now(), min: Math.round(min * 10) / 10, what: b.dataset.memo }]; }).catch(() => {});
@@ -6352,9 +6352,9 @@ function museText() {
 async function sendToMuse(mode) {
   if (!ready()) return;
   const text = museText();
-  if (mode !== "copy" && navigator.share) { try { await navigator.share({ text }); toast("共有した。Muse（Meta AI）を選べばOK"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(text); toast("コピーした。Museに貼って送って"); sfx("ok"); }
-  catch (e) { openSheet(`<div class="sheet-head"><b>Museに渡すデータ</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div><p class="note">自動でコピーできなかった。下を長押しして全部選んでコピーして。</p><textarea class="field" rows="12" readonly style="font-size:11px;user-select:text;-webkit-user-select:text">${esc(text)}</textarea>`); }
+  if (mode !== "copy" && navigator.share) { try { await navigator.share({ text }); toast("共有した"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("コピーした"); sfx("ok"); }
+  catch (e) { openSheet(`<div class="sheet-head"><b>書き出しデータ</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div><p class="note">下を長押ししてコピーして</p><textarea class="field" rows="12" readonly style="font-size:11px;user-select:text;-webkit-user-select:text">${esc(text)}</textarea>`); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-muse]"); if (b) sendToMuse(b.dataset.muse); });
 
@@ -6374,8 +6374,8 @@ function museList(kind) {
 async function sendListToMuse(kind) {
   if (!ready()) return;
   const { name, text } = museList(kind), head = "これは私の受験勉強アプリの問題データ（" + name + "）です。覚えておいて、これからのクイズや復習に使ってください。「苦手」の語を優先してください。\n\n";
-  try { const f = new File([head + text], name, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: head.trim() }); toast("共有した。Muse（Meta AI）を選べばOK"); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(head + text); toast("コピーした（" + Math.round(text.length / 1000) + "千字）。Museに貼って送って"); sfx("ok"); }
+  try { const f = new File([head + text], name, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: head.trim() }); toast("共有した"); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(head + text); toast("コピーした（" + Math.round(text.length / 1000) + "千字）"); sfx("ok"); }
   catch (e) { toast("コピーできなかった。もう一度押して"); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-muselist]"); if (b) sendListToMuse(b.dataset.muselist); });
@@ -6415,7 +6415,8 @@ let migrating = false;
 function migrate() {
   if (!backend || !allLoaded() || migrating) return;
   const s = S.settings, fix = {};
-  if (!s.m1129) { fix.m1129 = 1; if (!/2026-11-29/.test(s.exams || "")) fix.exams = "2026-11-29 東洋 年内入試（要項で確認）\n" + (s.exams || ""); }
+  if (!s.m1129) { fix.m1129 = 1; if (!/2026-11-29/.test(s.exams || "")) fix.exams = "2026-11-29 東洋 年内入試\n" + (s.exams || ""); }
+  if (!s.m_clean) { fix.m_clean = 1; const e = (s.exams || "").replace(/（要[^）]*）/g, ""); if (e !== s.exams) fix.exams = e; }
   if (!s.m_refresh2h) { fix.m_refresh2h = 1; const g = sums(parseSchedule(s.refresh)).game; if (g !== 120) fix.refresh = DEFAULTS.refresh; }
   const g = S.game;
   // 名簿を総入れ替えしたら、仲間・相棒・節目の受け取りをまっさらにする（小判・着せ替えはそのまま）
