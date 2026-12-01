@@ -6028,6 +6028,8 @@ function lsEnded() {
 }
 function lsEnsureAudio() {
   if (lsAudio) return;
+  // iPhone（Safari 16.4以降）：音楽の再生として扱わせる → 消音モードでも鳴り、裏に回っても止まりにくい
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
   lsAudio = new Audio(); lsAudio.preload = "auto"; lsAudio.setAttribute("playsinline", "");
   lsAudio.addEventListener("ended", () => lsEnded());
   if ("mediaSession" in navigator) {
@@ -6041,6 +6043,7 @@ function lsMeta() {
 }
 function lsPlay() {
   lsEnsureAudio(); LS.msg = "";
+  try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (e) {}
   if (LS.state === "pause" && LS.cur) { LS.state = "play"; LS.rep = 0; lsPlayStep(); }
   else { LS.token++; LS.state = "play"; LS.queue = lsBuildQueue(); LS.qi = 0; LS.toChal = lsNextChalCount(); if (!lsNextSet()) return; lsPlayStep(); }
   if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
