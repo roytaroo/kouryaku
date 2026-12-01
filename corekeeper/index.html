@@ -7,215 +7,313 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
 <style>
-/* 洞窟の暗い土の上に、コアの青を差し色1色。鉱石ランクは鉱石の色のチップで示す。
-   上: 見出し+全体検索 / タブ / 中身(1カラム、最大760px) */
+/* ゲーム内の木と石のUI。茶色のパネルに二重の縁、ドット文字の見出し、コアの青を差し色に。
+   上: ロゴ+検索 / タブ / 中身。ボスは図鑑のマス目→下から出るシートで詳細 */
 :root{
-  --bg:#15120f; --panel:#1f1b17; --panel2:#28231e; --line:#3b332b;
-  --fg:#eee6da; --muted:#a89c8c; --core:#5ccfff; --core-dim:#1d3a47;
-  --ok:#7fd48a; --warn:#f0b24a; --bad:#ef6b5f;
-  --copper:#d9824a; --tin:#b9c3c9; --iron:#8f9aa3; --gold:#e6c24c; --scarlet:#e0524f;
-  --octarine:#8a78ff; --galaxite:#c98cff; --solarite:#f2c94c; --pandorium:#ff8ad8; --relucite:#5fe0c0;
+  --bg:#120e0b; --panel:#221a14; --panel2:#2c231b; --well:#18120e;
+  --edge:#5b4633; --edge-hi:#7a5f44; --edge-in:#110c09;
+  --fg:#f1e7d6; --muted:#ab9c86; --dim:#6f604f;
+  --core:#63d3ff; --core-deep:#0f3546; --gold:#f2c14e; --gold-deep:#4a3712;
+  --ok:#8fdc7a; --bad:#ff7a66;
+  --copper:#d9824a; --tin:#c3ccd2; --iron:#98a3ab; --gold-ore:#e6c24c; --scarlet:#e0524f;
+  --octarine:#9584ff; --galaxite:#cf93ff; --solarite:#f2c94c; --pandorium:#ff8ad8; --relucite:#5fe0c0;
+  --dot:"DotGothic16","Zen Kaku Gothic New",monospace;
   --font:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;
+  background-image:radial-gradient(circle at 50% -20%,#1d2a30 0,transparent 55%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.012) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.012) 31px 32px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+img{image-rendering:pixelated;image-rendering:crisp-edges}
 a{color:var(--core)}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:12px;padding-block:10px 8px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;white-space:nowrap}
-.logo i{width:14px;height:14px;border-radius:3px;background:var(--core);transform:rotate(45deg);display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:2px solid var(--core);outline-offset:2px}
+
+/* パネル(ゲームの枠) */
+.pn{background:var(--panel);border:2px solid var(--edge);border-radius:6px;box-shadow:inset 0 0 0 2px var(--edge-in),inset 0 3px 0 2px rgba(255,255,255,.04),0 3px 0 rgba(0,0,0,.45)}
+.well{background:var(--well);border:2px solid var(--edge-in);border-radius:5px;box-shadow:inset 0 2px 0 rgba(0,0,0,.4)}
+
+/* ヘッダー */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(18,14,11,.96);border-bottom:2px solid var(--edge)}
+.top{display:flex;align-items:center;gap:10px;padding-block:10px 8px}
+.logo{display:flex;align-items:center;gap:8px;font-family:var(--dot);font-size:18px;white-space:nowrap;letter-spacing:.02em}
+.gem{width:16px;height:16px;transform:rotate(45deg);background:linear-gradient(135deg,#bff0ff,var(--core) 45%,#1b7fa6);border:2px solid #0b2a36;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px rgba(99,211,255,.18)}}
 .search{flex:1;min-width:0;position:relative}
-.search input{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
-.search input:focus{outline:2px solid var(--core);outline-offset:0;border-color:transparent}
+.search input{width:100%;font:inherit;font-size:15px;color:var(--fg);background:var(--well);border:2px solid var(--edge);border-radius:6px;padding:6px 10px 6px 32px}
+.search::before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;border:2px solid var(--muted);border-radius:50%;transform:translateY(-62%)}
+.search::after{content:"";position:absolute;left:21px;top:56%;width:6px;height:2px;background:var(--muted);transform:rotate(45deg)}
+.search input:focus{outline:none;border-color:var(--core)}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
 nav::-webkit-scrollbar{display:none}
-nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:700;font-size:14px;padding:6px 12px;border-radius:8px}
-nav a[aria-current="page"]{color:var(--bg);background:var(--core)}
-nav a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--core);outline-offset:2px}
-main{padding-block:16px 48px}
-h1,h2,h3{line-height:1.35;text-wrap:balance;margin:0}
-h2{font-size:21px;font-weight:900;margin:28px 0 10px}
-h2:first-child{margin-top:4px}
-h3{font-size:16px;font-weight:900}
-p{margin:0 0 10px}
-.muted{color:var(--muted)}
-.small{font-size:13px}
-.lead{color:var(--muted);font-size:14px;margin-bottom:14px}
-section[hidden]{display:none}
-main>section{scroll-margin-top:200px}
-
-/* 次にやること */
-.next{background:var(--core-dim);border:1px solid var(--core);border-radius:14px;padding:14px 16px;margin-bottom:8px}
-.next .k{font-size:12px;font-weight:700;color:var(--core);letter-spacing:.05em}
-.next h3{font-size:19px;margin:2px 0 6px}
-.next ul{margin:0;padding-left:1.2em}
-.bar{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;margin-top:12px}
-.bar b{display:block;height:100%;background:var(--core);width:0}
-/* 進行チャート */
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.step{display:grid;grid-template-columns:32px 1fr;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
-.step.done{opacity:.55}
-.step input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--core)}
-.step .t{font-weight:900}
-.step .d{font-size:14px;color:var(--muted)}
-.step .d b{color:var(--fg);font-weight:700}
-.gate{display:flex;align-items:center;gap:10px;color:var(--core);font-weight:900;font-size:13px;margin:6px 0}
-.gate::before,.gate::after{content:"";flex:1;height:1px;background:var(--core);opacity:.5}
-
-/* チップ */
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.chip{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
-.chip[aria-pressed="true"]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
-.tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.tag.req{color:var(--bg);background:var(--warn);border-color:var(--warn)}
-.tag.imm{color:var(--bad);border-color:var(--bad)}
-.ore{display:inline-flex;align-items:center;gap:5px;font-weight:700;white-space:nowrap}
-.ore::before{content:"";width:10px;height:10px;border-radius:2px;transform:rotate(45deg);background:var(--c,var(--muted))}
-
-/* 表 */
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;color:var(--muted);font-weight:700;background:var(--panel);white-space:nowrap}
-tr:last-child td{border-bottom:0}
-td.n{text-align:right;white-space:nowrap}
-td a{text-decoration:none;font-weight:700;color:var(--fg)}
-td .en{display:block;font-size:11px;color:var(--muted);font-weight:400}
-
-/* ボスカード */
-.cards{display:grid;gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;scroll-margin-top:120px}
-.card.hit{border-color:var(--core)}
-.card summary{list-style:none;cursor:pointer;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
-.card summary::-webkit-details-marker{display:none}
-.card .nm{font-weight:900;font-size:17px}
-.card .en{font-size:12px;color:var(--muted)}
-.card .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.card .chev{color:var(--muted);transition:transform .2s}
-.card[open] .chev{transform:rotate(90deg)}
-.card .body{padding:0 14px 14px;display:grid;gap:10px}
-.kv{display:grid;grid-template-columns:5.5em 1fr;gap:4px 10px;font-size:14px}
-.kv dt{color:var(--muted);font-weight:700}
-.kv dd{margin:0;min-width:0}
-.box h4{margin:0 0 4px;font-size:13px;color:var(--core)}
-.box ul{margin:0;padding-left:1.2em;font-size:14px}
-.box li{margin-bottom:3px}
-.beat{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
-.beat input{width:20px;height:20px;accent-color:var(--core)}
-.dead .nm{text-decoration:line-through;text-decoration-color:var(--muted)}
-
-/* 地図 */
-.map{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
-.map svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}
-
-/* 小技 */
-.tips{display:grid;gap:10px}
-.tip{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;scroll-margin-top:120px}
-.tip h3{margin-bottom:4px}
-.tip p,.tip ul{font-size:14px;margin:0}
-.tip ul{padding-left:1.2em}
-
-/* 検索結果 */
-.results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel2);border:1px solid var(--line);border-radius:12px;max-height:60vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.results a{display:block;padding:9px 12px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg)}
+nav a{flex:none;text-decoration:none;color:var(--muted);font-family:var(--dot);font-size:15px;padding:5px 12px;border-radius:5px;border:2px solid transparent}
+nav a[aria-current="page"]{color:var(--fg);background:var(--panel2);border-color:var(--edge-hi);box-shadow:inset 0 -3px 0 var(--core)}
+.results{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:62vh;overflow:auto;z-index:40}
+.results a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--edge-in);text-decoration:none;color:var(--fg)}
 .results a:last-child{border-bottom:0}
-.results a span{font-size:12px;color:var(--muted);margin-right:6px}
+.results a:hover,.results a.sel{background:var(--panel2)}
+.results img{width:28px;height:28px;object-fit:contain;flex:none}
+.results small{color:var(--muted);font-size:11px;display:block;line-height:1.2}
 .results .none{padding:10px 12px;color:var(--muted);font-size:14px}
 
-footer{border-top:1px solid var(--line);padding-block:16px 32px;font-size:12px;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+main{padding-block:16px 64px}
+section[hidden]{display:none}
+h2{font-family:var(--dot);font-weight:400;font-size:20px;margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
+h2:first-child{margin-top:4px}
+h3{margin:0;font-size:16px;font-weight:900;line-height:1.4}
+p{margin:0 0 10px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.lead{color:var(--muted);font-size:14px;margin:-4px 0 12px}
+
+/* チップ・タグ */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chip{font-size:13px;font-weight:700;color:var(--muted);background:var(--panel);border:2px solid var(--edge);border-radius:5px;padding:3px 11px}
+.chip[aria-pressed="true"]{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;line-height:1.6;padding:0 7px;border-radius:4px;background:var(--well);color:var(--muted);white-space:nowrap}
+.tag.req{background:var(--gold);color:#241a06}
+.tag.imm{background:#3a1611;color:var(--bad)}
+.ore{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}
+.ore img{width:22px;height:22px}
+.ico{width:24px;height:24px;object-fit:contain;vertical-align:-6px}
+
+/* 次の目標 */
+.hero{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;align-items:center;position:relative;overflow:hidden}
+.hero .stage{height:120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#2b3e45 0,#16201f 55%,var(--well) 75%);border-radius:5px;border:2px solid var(--edge-in)}
+.hero .stage img{max-width:110px;max-height:105px}
+.hero .k{font-family:var(--dot);color:var(--core);font-size:13px}
+.hero h3{font-size:20px;margin:2px 0 4px}
+.hero p{font-size:14px;margin:0 0 8px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:14px;text-decoration:none;color:#06222e;background:var(--core);border:2px solid #0b2a36;border-radius:5px;padding:5px 14px;box-shadow:0 3px 0 #0b2a36;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b2a36}
+.btn.ghost{background:var(--panel2);color:var(--fg);border-color:var(--edge);box-shadow:0 3px 0 var(--edge-in)}
+@media (max-width:420px){.hero{grid-template-columns:92px 1fr}.hero .stage{height:96px}.hero .stage img{max-width:86px;max-height:86px}}
+
+.counters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.counter{padding:8px 10px;display:flex;align-items:center;gap:8px;min-width:0}
+.counter img{width:28px;height:28px;flex:none}
+.counter b{font-family:var(--dot);font-weight:400;font-size:19px;line-height:1}
+.counter small{display:block;font-size:11px;color:var(--muted);line-height:1.3}
+.meter{height:10px;margin-top:12px;padding:2px}
+.meter b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--core) 0 8px,#3fb6e6 8px 10px);border-radius:2px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+
+/* ルート */
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:4px;background:var(--edge);border-radius:2px}
+.node{position:relative;display:grid;grid-template-columns:58px 1fr;gap:12px;align-items:center;padding:6px 0}
+.node .orb{width:58px;height:58px;border-radius:8px;display:grid;place-items:center;background:var(--well);border:2px solid var(--edge);position:relative;z-index:1;transition:border-color .2s,background .2s}
+.node .orb img{max-width:46px;max-height:46px;filter:grayscale(.6) brightness(.8)}
+.node.done .orb{border-color:var(--core);background:var(--core-deep)}
+.node.done .orb img{filter:none}
+.node.done .orb::after{content:"";position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:4px;background:var(--core) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5l2 2 4-4' fill='none' stroke='%2306222e' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat;border:2px solid #0b2a36}
+.node.cur .orb{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-deep)}
+.node .txt{padding:8px 12px;min-width:0}
+.node .txt b{font-weight:900}
+.node .txt p{font-size:13px;color:var(--muted);margin:2px 0 0}
+.node .txt p strong{color:var(--fg)}
+.node button.orb{padding:0}
+.gate{margin:8px 0 8px 70px;font-family:var(--dot);font-size:13px;color:var(--core);display:flex;align-items:center;gap:8px}
+.gate::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--core) 0 6px,transparent 6px 10px)}
+
+/* ボス図鑑 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.mon{position:relative;padding:8px 6px 8px;text-align:center;border:2px solid var(--edge);background:var(--panel);border-radius:6px;box-shadow:inset 0 0 0 2px var(--edge-in),0 3px 0 rgba(0,0,0,.45);transition:transform .1s}
+.mon:active{transform:scale(.97)}
+.mon .pic{height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 75%,#2a2119 0,var(--well) 70%);border-radius:4px;margin-bottom:6px}
+.mon .pic img{max-width:96px;max-height:78px;filter:brightness(.18) saturate(0);transition:filter .3s}
+.mon.seen .pic img,.mon:hover .pic img{filter:none}
+.mon b{display:block;font-size:14px;line-height:1.3}
+.mon small{display:block;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mon .no{position:absolute;left:8px;top:6px;font-family:var(--dot);font-size:11px;color:var(--dim)}
+.mon .req{position:absolute;right:6px;top:6px;width:10px;height:10px;transform:rotate(45deg);background:var(--gold);border:2px solid #241a06}
+.mon.beat{border-color:var(--core)}
+.mon.beat::after{content:"撃破";position:absolute;right:6px;bottom:40px;font-family:var(--dot);font-size:12px;color:var(--core);border:2px solid var(--core);border-radius:4px;padding:0 4px;transform:rotate(-12deg);background:rgba(15,53,70,.85)}
+
+/* シート */
+dialog.sheet{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
+dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
+.sheet .inner{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(820px,100%);max-height:calc(100% - 40px - env(safe-area-inset-top,0px));overflow:auto;border-radius:12px 12px 0 0;padding:0 0 calc(20px + env(safe-area-inset-bottom,0px));animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translate(-50%,40px);opacity:.4}}
+.sheet .head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0;background:var(--panel)}
+.sheet .grip{width:44px;height:5px;border-radius:3px;background:var(--edge);margin:0 auto}
+.x{width:34px;height:34px;border-radius:6px;background:var(--panel2);border:2px solid var(--edge);display:grid;place-items:center;font-size:18px;line-height:1}
+.bossTop{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:6px 16px 0}
+.arena{height:200px;display:grid;place-items:center;border-radius:6px;border:2px solid var(--edge-in);background:radial-gradient(ellipse at 50% 85%,rgba(0,0,0,.55) 0 18%,transparent 19%),radial-gradient(circle at 50% 60%,#33291f 0,#1a140f 60%,#0f0b08 100%)}
+.arena img{max-width:min(92%,300px);max-height:180px;object-fit:contain}
+.bossName{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bossName h3{font-family:var(--dot);font-weight:400;font-size:24px}
+.bossName .en{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:6px;padding:12px 16px 0;position:sticky;top:44px;z-index:1;background:var(--panel)}
+.tabs button{flex:1;font-family:var(--dot);font-size:15px;padding:6px 0;border-radius:5px 5px 0 0;background:var(--well);border:2px solid var(--edge);border-bottom:0;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--panel2);color:var(--fg);box-shadow:inset 0 3px 0 var(--gold)}
+.pane{margin:0 16px;padding:14px;border:2px solid var(--edge);border-radius:0 0 6px 6px;background:var(--panel2)}
+.kv{display:grid;grid-template-columns:5em 1fr;gap:6px 10px;font-size:14px;margin:0 0 12px}
+.kv dt{color:var(--gold);font-weight:700}
+.kv dd{margin:0;min-width:0}
+.list{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.list li{position:relative;padding-left:16px;font-size:14px}
+.list li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;background:var(--core);transform:rotate(45deg)}
+.sub{font-family:var(--dot);font-size:14px;color:var(--core);margin:0 0 6px}
+.packs{display:grid;gap:6px;margin:0}
+.pack{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);font-size:14px;cursor:pointer}
+.pack input{appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:2px solid var(--edge-hi);border-radius:4px;background:var(--panel);display:grid;place-items:center}
+.pack input:checked{background:var(--ok);border-color:#2b5a22}
+.pack input:checked::after{content:"";width:8px;height:4px;border:2px solid #10260b;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.pack:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+.beatBtn{width:100%;justify-content:center;margin-top:14px;font-size:16px;padding:9px}
+.beatBtn.on{background:var(--panel2);color:var(--core);border-color:var(--core);box-shadow:0 3px 0 var(--core-deep)}
+
+/* ドロップ */
+.drops{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;margin-bottom:14px}
+.drop{position:relative;padding:8px 4px 6px;text-align:center;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);min-width:0}
+.drop img{width:36px;height:36px;object-fit:contain;display:block;margin:0 auto 4px}
+.drop small{display:block;font-size:10.5px;line-height:1.25;color:var(--fg);overflow-wrap:anywhere;min-height:2.5em}
+.drop .pct{display:block;font-family:var(--dot);font-size:13px;color:var(--gold);margin-top:2px}
+.drop .amt{position:absolute;right:4px;top:3px;font-family:var(--dot);font-size:11px;color:var(--muted)}
+.drop.sure{border-color:var(--gold-deep);box-shadow:inset 0 0 0 1px var(--gold)}
+.drop.sure .pct{color:var(--core)}
+
+/* 地図 */
+.mapbox{padding:10px;display:grid;gap:10px}
+.mapbox svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;touch-action:manipulation}
+.mapbox path,.mapbox circle.hit{cursor:pointer;transition:fill-opacity .15s,stroke-width .15s}
+.mapbox .sel{fill-opacity:.95!important;stroke:var(--fg);stroke-width:3}
+.areaCard{padding:12px 14px}
+.areaCard .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.areaCard h3{font-family:var(--dot);font-weight:400;font-size:20px}
+.areaCard .bosses{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mini{display:flex;flex-direction:column;align-items:center;gap:2px;width:72px;padding:6px 2px;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);font-size:11px;font-weight:700}
+.mini img{width:52px;height:42px;object-fit:contain}
+.banner{width:100%;height:64px;object-fit:cover;border-radius:4px;border:2px solid var(--edge-in);margin-bottom:8px}
+
+/* 防具 */
+.armors{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.arm{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px;align-items:start}
+.arm .pic{width:64px;height:64px;display:grid;place-items:center}
+.arm .pic img{max-width:56px;max-height:56px}
+.arm .lv{font-family:var(--dot);font-size:12px;color:var(--gold)}
+.arm h3{font-size:15px}
+.arm .en{font-size:11px;color:var(--muted)}
+.arm .bonus{font-size:13px;margin:4px 0 2px}
+.arm .how{font-size:12px;color:var(--muted)}
+.tier{font-family:var(--dot);font-size:14px;color:var(--muted);margin:14px 0 6px;grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.tier::after{content:"";flex:1;height:2px;background:var(--edge)}
+
+/* 素材 */
+.chain{display:grid;gap:6px}
+.link{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;gap:4px;align-items:center;padding:8px}
+.link .cell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;font-size:12px;min-width:0}
+.link .cell img{width:34px;height:34px;object-fit:contain}
+.link .arr{color:var(--dim);font-family:var(--dot);text-align:center}
+.link .cell small{color:var(--muted);font-size:10.5px;overflow-wrap:anywhere}
+.benches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.bench{display:flex;gap:8px;align-items:center;padding:8px}
+.bench img{width:36px;height:36px;object-fit:contain;flex:none}
+.bench b{font-size:13px;display:block;line-height:1.3}
+.bench small{font-size:11px;color:var(--muted);display:block;line-height:1.35}
+
+/* 小技 */
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.tip{padding:12px}
+.tip h3{margin-bottom:6px}
+.tip p{font-size:14px;margin:0}
+.ing{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.ing span{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:var(--well);border-radius:4px;padding:2px 6px 2px 3px}
+.ing img{width:24px;height:24px}
+.souls{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.soul{display:flex;gap:10px;align-items:center;padding:10px}
+.soul img{width:40px;height:40px;flex:none}
+
+/* トースト */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast img{width:40px;height:40px;object-fit:contain}
+.toast b{font-family:var(--dot);font-weight:400;font-size:16px;color:var(--core)}
+
+footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="top">
-      <div class="logo"><i></i>コアキーパー攻略帳</div>
+      <div class="logo"><i class="gem"></i>コアキーパー攻略帳</div>
       <div class="search">
-        <input id="q" type="search" placeholder="ボス・エリア・防具を検索" autocomplete="off" aria-label="サイト内検索">
-        <div class="results" id="results" hidden></div>
+        <input id="q" type="search" placeholder="ボス・アイテム・防具" autocomplete="off" aria-label="サイト内検索">
+        <div class="results pn" id="results" hidden></div>
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">進め方</a>
-      <a href="#bosses">ボス</a>
-      <a href="#areas">エリア</a>
-      <a href="#armor">防具</a>
-      <a href="#ores">鉱石・設備</a>
-      <a href="#tips">小技</a>
+      <a href="#guide">進め方</a><a href="#bosses">ボス</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-
 <section id="guide">
-  <div class="next" id="next"></div>
-  <h2>進行チャート</h2>
-  <p class="lead">終わったらチェック。チェックはこの端末に保存されます。</p>
-  <ol class="steps" id="steps"></ol>
+  <div class="pn hero" id="hero"></div>
+  <div class="counters" id="counters"></div>
+  <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
+  <h2>ルート</h2>
+  <p class="lead">アイコンを押すと完了。進み具合はこの端末に残ります。</p>
+  <ol class="route" id="route"></ol>
 </section>
 
 <section id="bosses" hidden>
-  <h2>ボス早見表</h2>
-  <p class="lead">距離はコアからのタイル数。名前を押すと攻略に飛びます。</p>
+  <h2>ボス図鑑</h2>
+  <p class="lead">倒したボスに色が付きます。押すと攻略とドロップ。</p>
   <div class="chips" id="bossFilter"></div>
-  <div class="tbl"><table id="bossTable"></table></div>
-  <h2>ボス攻略</h2>
-  <div class="cards" id="bossCards"></div>
+  <div class="dex" id="dex"></div>
 </section>
 
 <section id="areas" hidden>
-  <h2>ワールドの形</h2>
-  <div class="map" id="map"></div>
-  <h2>エリア一覧</h2>
-  <div class="tbl"><table id="areaTable"></table></div>
+  <h2>ワールドマップ</h2>
+  <p class="lead">エリアを押すと詳しく出ます。中心がコア、点線が大いなる壁。</p>
+  <div class="pn mapbox"><div id="map"></div><div class="well areaCard" id="areaCard"></div></div>
 </section>
 
 <section id="armor" hidden>
   <h2>防具セット</h2>
-  <p class="lead">Lv順。数値はセット効果(3部位そろえた時など)。</p>
+  <p class="lead">効果はセットをそろえた時のもの。</p>
   <div class="chips" id="armorFilter"></div>
-  <div class="tbl"><table id="armorTable"></table></div>
+  <div class="armors" id="armors"></div>
 </section>
 
 <section id="ores" hidden>
-  <h2>鉱石</h2>
-  <div class="tbl"><table id="oreTable"></table></div>
-  <h2>精錬炉</h2>
-  <div class="tbl"><table id="smeltTable"></table></div>
-  <h2>作業台と金床</h2>
-  <p class="lead">銅の作業台から先は、前の段階のレシピもすべて作れます(左の段階を切り替える)。金床は防具・武器用。</p>
-  <div class="tbl"><table id="benchTable"></table></div>
+  <h2>鉱石→延べ棒</h2>
+  <div class="chain" id="chain"></div>
+  <h2>作業台と設備</h2>
+  <p class="lead">銅の作業台から先は、前の段階のレシピも作れます。</p>
+  <div class="benches" id="benches"></div>
 </section>
 
 <section id="tips" hidden>
   <h2>料理</h2>
   <div class="tips" id="foodTips"></div>
+  <h2>魂(ソウル)</h2>
+  <p class="lead">タイタンが落とす魂の下に立つと手に入ります。5分で消えます。</p>
+  <div class="souls" id="souls"></div>
   <h2>知っておくと得</h2>
   <div class="tips" id="miscTips"></div>
-  <h2>魂(ソウル)</h2>
-  <p class="lead">タイタンを倒すと出る魂の下に立つと手に入ります。5分で消えます。オンオフはスキルの隣の魂タブ。</p>
-  <div class="tbl"><table id="soulTable"></table></div>
 </section>
-
 </main>
 
+<dialog class="sheet" id="sheet" aria-label="ボスの詳細"><div class="inner pn" id="sheetIn"></div></dialog>
+<div class="toast pn" id="toast" role="status"></div>
+
 <footer>
-  <div class="wrap">
-    データはバージョン1.3系、<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(CC BY-SA)の情報をもとに日本語でまとめ直したものです。ボス・アイテムの日本語名は英語名からの仮の読みで、ゲーム内の表記と違う場合があります。英語名を併記しています。
-  </div>
+  <div class="wrap">データ・画像はバージョン1.3系の<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(文章はCC BY-SA)より。ゲームの画像の権利はPugstorm / Fireshine Gamesにあります。ボス名の日本語は英語名からの仮の読みです。</div>
 </footer>
 
 <script>
-// ===== データ =====
-const ORE = {copper:["銅","--copper"],tin:["錫","--tin"],iron:["鉄","--iron"],gold:["金","--gold"],scarlet:["スカーレット","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ギャラクサイト","--galaxite"],solarite:["ソーラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["レルサイト","--relucite"]};
-const ore = k => `<span class="ore" style="--c:var(${ORE[k][1]})">${ORE[k][0]}</span>`;
+const IMG="img/";
+const ORE = {copper:["銅","--copper"],tin:["錫","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["スカーレット","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ギャラクサイト","--galaxite"],solarite:["ソーラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["レルサイト","--relucite"]};
 
 const STAGES = [
   {id:"in", name:"壁の内側"}, {id:"out", name:"壁の外"}, {id:"end", name:"終盤"}
@@ -462,187 +560,244 @@ const SOULS = [
  ["アゼオス","近接の会心時、10%で雷のビーム"],["オモロス","遠距離・魔法の命中時、3%で竜巻"],
  ["ラーアカー","近接・遠距離・魔法の命中時、5%で追尾する古代の弾"],["ドルイドラ","HP+10%"],["クライドラ","装甲+10%"],["パイドラ","ダメージ+10%"]];
 
+
+const DROPS={"glurch":{"sure":[["Glurch Eye","glurch-eye","1","100%"],["Slime Oil Idol","slime-oil-idol","1","100%"]],"chest":[["Melting Crystal Ring","melting-crystal-ring","1","9.52%"],["Blob Rosary Necklace","blob-rosary-necklace","1","9.52%"],["Oozy Egg","oozy-egg","1","9.52%"],["Sticky Stick","sticky-stick","1","15.87%"],["Ranger Hood","ranger-hood","1","7.94%"],["Ranger Pants","ranger-pants","1","7.94%"],["Ranger Tunic","ranger-tunic","1","7.94%"],["Apprentice Robe","apprentice-robe","1","7.94%"],["Apprentice Hat","apprentice-hat","1","7.94%"],["Apprentice Pants","apprentice-pants","1","7.94%"],["Crescent Ring","crescent-ring","1","7.94%"]],"pool":[["Slime","slime","8–10","75.96%"],["Ancient Gemstone","ancient-gemstone","1–2","42.04%"],["Mechanical Part","mechanical-part","1–2","23.3%"],["Copper Ore","copper-ore","2–5","42.04%"],["Tin Ore","tin-ore","1–3","23.3%"],["Rare Candy","rare-candy","1","23.3%"],["Rusty Dagger","rusty-dagger","1","12.27%"],["Melting Crystal Ring","melting-crystal-ring","1","14.57%"],["Blob Rosary Necklace","blob-rosary-necklace","1","14.57%"],["Oozy Egg","oozy-egg","1","14.57%"],["Sticky Stick","sticky-stick","1","23.3%"],["Ranger Hood","ranger-hood","1","12.27%"],["Ranger Pants","ranger-pants","1","12.27%"],["Ranger Tunic","ranger-tunic","1","12.27%"],["Glurch Figurine","glurch-figurine","1","17.93%"],["Apprentice Robe","apprentice-robe","1","12.27%"],["Apprentice Hat","apprentice-hat","1","12.27%"],["Apprentice Pants","apprentice-pants","1","12.27%"],["Crescent Ring","crescent-ring","1","12.27%"]]},"ghorm":{"sure":[["Ghorm's Horn","ghorm-s-horn","1","100%"],["Larva Meat","larva-meat","20; +10","100%"],["Ghorm's Stomach Backpack","ghorm-s-stomach-backpack","1; +1","100%"],["Mysterious Idol","mysterious-idol","1","100%"]],"chest":[["Larva Ring","larva-ring","1","10.2%"],["Flintlock Musket","flintlock-musket","1","6.8%"],["Cooking Pot Lid","cooking-pot-lid","1","10.2%"],["Cooking Pot Tub","cooking-pot-tub","1","10.2%"],["Hand Drill","hand-drill","1","6.8%"],["Arcane Staff","arcane-staff","1","6.8%"],["Chieftain Headdress","chieftain-headdress","1","10.2%"],["Chieftain Tunic","chieftain-tunic","1","10.2%"],["Chieftain Shorts","chieftain-shorts","1","10.2%"],["Tome of Breach","tome-of-breach","1","8.16%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1–2","18.31%"],["Mechanical Part","mechanical-part","1–2","33.84%"],["Fiber","fiber","3–5","52.07%"],["Iron Ore","iron-ore","2–5","66.87%"],["Gold Ore","gold-ore","1–3","40.66%"],["Shiny Larva Meat","shiny-larva-meat","1","22.44%"],["Larva Ring","larva-ring","1","14.01%"],["Larva Chest","larva-chest","1","14.01%"],["Flintlock Musket","flintlock-musket","1","9.53%"],["Cooking Pot Lid","cooking-pot-lid","1","14.01%"],["Cooking Pot Tub","cooking-pot-tub","1","14.01%"],["Ghorm Figurine","ghorm-figurine","1","20.4%"],["Amber Larva","amber-larva","1","0.99%"],["Rare Candy","rare-candy","1","22.44%"],["Deceased Explorer","deceased-explorer","1","4.86%"],["Hand Drill","hand-drill","1","9.53%"],["Arcane Staff","arcane-staff","1","9.53%"],["Chieftain Headdress","chieftain-headdress","1","14.01%"],["Chieftain Tunic","chieftain-tunic","1","14.01%"],["Chieftain Shorts","chieftain-shorts","1","14.01%"],["Tome of Breach","tome-of-breach","1","11.34%"]]},"malugaz":{"sure":[["Stolen Crystal Heart","stolen-crystal-heart","1","100%"]],"chest":[["Skull Ring","skull-ring","1","16.95%"],["Skull Necklace","skull-necklace","1","16.95%"],["Shaman Skull","shaman-skull","1","8.47%"],["Arcane Staff","arcane-staff","1","8.47%"],["Soaring Headgear","soaring-headgear","1","8.47%"],["Soaring Poncho","soaring-poncho","1","8.47%"],["Soaring Pants","soaring-pants","1","8.47%"],["Tome of Ashes","tome-of-ashes","1","8.47%"],["Bomb Necklace","bomb-necklace","1","8.47%"],["Runestone Scepter","runestone-scepter","1","6.78%"]],"pool":[["Ancient Gemstone","ancient-gemstone","5–8","42.59%"],["Mechanical Part","mechanical-part","4–7","57.58%"],["Gold Bar","gold-bar","4–7","44.96%"],["Fireball Staff","fireball-staff","1","17.41%"],["Scrapzooka","scrapzooka","1","17.41%"],["Stone Mortar","stone-mortar","1","17.41%"],["Battle Axe","battle-axe","1","9.04%"],["Skull Ring","skull-ring","1","17.41%"],["Skull Necklace","skull-necklace","1","17.41%"],["Ritual Goblet","ritual-goblet","1","9.04%"],["Oracle Card \"Entity\"","oracle-card-entity","1","10.76%"],["Caveling Skull","caveling-skull","1","5.5%"],["Small Caveling Skull","small-caveling-skull","1","5.5%"],["Blood Skull","blood-skull","1","5.5%"],["Malugaz Figurine","malugaz-figurine","1","18.21%"],["Beast Booster","beast-booster","1","14.13%"],["Shaman Skull","shaman-skull","1","9.04%"],["Bomb","bomb","4–8","3.7%"],["Large Bomb","large-bomb","4–8","3.7%"],["Rift Lens","rift-lens","1","17.41%"],["Hourglass Ring","hourglass-ring","1","17.41%"],["Arcane Staff","arcane-staff","1","9.04%"],["Soaring Headgear","soaring-headgear","1","9.04%"],["Soaring Poncho","soaring-poncho","1","9.04%"],["Soaring Pants","soaring-pants","1","9.04%"],["Tome of Ashes","tome-of-ashes","1","9.04%"],["Bomb Necklace","bomb-necklace","1","9.04%"],["Hookshot","hookshot","1","17.41%"],["Runestone Scepter","runestone-scepter","1","7.28%"]]},"hive":{"sure":[["Larva Meat","larva-meat","15; +8","100%"]],"chest":[["Larva Helm","larva-helm","1","12%"],["Scrapzooka","scrapzooka","1","8%"],["Stone Mortar","stone-mortar","1","8%"],["Broken Handle","broken-handle","1","4%"],["Fang Necklace","fang-necklace","1","12%"],["Hivebone Helm","hivebone-helm","1","12%"],["Hivebone Breastplate","hivebone-breastplate","1","12%"],["Hivebone Pants","hivebone-pants","1","12%"],["Rift Lens","rift-lens","1","8%"],["Hourglass Ring","hourglass-ring","1","8%"],["Corrosion Staff","corrosion-staff","1","4%"]],"pool":[["Fiber","fiber","3–5","34.87%"],["Ancient Gemstone","ancient-gemstone","1","52.13%"],["Iron Ore","iron-ore","2–5","58.13%"],["Gold Ore","gold-ore","1–3","29.87%"],["Grub Knot","grub-knot","1","8.8%"],["Clot Ring","clot-ring","1","24.55%"],["Grub Egg Necklace","grub-egg-necklace","1","24.55%"],["Battle Axe","battle-axe","1","8.8%"],["Larva Helm","larva-helm","1","12.97%"],["Scrapzooka","scrapzooka","1","8.8%"],["Stone Mortar","stone-mortar","1","8.8%"],["Broken Handle","broken-handle","1","4.48%"],["Hive Mother Figurine","hive-mother-figurine","1","18.93%"],["Rare Candy","rare-candy","1","20.84%"],["Fang Necklace","fang-necklace","1","12.97%"],["Hivebone Helm","hivebone-helm","1","12.97%"],["Hivebone Breastplate","hivebone-breastplate","1","12.97%"],["Hivebone Pants","hivebone-pants","1","12.97%"],["Rift Lens","rift-lens","1","8.8%"],["Hourglass Ring","hourglass-ring","1","8.8%"],["Carapace Helm","carapace-helm","1","16.98%"],["Carapace Breastplate","carapace-breastplate","1","16.98%"],["Scratched Stone","scratched-stone","1","8.8%"],["Corrosion Staff","corrosion-staff","1","4.48%"]]},"king":{"sure":[["King Slime Crown","king-slime-crown","1","100%"],["Royal Gel","royal-gel","1","100%"],["Oozy Royal Egg","oozy-royal-egg","1","100%"],["King Slime Figurine","king-slime-figurine","1","100%"],["Terraria - Journey's Beginning","terraria-journey-s-beginning","1","100%"],["Healing Potion","healing-potion","5","100%"]],"chest":[],"pool":[]},"azeos":{"sure":[["Soul of Azeos","soul-of-azeos","1","100%"],["Pile of Chum Idol","pile-of-chum-idol","1","100%"],["Stillwater Echo-Map","stillwater-echo-map","1","100%"]],"chest":[["Broken Handle","broken-handle","1","10%"],["Azeos Beak Necklace","azeos-beak-necklace","1","15%"],["Sky Ring","sky-ring","1","15%"],["Ancient Pickaxe","ancient-pickaxe","1","12.5%"],["Azeos' Dash Feather","azeos-dash-feather","1","15%"],["Sun Caller","sun-caller","1","10%"],["Glimmering Egg","glimmering-egg","1","20%"],["Blightbloom Scepter","blightbloom-scepter","1","2.5%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","66.86%"],["Scarlet Ore","scarlet-ore","2–5","66.86%"],["Gold Ore","gold-ore","1–3","39.66%"],["Petrified Egg","petrified-egg","1","5.86%"],["Broken Handle","broken-handle","1","11.45%"],["Azeos Beak Necklace","azeos-beak-necklace","1","16.77%"],["Sky Ring","sky-ring","1","16.77%"],["Ancient Pickaxe","ancient-pickaxe","1","14.14%"],["Azeos' Dash Feather","azeos-dash-feather","1","16.77%"],["Wildwarden Pauldrons","wildwarden-pauldrons","1","8.69%"],["Azeos Figurine","azeos-figurine","1","12.8%"],["Beast Booster","beast-booster","1","8.69%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","21.82%"],["Corrupt Warden Mask","corrupt-warden-mask","1","21.82%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","21.82%"],["Sun Caller","sun-caller","1","11.45%"],["Tome of Sprouts","tome-of-sprouts","1","11.45%"],["Large Valuable Pouch","large-valuable-pouch","1","11.45%"],["Glimmering Egg","glimmering-egg","1","21.82%"],["Blightbloom Scepter","blightbloom-scepter","1","2.97%"]]},"ivy":{"sure":[["Runic Echo-Map","runic-echo-map","1","100%"]],"chest":[["Ivy's Ring","ivy-s-ring","1","13.43%"],["Poisonous Sickle","poisonous-sickle","1","8.96%"],["Remedaisy Necklace","remedaisy-necklace","1","8.96%"],["Ivy's Pants","ivy-s-pants","1","8.96%"],["Ivy's Thorn Harness","ivy-s-thorn-harness","1","8.96%"],["Toxic Defender","toxic-defender","1","8.96%"],["Oozy Poison Egg","oozy-poison-egg","1","5.97%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","8.96%"],["Corrupt Warden Mask","corrupt-warden-mask","1","8.96%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","8.96%"],["Noxious Meteor Staff","noxious-meteor-staff","1","8.96%"]],"pool":[["Poison Slime","poison-slime","8–10","85.11%"],["Scarlet Ore","scarlet-ore","10–15","36.66%"],["Gold Ore","gold-ore","5–7","22.57%"],["Ancient Gemstone","ancient-gemstone","2–3","32.21%"],["Mechanical Part","mechanical-part","2–4","32.21%"],["Ivy's Ring","ivy-s-ring","1","20.52%"],["Poisonous Sickle","poisonous-sickle","1","14.09%"],["Remedaisy Necklace","remedaisy-necklace","1","14.09%"],["Ivy's Pants","ivy-s-pants","1","14.09%"],["Ivy's Thorn Harness","ivy-s-thorn-harness","1","14.09%"],["Toxic Defender","toxic-defender","1","14.09%"],["Oozy Poison Egg","oozy-poison-egg","1","9.58%"],["Ivy Figurine","ivy-figurine","1","17.36%"],["Beast Booster","beast-booster","1","11.86%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","14.09%"],["Corrupt Warden Mask","corrupt-warden-mask","1","14.09%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","14.09%"],["Noxious Meteor Staff","noxious-meteor-staff","1","14.09%"]]},"omoroth":{"sure":[["Soul of Omoroth","soul-of-omoroth","1","100%"],["Phantasmal Echo-Map","phantasmal-echo-map","1","100%"]],"chest":[["Omoroth's Necklace","omoroth-s-necklace","1","12.5%"],["Omoroth's Ring","omoroth-s-ring","1","12.5%"],["Omoroth's Beak","omoroth-s-beak","1","12.5%"],["Omoroth's Helm","omoroth-s-helm","1","12.5%"],["Omoroth's Chestplate","omoroth-s-chestplate","1","12.5%"],["Omoroth's Leg Armor","omoroth-s-leg-armor","1","12.5%"],["Crescent Necklace","crescent-necklace","1","12.5%"],["Moonstone","moonstone","1","12.5%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","56.78%"],["Octarine Ore","octarine-ore","2–5","74.54%"],["Gold Ore","gold-ore","1–3","41.08%"],["Giant Squid Eye","giant-squid-eye","1","7.49%"],["Omoroth's Necklace","omoroth-s-necklace","1","19.51%"],["Omoroth's Ring","omoroth-s-ring","1","19.51%"],["Omoroth's Beak","omoroth-s-beak","1","19.51%"],["Omoroth's Helm","omoroth-s-helm","1","19.51%"],["Omoroth's Chestplate","omoroth-s-chestplate","1","19.51%"],["Omoroth's Leg Armor","omoroth-s-leg-armor","1","19.51%"],["Anchor Axe","anchor-axe","1","22.7%"],["Omoroth Figurine","omoroth-figurine","1","16.21%"],["Beast Booster","beast-booster","1","11.06%"],["Crescent Necklace","crescent-necklace","1","19.51%"],["Moonstone","moonstone","1","19.51%"],["Gilded Hookshot","gilded-hookshot","1","19.51%"]]},"morpha":{"sure":[],"chest":[["Morpha's Ring","morpha-s-ring","1","10.34%"],["Coral Ring","coral-ring","1","10.34%"],["Slime Helm","slime-helm","1","10.34%"],["Slime Armor","slime-armor","1","10.34%"],["Slippery Slime Sword","slippery-slime-sword","1","10.34%"],["Morpha's Bubble Backpack","morpha-s-bubble-backpack","1","10.34%"],["Oozy Slippery Egg","oozy-slippery-egg","1","6.9%"],["Sorcerer Robe","sorcerer-robe","1","10.34%"],["Sorcerer Hood","sorcerer-hood","1","10.34%"],["Sorcerer Pants","sorcerer-pants","1","10.34%"]],"pool":[["Slippery Slime","slippery-slime","8–10","87.35%"],["Octarine Ore","octarine-ore","10–15","32.28%"],["Gold Ore","gold-ore","5–7","12.61%"],["Ancient Gemstone","ancient-gemstone","2–3","28.66%"],["Mechanical Part","mechanical-part","2–4","28.66%"],["Morpha's Ring","morpha-s-ring","1","13.7%"],["Coral Ring","coral-ring","1","13.7%"],["Slime Helm","slime-helm","1","13.7%"],["Slime Armor","slime-armor","1","13.7%"],["Slippery Slime Sword","slippery-slime-sword","1","13.7%"],["Morpha's Bubble Backpack","morpha-s-bubble-backpack","1","13.7%"],["Morpha Figurine","morpha-figurine","1","17.29%"],["Oozy Slippery Egg","oozy-slippery-egg","1","9.31%"],["Beast Booster","beast-booster","1","11.52%"],["Sorcerer Robe","sorcerer-robe","1","13.7%"],["Sorcerer Hood","sorcerer-hood","1","13.7%"],["Sorcerer Pants","sorcerer-pants","1","13.7%"],["Dreamer Headband","dreamer-headband","1","13.7%"],["Dreamer Vest","dreamer-vest","1","13.7%"],["Dreamer Shalvar","dreamer-shalvar","1","13.7%"]]},"raakar":{"sure":[["Soul of Ra-Akar","soul-of-ra-akar","1","100%"],["Fateful Echo-Map","fateful-echo-map","1","100%"]],"chest":[["Ra-Akar's Necklace","ra-akar-s-necklace","1","25%"],["Scarab Visor","scarab-visor","1","25%"],["Scarab Harness","scarab-harness","1","25%"],["Scarab Legs","scarab-legs","1","25%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","68.43%"],["Galaxite Ore","galaxite-ore","2–5","79.52%"],["Blasting Dung","blasting-dung","3–5","32.03%"],["Crystal Spearhead","crystal-spearhead","1","8.21%"],["Desert Diamond","desert-diamond","1","5.2%"],["Ring of Sand","ring-of-sand","1","16.79%"],["Ra-Akar's Necklace","ra-akar-s-necklace","1","14.94%"],["Scarab Visor","scarab-visor","1","14.94%"],["Scarab Harness","scarab-harness","1","14.94%"],["Scarab Legs","scarab-legs","1","14.94%"],["Ra-Akar Figurine","ra-akar-figurine","1","14%"],["Beast Booster","beast-booster","1","10.17%"],["Moonstone","moonstone","1","19.5%"],["Soul Lantern","soul-lantern","1","19.5%"],["Puppet Ring","puppet-ring","1","19.5%"],["Zealot's Scimitar","zealot-s-scimitar","1","19.5%"],["Blizzard Staff","blizzard-staff","1","16.79%"]]},"igneous":{"sure":[["Sacred Echo-Map","sacred-echo-map","1","100%"]],"chest":[["Magma Horn Armor","magma-horn-armor","1","19.57%"],["Magma Torso Armor","magma-torso-armor","1","19.57%"],["Magma Shin Armor","magma-shin-armor","1","19.57%"],["Scorching Aegis","scorching-aegis","1","19.57%"],["Burnzooka","burnzooka","1","17.39%"],["Oozy Lava Egg","oozy-lava-egg","1","4.35%"]],"pool":[["Magma Slime","magma-slime","8–10","80.25%"],["Ancient Gemstone","ancient-gemstone","2–3","52.85%"],["Galaxite Ore","galaxite-ore","2–5","43.87%"],["Cipher Parchment","cipher-parchment","1","18.15%"],["Magma Horn Armor","magma-horn-armor","1","18.15%"],["Magma Torso Armor","magma-torso-armor","1","18.15%"],["Magma Shin Armor","magma-shin-armor","1","18.15%"],["Scorching Aegis","scorching-aegis","1","18.15%"],["Burnzooka","burnzooka","1","16.28%"],["Oozy Lava Egg","oozy-lava-egg","1","4.29%"],["Igneous Figurine","igneous-figurine","1","14.75%"],["Beast Booster","beast-booster","1","10.44%"],["Grim Breastplate","grim-breastplate","1","18.15%"],["Grim Hood","grim-hood","1","18.15%"],["Grim Legwear","grim-legwear","1","18.15%"],["Large Ore and Block Pouch","large-ore-and-block-pouch","1","23.58%"],["Sniper Rifle","sniper-rifle","1","5.34%"]]},"worm":{"sure":[["Atlantean Worm Heart","atlantean-worm-heart","1","100%"]],"chest":[["Atlantean Worm Sword","atlantean-worm-sword","1","25%"],["Atlantean Worm Ring","atlantean-worm-ring","1","25%"],["Atlantean Worm Necklace","atlantean-worm-necklace","1","25%"],["Atlantean Worm Helmet","atlantean-worm-helmet","1","25%"]],"pool":[["Ancient Gemstone","ancient-gemstone","2–3","62.49%"],["Bottom Tracer","bottom-tracer","2–5","41.84%"],["Silver Dart","silver-dart","2–5","29.87%"],["White Coralotl","white-coralotl","2–5","29.87%"],["Beryll Angle Fish","beryll-angle-fish","2–5","41.84%"],["Jasper Angle Fish","jasper-angle-fish","2–3","29.87%"],["Cosmic Form","cosmic-form","1","18.93%"],["Atlantean Worm Figurine","atlantean-worm-figurine","1","12.97%"],["Atlantean Worm Sword","atlantean-worm-sword","1","12.97%"],["Solarite Ore","solarite-ore","4–5","59.26%"],["Atlantean Worm Ring","atlantean-worm-ring","1","12.97%"],["Atlantean Worm Necklace","atlantean-worm-necklace","1","12.97%"],["Atlantean Worm Helmet","atlantean-worm-helmet","1","12.97%"],["Atlantean Worm Heart","atlantean-worm-heart","1","6.66%"],["Scholar Backpack","scholar-backpack","1","6.66%"],["Sun Caller","sun-caller","1","6.66%"],["Large Fish Pouch","large-fish-pouch","1","12.97%"]]},"druidra":{"sure":[["Soul of Druidra","soul-of-druidra","1","100%"],["Pink Hydra Eye","pink-hydra-eye","3; +3","100%"],["Jungle Emerald","jungle-emerald","2; +2","100%"],["Verdant Echo-Map","verdant-echo-map","1","100%"]],"chest":[["Hydra Tooth","hydra-tooth","1","33.33%"],["Hydra Bone Shins","hydra-bone-shins","1","33.33%"],["Druidra's Ring","druidra-s-ring","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","81.55%"],["Ancient Gemstone","ancient-gemstone","2–3","73.41%"],["Scarlet Ore","scarlet-ore","5–8","26.18%"],["Druidra Figurine","druidra-figurine","1","13.91%"],["Hydra Tooth","hydra-tooth","1","17.76%"],["Hydra Bone Shins","hydra-bone-shins","1","17.76%"],["Druidra's Ring","druidra-s-ring","1","17.76%"],["Amber Chunk","amber-chunk","1","8.55%"],["Beast Booster","beast-booster","1–2","16.49%"],["Ricochet Shuriken","ricochet-shuriken","1–2","17.76%"],["Mold Shell","mold-shell","1","8.55%"],["Arcane Monk Cloak","arcane-monk-cloak","1","15.21%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","15.21%"],["Arcane Monk Leggings","arcane-monk-leggings","1","15.21%"],["Scholar Backpack","scholar-backpack","1","9.92%"],["Sun Caller","sun-caller","1","9.92%"],["Tome of Decay","tome-of-decay","1","9.92%"],["Large Seed and Crop Pouch","large-seed-and-crop-pouch","1","12.6%"],["Coiled Branch","coiled-branch","1","30.67%"]]},"crydra":{"sure":[["Soul of Crydra","soul-of-crydra","1","100%"],["White Hydra Eye","white-hydra-eye","3; +3","100%"],["Ocean Sapphire","ocean-sapphire","2; +2","100%"],["Gelid Echo-Map","gelid-echo-map","1","100%"]],"chest":[["Hydra Bone Shield","hydra-bone-shield","1","33.33%"],["Hydra Bone Breastplate","hydra-bone-breastplate","1","33.33%"],["Crydra's Ring","crydra-s-ring","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","78.01%"],["Ancient Gemstone","ancient-gemstone","2–3","72.98%"],["Octarine Ore","octarine-ore","5–8","25.94%"],["Crydra Figurine","crydra-figurine","1","13.77%"],["Hydra Bone Shield","hydra-bone-shield","1","17.58%"],["Hydra Bone Breastplate","hydra-bone-breastplate","1","17.58%"],["Crydra's Ring","crydra-s-ring","1","17.58%"],["Beast Booster","beast-booster","1–2","16.33%"],["Fizzy Crystal","fizzy-crystal","1","8.46%"],["Crystal Shard Club","crystal-shard-club","1","17.58%"],["Crystal Sphere","crystal-sphere","1","8.46%"],["Arcane Monk Cloak","arcane-monk-cloak","1","15.06%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","15.06%"],["Arcane Monk Leggings","arcane-monk-leggings","1","15.06%"],["Scholar Backpack","scholar-backpack","1","9.82%"],["Sun Caller","sun-caller","1","9.82%"],["Soul Medallion","soul-medallion","1","17.58%"],["Tome of Decay","tome-of-decay","1","9.82%"],["Frozen Orb","frozen-orb","1","30.39%"],["Blizzard Staff","blizzard-staff","1","11.15%"]]},"pyrdra":{"sure":[["Soul of Pyrdra","soul-of-pyrdra","1","100%"],["Desert Ruby","desert-ruby","2; +2","100%"],["Pyric Echo-Map","pyric-echo-map","1","100%"]],"chest":[["Hydra Bone Sword","hydra-bone-sword","1","33.33%"],["Hydra Bone Helm","hydra-bone-helm","1","33.33%"],["Pyrdra's Necklace","pyrdra-s-necklace","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","80.67%"],["Ancient Gemstone","ancient-gemstone","2–3","72.46%"],["Galaxite Ore","galaxite-ore","5–8","25.64%"],["Pyrdra Figurine","pyrdra-figurine","1","13.6%"],["Hydra Bone Sword","hydra-bone-sword","1","17.37%"],["Hydra Bone Helm","hydra-bone-helm","1","17.37%"],["Pyrdra's Necklace","pyrdra-s-necklace","1","17.37%"],["Beast Booster","beast-booster","1–2","16.13%"],["Starlight Shards","starlight-shards","1","8.36%"],["Obliteration Ray","obliteration-ray","1","17.37%"],["Kingfish Scale","kingfish-scale","1","8.36%"],["Arcane Monk Cloak","arcane-monk-cloak","1","14.87%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","14.87%"],["Arcane Monk Leggings","arcane-monk-leggings","1","14.87%"],["Scholar Backpack","scholar-backpack","1","9.69%"],["Sun Caller","sun-caller","1","9.69%"],["Soul Medallion","soul-medallion","1","17.37%"],["Tome of Decay","tome-of-decay","1","9.69%"],["Magma Rod","magma-rod","1","30.05%"],["Large Potion Pouch","large-potion-pouch","1","7.01%"]]},"commander":{"sure":[],"chest":[["Void Gun","void-gun","1","20%"],["Trinity Heart","trinity-heart","1","20%"],["Core Commander Helm","core-commander-helm","1","20%"],["Core Commander Brigandine","core-commander-brigandine","1","20%"],["Core Commander Greaves","core-commander-greaves","1","20%"],["Gray Easter Egg","gray-easter-egg","1","15%"],["Samhain Goodie Bag","samhain-goodie-bag","1","10%"],["Spookaveling Figurine","spookaveling-figurine","1","1%"],["Spooky Blanket Hood","spooky-blanket-hood","1","2%"],["Spooky Blanket Cape","spooky-blanket-cape","1","2%"],["Snowball","snowball","1","50%"],["Cookies & Milk","cookies-milk","1","20%"],["Gingerbreadling Figurine","gingerbreadling-figurine","1","1%"],["Gingerbread Hood","gingerbread-hood","1","1%"],["Gingerbread Top","gingerbread-top","1","1%"],["Gingerbread Pants","gingerbread-pants","1","1%"]],"pool":[["Ancient Gemstone","ancient-gemstone","5–8","73.29%"],["Beast Booster","beast-booster","1–2","38.97%"],["Starlight Shards","starlight-shards","1","11.28%"],["Core Commander Figurine","core-commander-figurine","1","18.86%"],["Unleashed Core Commander Figurine","unleashed-core-commander-figurine","1","6.53%"],["Void Gun","void-gun","1","27.72%"],["Trinity Heart","trinity-heart","1","27.72%"],["Core Commander Helm","core-commander-helm","1","27.72%"],["Core Commander Brigandine","core-commander-brigandine","1","27.72%"],["Core Commander Greaves","core-commander-greaves","1","27.72%"],["Jungle Emerald","jungle-emerald","1–2","57.13%"],["Ocean Sapphire","ocean-sapphire","1–2","57.13%"],["Desert Ruby","desert-ruby","1–2","57.13%"]]},"urschleim":{"sure":[["Giant Mitochondrion","giant-mitochondrion","1; +1","100%"]],"chest":[["Squishy Egg","squishy-egg","1","14.29%"],["Sulfossil Helmet","sulfossil-helmet","1","28.57%"],["Sulfossil Cuirass","sulfossil-cuirass","1","28.57%"],["Sulfossil Boots","sulfossil-boots","1","28.57%"]],"pool":[["Squishy Egg","squishy-egg","1","21.37%"],["Sulfur Bomb","sulfur-bomb","5–8","30.59%"],["Cytoplasm","cytoplasm","6–12","53.19%"],["Calcified Shell","calcified-shell","1–4","53.19%"],["Sulfossil Helmet","sulfossil-helmet","1","38.92%"],["Sulfossil Cuirass","sulfossil-cuirass","1","38.92%"],["Sulfossil Boots","sulfossil-boots","1","38.92%"],["Urschleim Figurine","urschleim-figurine","1","17.42%"],["Jungle Emerald","jungle-emerald","1","38.92%"],["Desert Ruby","desert-ruby","1","38.92%"],["Ocean Sapphire","ocean-sapphire","1","38.92%"]]},"nimruza":{"sure":[["Brood Void Neuron","brood-void-neuron","1","100%"],["Veil Echo-Map","veil-echo-map","1","100%"]],"chest":[["Desert Guardian Mask","desert-guardian-mask","1","21.05%"],["Desert Guardian Tunic","desert-guardian-tunic","1","21.05%"],["Desert Guardian Pants","desert-guardian-pants","1","15.79%"],["Corrupted Meteor Staff","corrupted-meteor-staff","1","21.05%"],["Minion Detonator","minion-detonator","1","21.05%"]],"pool":[["Ancient Gemstone","ancient-gemstone","3–5","89.96%"],["Blasting Dung","blasting-dung","5–7","91.35%"],["Desert Guardian Mask","desert-guardian-mask","1","34.04%"],["Desert Guardian Tunic","desert-guardian-tunic","1","34.04%"],["Desert Guardian Pants","desert-guardian-pants","1","26.61%"],["Corrupted Meteor Staff","corrupted-meteor-staff","1","34.04%"],["Minion Detonator","minion-detonator","1","34.04%"],["Nimruza Figurine","nimruza-figurine","1","15.91%"]]},"sahabar":{"sure":[["Herald Void Neuron","herald-void-neuron","1","100%"],["Void Idol","void-idol","1","100%"]],"chest":[["S.A.H.A.B.A.R.'s Mortar Housing","s-a-h-a-b-a-r-s-mortar-housing","1","10%"],["Welder Helmet","welder-helmet","1","30%"],["Welder Chestplate","welder-chestplate","1","30%"],["Welder Leggings","welder-leggings","1","30%"]],"pool":[["Relucite Ore","relucite-ore","2–5","77.52%"],["Mechanical Part","mechanical-part","1–12","54.02%"],["Corrupted Alloy","corrupted-alloy","3–12","54.02%"],["S.A.H.A.B.A.R.'s Mortar Housing","s-a-h-a-b-a-r-s-mortar-housing","1","16.2%"],["Welder Helmet","welder-helmet","1","42.32%"],["Welder Chestplate","welder-chestplate","1","42.32%"],["Welder Leggings","welder-leggings","1","42.32%"],["Oil Grenade","oil-grenade","5–8","32.08%"],["S.A.H.A.B.A.R. Trophy","s-a-h-a-b-a-r-trophy","1","15.12%"]]},"oblidra":{"sure":[["Desert Ruby","desert-ruby","2; +2","100%"],["Ocean Sapphire","ocean-sapphire","2; +2","100%"],["Jungle Emerald","jungle-emerald","2; +2","100%"],["Oblidra's Heart","oblidra-s-heart","1","100%"]],"chest":[["Shadow Helmet","shadow-helmet","1","33.33%"],["Shadow Chestplate","shadow-chestplate","1","33.33%"],["Shadow Leggings","shadow-leggings","1","33.33%"]],"pool":[["Ancient Gemstone","ancient-gemstone","3–5","43.46%"],["Corrupted Alloy","corrupted-alloy","5–8","32.69%"],["Relucite Ore","relucite-ore","5–8","53.01%"],["Shadow Helmet","shadow-helmet","1","38.23%"],["Shadow Chestplate","shadow-chestplate","1","38.23%"],["Shadow Leggings","shadow-leggings","1","38.23%"],["Oblidra Figurine","oblidra-figurine","1","10.31%"]]}};
+const BIMG={"core-commander":"boss-core-commander.gif","atlantean-worm":"boss-atlantean-worm.gif","pyrdra-the-fire-titan":"boss-pyrdra-the-fire-titan.gif","ra-akar-the-sand-titan":"boss-ra-akar-the-sand-titan.gif","azeos-the-sky-titan":"boss-azeos-the-sky-titan.gif","king-slime":"boss-king-slime.gif","urschleim":"boss-urschleim.webp","malugaz-the-corrupted":"boss-malugaz-the-corrupted.gif","oblidra-the-void-lord":"boss-oblidra-the-void-lord.gif","omoroth-the-sea-titan":"boss-omoroth-the-sea-titan.gif","crydra-the-ice-titan":"boss-crydra-the-ice-titan.gif","ivy-the-poisonous-mass":"boss-ivy-the-poisonous-mass.gif","druidra-the-wild-titan":"boss-druidra-the-wild-titan.gif","the-hive-mother":"boss-the-hive-mother.gif","igneous-the-molten-mass":"boss-igneous-the-molten-mass.gif","awakened-azeos":"boss-awakened-azeos.gif","haunted-hive-mother":"boss-haunted-hive-mother.gif","ghorm-the-devourer":"boss-ghorm-the-devourer.webp","morpha-the-aquatic-mass":"boss-morpha-the-aquatic-mass.gif","s-a-h-a-b-a-r":"boss-s-a-h-a-b-a-r.gif","glurch-the-abominous-mass":"boss-glurch-the-abominous-mass.gif","nimruza-queen-of-the-burrowed-sands":"boss-nimruza-queen-of-the-burrowed-sands.webp"};
+const ICONS=["amber-chunk","amber-larva","anchor-axe","ancient-coin","ancient-gemstone","ancient-pickaxe","ancient-waypoint","apprentice-hat","apprentice-pants","apprentice-robe","arcane-monk-blindfold","arcane-monk-cloak","arcane-monk-leggings","arcane-staff","atlantean-worm-chest","atlantean-worm-figurine","atlantean-worm-heart","atlantean-worm-helmet","atlantean-worm-necklace","atlantean-worm-ring","atlantean-worm-sword","azeos-beak-necklace","azeos-chest","azeos-dash-feather","azeos-figurine","basic-workbench","battle-axe","bearded-merchant","beast-booster","beryll-angle-fish","blasting-dung","blightbloom-scepter","blizzard-staff","blob-rosary-necklace","blood-skull","boat","bomb","bomb-necklace","bomb-pepper","bottom-tracer","broken-handle","brood-void-neuron","burnzooka","calcified-shell","carapace-breastplate","carapace-helm","caveling-skull","chieftain-headdress","chieftain-shorts","chieftain-tunic","cipher-parchment","clot-ring","coiled-branch","colossal-cicada-chest","cookies-milk","cooking-pot","cooking-pot-lid","cooking-pot-tub","copper-anvil","copper-bar","copper-ore","copper-workbench","coral-ring","core-commander-brigandine","core-commander-figurine","core-commander-greaves","core-commander-helm","core-tech-chest","corrosion-staff","corrupt-warden-mask","corrupt-warden-shorts","corrupt-warden-tunic","corrupted-alloy","corrupted-meteor-staff","cosmic-form","crescent-necklace","crescent-ring","crydra-chest","crydra-figurine","crydra-s-ring","crystal-shard-club","crystal-spearhead","crystal-sphere","cytoplasm","dagger-fin","deceased-explorer","desert-diamond","desert-guardian-mask","desert-guardian-pants","desert-guardian-tunic","desert-ruby","devil-worm","dreamer-headband","dreamer-shalvar","dreamer-vest","druidra-chest","druidra-figurine","druidra-s-ring","fang-necklace","fateful-echo-map","fiber","fireball-staff","fizzy-crystal","flintlock-musket","frozen-orb","furnace","fury-forge","galaxite-bar","galaxite-ore","galaxite-workbench","gelid-echo-map","ghorm-chest","ghorm-figurine","ghorm-s-horn","ghorm-s-stomach-backpack","giant-mitochondrion","giant-squid-eye","gilded-hookshot","gingerbread-hood","gingerbread-pants","gingerbread-top","gingerbreadling-figurine","glass-smelter","glimmering-egg","glurch-chest","glurch-eye","glurch-figurine","gold-bar","gold-ore","golden-bloat-oat","gray-easter-egg","green-blister-head","grim-breastplate","grim-hood","grim-legwear","grub-egg-necklace","grub-knot","hand-drill","healing-potion","heart-berry","herald-void-neuron","hive-mother-chest","hive-mother-figurine","hivebone-breastplate","hivebone-helm","hivebone-pants","hookshot","hourglass-ring","hydra-bone-breastplate","hydra-bone-helm","hydra-bone-shield","hydra-bone-shins","hydra-bone-sword","hydra-tooth","igneous-chest","igneous-figurine","iron-bar","iron-ore","iron-workbench","ivy-figurine","ivy-s-chest","ivy-s-pants","ivy-s-ring","ivy-s-thorn-harness","jasper-angle-fish","jungle-emerald","king-slime-crown","king-slime-figurine","king-slime-s-chest","kingfish-scale","large-bomb","large-fish-pouch","large-ore-and-block-pouch","large-potion-pouch","large-seed-and-crop-pouch","large-valuable-pouch","larva-chest","larva-helm","larva-meat","larva-ring","magma-horn-armor","magma-rod","magma-shin-armor","magma-slime","magma-torso-armor","malugaz-chest","malugaz-figurine","mechanical-part","melting-crystal-ring","minion-detonator","mold-ring","mold-shell","mold-vein-necklace","moonstone","morpha-figurine","morpha-s-bubble-backpack","morpha-s-chest","morpha-s-ring","mysterious-idol","nimruza-figurine","noxious-meteor-staff","oblidra-chest","oblidra-figurine","oblidra-s-heart","obliteration-ray","ocean-sapphire","octarine-bar","octarine-ore","octarine-workbench","oil-grenade","omoroth-chest","omoroth-figurine","omoroth-s-beak","omoroth-s-chestplate","omoroth-s-helm","omoroth-s-leg-armor","omoroth-s-necklace","omoroth-s-ring","oozy-egg","oozy-lava-egg","oozy-poison-egg","oozy-royal-egg","oozy-slippery-egg","oracle-card-entity","pandorium-bar","pandorium-ore","petrified-egg","pewpaya","phantasmal-echo-map","pile-of-chum-idol","pink-hydra-eye","pink-palace-fish","poison-slime","poisonous-sickle","puppet-ring","pyrdra-chest","pyrdra-figurine","pyrdra-s-necklace","pyric-echo-map","ra-akar-chest","ra-akar-figurine","ra-akar-s-necklace","ranger-hood","ranger-pants","ranger-tunic","rare-candy","relucite-bar","relucite-ore","relucite-smithing-table","remedaisy-necklace","ricochet-shuriken","rift-lens","rift-statue","ring-of-sand","ritual-goblet","royal-gel","runestone-scepter","runic-echo-map","rusty-dagger","s-a-h-a-b-a-r-chest","s-a-h-a-b-a-r-s-mortar-housing","s-a-h-a-b-a-r-trophy","sacred-echo-map","samhain-goodie-bag","scarab-harness","scarab-legs","scarab-visor","scarlet-bar","scarlet-ore","scarlet-workbench","scholar-backpack","scorching-aegis","scrapzooka","scratched-stone","shadow-chestplate","shadow-helmet","shadow-leggings","shaman-skull","shiny-larva-meat","silver-dart","skull-necklace","skull-ring","sky-ring","slime","slime-armor","slime-helm","slime-oil-idol","slippery-slime","slippery-slime-sword","small-caveling-skull","smelter-kiln","sniper-rifle","snowball","soaring-headgear","soaring-pants","soaring-poncho","solarite-bar","solarite-ore","solarite-workbench","sorcerer-hood","sorcerer-pants","sorcerer-robe","soul-lantern","soul-medallion","soul-of-azeos","soul-of-crydra","soul-of-druidra","soul-of-omoroth","soul-of-pyrdra","soul-of-ra-akar","spirit-veil","spookaveling-figurine","spooky-blanket-cape","spooky-blanket-hood","squishy-egg","starlight-shards","sticky-stick","stillwater-echo-map","stolen-crystal-heart","stone-mortar","sulfossil-boots","sulfossil-cuirass","sulfossil-helmet","sulfur-bomb","sun-caller","teal-palace-fish","terraria-journey-s-beginning","tin-bar","tin-ore","tin-workbench","tome-of-ashes","tome-of-breach","tome-of-decay","tome-of-sprouts","toxic-defender","trinity-heart","unleashed-core-commander-figurine","urschleim-figurine","urschleims-chest","veil-echo-map","verdant-echo-map","void-gun","void-idol","welder-chestplate","welder-helmet","welder-leggings","white-coralotl","white-hydra-eye","wildwarden-pauldrons","yellow-blister-head","zealot-s-scimitar"];
+// ===== 画像 =====
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const HAS=new Set(ICONS);
+const bimg=b=>IMG+BIMG[slug(b.en)];
+const iimg=n=>IMG+"i-"+slug(n)+".png";
+const hasI=n=>HAS.has(slug(n));
+const aimg=a=>IMG+"a-"+slug(a.en+" armor")+".png";
+const oreImg=k=>IMG+"i-"+k+"-ore.png";
+const ore=k=>`<span class="ore"><img src="${oreImg(k)}" alt="">${ORE[k][0]}</span>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bossById=Object.fromEntries(BOSSES.map(b=>[b.id,b]));
+const NO=Object.fromEntries(BOSSES.map((b,i)=>[b.id,String(i+1).padStart(2,"0")]));
+
 // ===== 保存 =====
-const store = {
-  get(k,d){try{const v=localStorage.getItem("ck_"+k);return v?JSON.parse(v):d}catch(e){return d}},
-  set(k,v){try{localStorage.setItem("ck_"+k,JSON.stringify(v))}catch(e){}}
-};
-let doneSteps = store.get("steps",[]);
-let beaten = store.get("beaten",[]);
+const store={get(k,d){try{const v=localStorage.getItem("ck_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("ck_"+k,JSON.stringify(v))}catch(e){}}};
+let doneSteps=store.get("steps2",[]), beaten=store.get("beaten",[]), packs=store.get("packs",{});
 
-// ===== 描画 =====
-const $ = s => document.querySelector(s);
-const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const bossById = Object.fromEntries(BOSSES.map(b=>[b.id,b]));
+// ルートの各段階。ボスの段階はそのボスを倒したら完了
+const STEP_ICON=["i-copper-ore",null,"i-tin-ore",null,"i-iron-ore",null,"i-stolen-crystal-heart",null,null,null,null,null,null,null];
+const STEP_BOSS={10:"pyrdra"}; // ヒドラ3体はパイドラで完了
+const stepBoss=i=>STEP_BOSS[i]||STEPS[i].boss;
+const stepDone=i=>stepBoss(i)?beaten.includes(stepBoss(i)):doneSteps.includes(i);
+const stepImg=i=>STEPS[i].boss?bimg(bossById[STEPS[i].boss]):IMG+STEP_ICON[i]+".png";
 
-function renderSteps(){
-  const ol=$("#steps"); ol.innerHTML="";
-  STEPS.forEach((s,i)=>{
-    if(s.gate && i>0){}
-    const li=document.createElement("li");
-    li.className="step"+(doneSteps.includes(i)?" done":"");
-    const link = s.boss?` <a href="#boss-${s.boss}" data-boss="${s.boss}">攻略</a>`:"";
-    li.innerHTML=`<input type="checkbox" id="st${i}" ${doneSteps.includes(i)?"checked":""} aria-label="${esc(s.t)}を完了"><div><label class="t" for="st${i}">${esc(s.t)}</label><div class="d">${s.d}${link}</div></div>`;
-    li.querySelector("input").addEventListener("change",e=>{
-      doneSteps = e.target.checked ? [...new Set([...doneSteps,i])] : doneSteps.filter(x=>x!==i);
-      store.set("steps",doneSteps); renderSteps(); renderNext();
-    });
-    ol.appendChild(li);
-    if(s.gate){const g=document.createElement("li");g.className="gate";g.textContent=i===6?"大いなる壁の外へ":"エンディングの後";ol.appendChild(g)}
-  });
+function toast(img,text){const t=$("#toast");t.innerHTML=`<img src="${img}" alt=""><b>${esc(text)}</b>`;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1800)}
+function setBeat(id,on){
+  beaten=on?[...new Set([...beaten,id])]:beaten.filter(x=>x!==id);store.set("beaten",beaten);
+  if(on) toast(bimg(bossById[id]),bossById[id].jp+"を撃破");
+  renderGuide();renderDex();
 }
-function renderNext(){
-  const i = STEPS.findIndex((_,k)=>!doneSteps.includes(k));
-  const pct = Math.round(doneSteps.length/STEPS.length*100);
-  let html;
-  if(i<0){ html=`<div class="k">すべて完了</div><h3>おつかれさまでした</h3><p class="small muted">任意のボス(アイビー・モーファ・イグニアス・ワーム・ウルシュライム・オブリドラ)で防具を集められます。</p>`; }
-  else{
-    const s=STEPS[i], b=s.boss&&bossById[s.boss];
-    const tips = b ? `<ul class="small">${b.prep.slice(0,3).map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p class="small" style="margin:8px 0 0"><a href="#boss-${b.id}" data-boss="${b.id}">${esc(b.jp)}の攻略を見る</a></p>` : "";
-    html=`<div class="k">次にやること(${i+1}/${STEPS.length})</div><h3>${esc(s.t)}</h3><p class="small">${s.d}</p>${tips}`;
+
+// ===== 進め方 =====
+function renderGuide(){
+  const i=STEPS.findIndex((_,k)=>!stepDone(k));
+  const done=STEPS.filter((_,k)=>stepDone(k)).length;
+  if(i<0){
+    $("#hero").innerHTML=`<div class="stage"><img src="${bimg(bossById.oblidra)}" alt=""></div><div><div class="k">ルート完了</div><h3>任意のボスで装備集め</h3><p>アイビー・モーファ・イグニアス・ワーム・ウルシュライム・オブリドラが残っています。</p><a class="btn" href="#bosses">ボス図鑑へ</a></div>`;
+  }else{
+    const s=STEPS[i],b=s.boss&&bossById[s.boss];
+    $("#hero").innerHTML=`<div class="stage"><img src="${stepImg(i)}" alt=""></div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div><h3>${esc(s.t)}</h3><p>${s.d}</p>${b?`<button class="btn" data-open="${b.id}">攻略を見る</button>`:`<button class="btn ghost" data-step="${i}">完了にする</button>`}</div>`;
   }
-  $("#next").innerHTML = html + `<div class="bar" aria-hidden="true"><b style="width:${pct}%"></b></div>`;
-}
-
-let bossFilter="all";
-function renderBossFilter(){
-  const opts={all:"すべて",req:"必須のみ",in:"壁の内側",out:"壁の外",end:"終盤"};
-  $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
-}
-function bossVisible(b){return bossFilter==="all"||(bossFilter==="req"?b.req:b.st===bossFilter)}
-function renderBosses(){
-  const list=BOSSES.filter(bossVisible);
-  $("#bossTable").innerHTML=`<thead><tr><th>ボス</th><th>場所</th><th>距離</th><th>呼び方</th></tr></thead><tbody>`+
-    list.map(b=>`<tr><td><a href="#boss-${b.id}" data-boss="${b.id}">${esc(b.jp)}</a>${b.req?' <span class="tag req">必須</span>':""}<span class="en">${esc(b.en)}</span></td><td>${esc(b.area)}</td><td class="n">${esc(b.dist)}</td><td class="small">${esc(b.how.split("。")[0])}</td></tr>`).join("")+`</tbody>`;
-  $("#bossCards").innerHTML=list.map(b=>{
-    const dead=beaten.includes(b.id);
-    const imm=(b.imm||[]).map(x=>`<span class="tag imm">${x}無効</span>`).join("");
-    return `<details class="card${dead?" dead":""}" id="boss-${b.id}">
-      <summary><div><div class="nm">${esc(b.jp)}</div><div class="en">${esc(b.en)}</div></div><span class="chev" aria-hidden="true">›</span>
-      <div class="meta">${b.req?'<span class="tag req">必須</span>':'<span class="tag">任意</span>'}<span class="tag">${esc(b.area)}</span>${b.dist!=="—"?`<span class="tag">${esc(b.dist)}</span>`:""}${imm}</div></summary>
-      <div class="body">
-        <dl class="kv"><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}${b.drop?`<br><span class="muted small">防具: ${esc(b.drop)}</span>`:""}</dd></dl>
-        <div class="box"><h4>準備</h4><ul>${b.prep.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-        <div class="box"><h4>立ち回り</h4><ul>${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
-        <label class="beat"><input type="checkbox" data-beat="${b.id}" ${dead?"checked":""}>倒した</label>
-      </div></details>`;
+  const core=["glurch","ghorm","malugaz"].filter(x=>beaten.includes(x)).length;
+  const souls=["azeos","omoroth","raakar","druidra","crydra","pyrdra"].filter(x=>beaten.includes(x)).length;
+  $("#counters").innerHTML=[
+    [IMG+"i-glurch-eye.png",core+"/3","コアの像"],[IMG+"i-soul-of-azeos.png",souls+"/6","魂"],[bimg(bossById.king),beaten.length+"/20","撃破"]
+  ].map(([im,v,l])=>`<div class="pn counter"><img src="${im}" alt=""><div><b>${v}</b><small>${l}</small></div></div>`).join("");
+  requestAnimationFrame(()=>{$("#meter").style.width=Math.round(done/STEPS.length*100)+"%"});
+  $("#route").innerHTML=STEPS.map((s,k)=>{
+    const d=stepDone(k),cur=k===i;
+    const link=s.boss?` <a href="#boss-${s.boss}">攻略</a>`:"";
+    return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" data-step="${k}" aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}"><img src="${stepImg(k)}" alt=""></button><div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div></li>`+
+      (s.gate?`<li class="gate">${k===6?"大いなる壁の外へ":"エンディングの後"}</li>`:"");
   }).join("");
 }
-
-function renderAreas(){
-  $("#areaTable").innerHTML=`<thead><tr><th>エリア</th><th>特徴</th></tr></thead><tbody>`+
-    AREAS.map(a=>`<tr id="area-${esc(a.en.replace(/\W+/g,"-"))}"><td style="width:9.5em"><b>${esc(a.jp)}</b><span class="en">${esc(a.en)}</span><span class="en">${esc(a.ring)}</span>${a.ore?`<div style="margin-top:4px">${ore(a.ore)}</div>`:""}</td><td class="small">${esc(a.note)}<br><span class="muted">ボス: ${esc(a.boss)}</span></td></tr>`).join("")+`</tbody>`;
-  // 同心円の模式図(縮尺はおおよそ)
-  const cs=getComputedStyle(document.documentElement), v=n=>cs.getPropertyValue(n).trim();
-  const W=520,C=W/2,R=r=>C*0.99*Math.pow(r/1290,0.62);
-  const sector=(r0,r1,a0,a1,col)=>{const p=(r,a)=>[C+R(r)*Math.cos(a*Math.PI/180),C+R(r)*Math.sin(a*Math.PI/180)];
-    const [x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0),lg=(a1-a0)>180?1:0;
-    return `<path d="M${x0},${y0}A${R(r1)},${R(r1)} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${R(r0)},${R(r0)} 0 ${lg} 0 ${x3},${y3}Z" fill="${col}" fill-opacity=".55"/>`};
-  const lab=(r,a,t)=>{const x=C+R(r)*Math.cos(a*Math.PI/180),y=C+R(r)*Math.sin(a*Math.PI/180)+5;return `<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="${v("--fg")}">${t}</text>`};
-  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="コアを中心にしたエリアの配置の模式図">
-    <circle cx="${C}" cy="${C}" r="${R(1290)}" fill="${v("--panel2")}"/>
-    ${sector(1170,1290,0,359.99,v("--muted"))}
-    ${sector(900,1170,0,359.99,v("--solarite"))}
-    ${sector(450,900,-90,30,v("--scarlet"))}${sector(450,900,30,150,v("--octarine"))}${sector(450,900,150,270,v("--galaxite"))}
-    ${sector(150,400,-150,30,v("--tin"))}${sector(150,400,30,210,v("--iron"))}
-    <circle cx="${C}" cy="${C}" r="${R(150)}" fill="${v("--copper")}" fill-opacity=".55"/>
-    <circle cx="${C}" cy="${C}" r="${R(425)}" fill="none" stroke="${v("--core")}" stroke-width="3" stroke-dasharray="6 5"/>
-    <rect x="${C-6}" y="${C-6}" width="12" height="12" transform="rotate(45 ${C} ${C})" fill="${v("--core")}"/>
-    ${lab(60,-90,"地下世界")}${lab(270,-60,"粘土洞窟")}${lab(270,120,"遺跡")}
-    ${lab(680,-30,"原生地")}${lab(680,90,"沈んだ海")}${lab(680,210,"砂漠")}${lab(1035,-90,"きらめく辺境")}${lab(1232,90,"パッセージ")}
-    <text x="${C}" y="${C+R(425)+16}" text-anchor="middle" font-size="12" fill="${v("--core")}">大いなる壁</text>
-  </svg><p class="small muted" style="margin:8px 0 0">中心がコア。点線が大いなる壁。各エリアの向きはワールドごとに違い、大きさはおおよそです。ブレイカーズ・リーチはパッセージのさらに北の端。</p>`;
+function toggleStep(k){
+  const b=stepBoss(k);
+  if(b){setBeat(b,!beaten.includes(b));return}
+  doneSteps=doneSteps.includes(k)?doneSteps.filter(x=>x!==k):[...doneSteps,k];store.set("steps2",doneSteps);renderGuide();
 }
 
+// ===== ボス図鑑 =====
+let bossFilter="all";
+function renderDex(){
+  const opts={all:"すべて",req:"必須",in:"壁の内側",out:"壁の外",end:"終盤",left:"未撃破"};
+  $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
+  const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
+  $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
+    return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?'<span class="req" title="必須"></span>':""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
+}
+
+// ===== ボスのシート =====
+let sheetBoss=null;
+function dropCell(r,kind){const [name,sl,amt,pct]=r;
+  return `<div class="drop${kind==="sure"?" sure":""}" title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(name)}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></div>`}
+function openBoss(id,tab){
+  const b=bossById[id]; if(!b) return; sheetBoss=id;
+  const D=DROPS[id]||{sure:[],chest:[],pool:[]}, d=beaten.includes(id), my=packs[id]||[];
+  const imm=(b.imm||[]).map(x=>`<span class="tag imm">${x}無効</span>`).join("");
+  $("#sheetIn").innerHTML=`
+   <div class="head"><span style="width:34px"></span><div class="grip"></div><button class="x" data-close aria-label="閉じる">×</button></div>
+   <div class="bossTop">
+     <div class="arena"><img src="${bimg(b)}" alt="${esc(b.jp)}"></div>
+     <div class="bossName"><div><h3>${esc(b.jp)}</h3><div class="en">No.${NO[id]} ${esc(b.en)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${b.req?'<span class="tag req">必須</span>':'<span class="tag">任意</span>'}${imm}</div></div>
+   </div>
+   <div class="tabs" role="tablist">
+     <button role="tab" data-t="guide">攻略</button><button role="tab" data-t="drops">ドロップ</button><button role="tab" data-t="pack">持ち物</button>
+   </div>
+   <div class="pane" data-p="guide">
+     <dl class="kv"><dt>場所</dt><dd>${esc(b.area)}${b.dist!=="—"?`(コアから${esc(b.dist)})`:""}</dd><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}</dd></dl>
+     <div class="sub">立ち回り</div><ul class="list">${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   </div>
+   <div class="pane" data-p="drops" hidden>
+     ${D.sure.length?`<div class="sub">確定</div><div class="drops">${D.sure.map(r=>dropCell(r,"sure")).join("")}</div>`:""}
+     ${D.chest.length?`<div class="sub">ボスの宝箱</div><div class="drops">${D.chest.map(r=>dropCell(r)).join("")}</div>`:""}
+     ${D.pool.length?`<div class="sub">倒すたび</div><p class="small muted" style="margin-top:-2px">1回倒した時に1個以上出る確率</p><div class="drops">${D.pool.map(r=>dropCell(r)).join("")}</div>`:""}
+   </div>
+   <div class="pane" data-p="pack" hidden>
+     <p class="small muted">準備ができたらチェック。</p>
+     <div class="packs">${b.prep.map((x,i)=>`<label class="pack"><input type="checkbox" data-pack="${i}" ${my.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
+   </div>
+   <div style="padding:0 16px"><button class="btn beatBtn${d?" on":""}" data-beat="${id}">${d?"撃破済み(押すと戻す)":"倒した"}</button></div>`;
+  selTab(tab||"guide");
+  const dlg=$("#sheet"); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","") }
+  $("#sheetIn").scrollTop=0;
+  if(location.hash!=="#boss-"+id) history.replaceState(null,"","#boss-"+id);
+}
+function selTab(t){document.querySelectorAll("#sheetIn [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#sheetIn [data-p]").forEach(p=>p.hidden=p.dataset.p!==t)}
+function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(location.hash.startsWith("#boss-")) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
+
+// ===== 地図 =====
+const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
+const BANNER={0:"b-banner-the-undergrounds.png",4:"b-banner-the-sunken-sea.png",7:"b-banner-the-passage.png"};
+let areaSel=store.get("area",0);
+function renderMap(){
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+  const W=440,C=W/2,R=r=>C*0.98*Math.pow(r/1290,0.62);
+  const P=(r,a)=>[C+R(r)*Math.cos(a*Math.PI/180),C+R(r)*Math.sin(a*Math.PI/180)];
+  const sec=(i,r0,r1,a0,a1,col)=>{const [x0,y0]=P(r1,a0),[x1,y1]=P(r1,a1),[x2,y2]=P(r0,a1),[x3,y3]=P(r0,a0),lg=(a1-a0)>180?1:0;
+    return `<path data-area="${i}" class="${areaSel===i?"sel":""}" d="M${x0},${y0}A${R(r1)},${R(r1)} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${R(r0)},${R(r0)} 0 ${lg} 0 ${x3},${y3}Z" fill="${col}" fill-opacity=".6" stroke="${v("--edge-in")}" stroke-width="2"><title>${AREAS[i].jp}</title></path>`};
+  const lab=(r,a,t)=>{const [x,y]=P(r,a);return `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="13" font-family="DotGothic16,monospace" fill="${v("--fg")}" pointer-events="none" style="paint-order:stroke" stroke="${v("--bg")}" stroke-width="3">${t}</text>`};
+  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="ワールドの模式図">
+    <circle cx="${C}" cy="${C}" r="${R(1290)}" fill="${v("--well")}"/>
+    ${sec(7,1170,1290,0,359.99,v("--dim"))}${sec(6,900,1170,0,359.99,v("--solarite"))}
+    ${sec(3,450,900,-90,30,v("--scarlet"))}${sec(4,450,900,30,150,v("--octarine"))}${sec(5,450,900,150,270,v("--galaxite"))}
+    ${sec(1,150,400,-150,30,v("--tin"))}${sec(2,150,400,30,210,v("--iron"))}
+    <circle data-area="0" class="hit ${areaSel===0?"sel":""}" cx="${C}" cy="${C}" r="${R(150)}" fill="${v("--copper")}" fill-opacity=".6" stroke="${v("--edge-in")}" stroke-width="2"><title>地下世界</title></circle>
+    <circle cx="${C}" cy="${C}" r="${R(425)}" fill="none" stroke="${v("--core")}" stroke-width="3" stroke-dasharray="6 5" pointer-events="none"/>
+    <rect x="${C-7}" y="${C-7}" width="14" height="14" transform="rotate(45 ${C} ${C})" fill="${v("--core")}" stroke="#0b2a36" stroke-width="2" pointer-events="none"/>
+    ${lab(70,-90,"地下世界")}${lab(270,-60,"粘土洞窟")}${lab(270,120,"遺跡")}${lab(680,-30,"原生地")}${lab(680,90,"沈んだ海")}${lab(680,210,"砂漠")}${lab(1035,-90,"きらめく辺境")}${lab(1232,90,"パッセージ")}
+  </svg><div class="chips" style="justify-content:center;margin:8px 0 0"><button class="chip" data-area="8" aria-pressed="${areaSel===8}">ブレイカーズ・リーチ(北の端)</button></div>`;
+  const a=AREAS[areaSel];
+  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}
+   <p class="small muted" style="margin:8px 0 0">${areaSel===8?"ブレイカーズ・リーチはパッセージのさらに北の端にあり、図には入っていません。":"各エリアの向きはワールドごとに違います。"}</p>`;
+}
+
+// ===== 防具 =====
 let armorFilter="all";
 function renderArmor(){
   $("#armorFilter").innerHTML=Object.entries(BUILD).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="${k===armorFilter}">${v}</button>`).join("");
   const list=ARMOR.filter(a=>armorFilter==="all"||a.b===armorFilter);
-  $("#armorTable").innerHTML=`<thead><tr><th>Lv</th><th>防具</th><th>セット効果</th><th>入手</th></tr></thead><tbody>`+
-    list.map(a=>`<tr id="armor-${a.en.replace(/\W+/g,"-")}"><td class="n">${a.lv}</td><td>${a.ore?ore(a.ore):`<b>${esc(a.jp)}</b>`}<span class="en">${esc(a.en)} · ${BUILD[a.b]}</span></td><td>${esc(a.set)}</td><td class="small">${esc(a.how)}</td></tr>`).join("")+`</tbody>`;
+  const tiers=[["壁の内側(Lv9まで)",0,9],["壁の外(Lv10〜16)",10,16],["終盤(Lv17〜)",17,99]];
+  $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(a=>a.lv>=lo&&a.lv<=hi);if(!xs.length)return"";
+    return `<div class="tier">${t}</div>`+xs.map(a=>`<div class="pn arm" id="armor-${slug(a.en)}"><div class="well pic"><img src="${aimg(a)}" alt="" loading="lazy"></div><div style="min-width:0"><div class="lv">Lv.${a.lv} ・ ${BUILD[a.b]}</div><h3>${esc(a.jp)}</h3><div class="en">${esc(a.en)} armor</div><div class="bonus">${esc(a.set)}</div><div class="how">${esc(a.how)}</div></div></div>`).join("")}).join("");
 }
 
+// ===== 素材 =====
 function renderOres(){
-  $("#oreTable").innerHTML=`<thead><tr><th>鉱石</th><th>入っているブロック</th><th>主なエリア</th></tr></thead><tbody>`+
-    ORES.map(o=>`<tr><td>${ore(o[0])}</td><td>${esc(o[1])}</td><td>${esc(o[2])}</td></tr>`).join("")+`</tbody>`;
-  $("#smeltTable").innerHTML=`<thead><tr><th>炉</th><th>溶かせるもの</th></tr></thead><tbody>`+
-    SMELT.map(s=>`<tr><td><b>${esc(s[0])}</b><span class="en">${esc(s[1])}</span></td><td>${esc(s[2])}</td></tr>`).join("")+`</tbody>`;
-  $("#benchTable").innerHTML=`<thead><tr><th>設備</th><th>作れるもの</th></tr></thead><tbody>`+
-    BENCH.map(s=>`<tr><td><b>${esc(s[0])}</b><span class="en">${esc(s[1])}</span></td><td>${esc(s[2])}</td></tr>`).join("")+`</tbody>`;
+  const sm={copper:"Furnace",tin:"Furnace",iron:"Furnace",gold:"Smelter Kiln",scarlet:"Smelter Kiln",octarine:"Smelter Kiln",galaxite:"Fury Forge",solarite:"Fury Forge",pandorium:"Fury Forge",relucite:"Fury Forge"};
+  const smJ={"Furnace":"炉","Smelter Kiln":"スメルターキルン","Fury Forge":"フューリーフォージ"};
+  $("#chain").innerHTML=ORES.map(([k,block,area])=>`<div class="pn link"><div class="cell"><img src="${oreImg(k)}" alt=""><b>${ORE[k][0]}の鉱石</b><small>${esc(block)}${area!=="—"?" ・ "+esc(area):""}</small></div><div class="arr">▶</div><div class="cell"><img src="${iimg(sm[k])}" alt=""><b>${smJ[sm[k]]}</b><small>${sm[k]}</small></div><div class="arr">▶</div><div class="cell"><img src="${IMG}i-${k}-bar.png" alt=""><b>${ORE[k][0]}の延べ棒</b></div></div>`).join("");
+  $("#benches").innerHTML=BENCH.map(([jp,en,what])=>{const nm=BENCH_IMG[en];return `<div class="pn bench">${nm?`<img src="${iimg(nm)}" alt="" loading="lazy">`:""}<div><b>${esc(jp)}</b><small>${esc(what)}</small></div></div>`}).join("");
 }
+const BENCH_IMG={"Basic Workbench":"Basic Workbench","Copper":"Copper Workbench","Tin":"Tin Workbench","Iron":"Iron Workbench","Scarlet":"Scarlet Workbench","Octarine":"Octarine Workbench","Galaxite":"Galaxite Workbench","Solarite":"Solarite Workbench","Rift Statue":"Rift Statue","Relucite Smithing Table":"Relucite Smithing Table"};
 
+// ===== 小技 =====
+function ings(html){const names=[...html.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).filter(hasI);
+  return names.length?`<div class="ing">${[...new Set(names)].map(n=>`<span><img src="${iimg(n)}" alt="">${esc(n)}</span>`).join("")}</div>`:""}
+const SOUL_EN=["Azeos","Omoroth","Ra-Akar","Druidra","Crydra","Pyrdra"];
 function renderTips(){
-  const card=(x,p)=>`<div class="tip" id="${p}-${encodeURIComponent(x.t)}"><h3>${esc(x.t)}</h3><p>${x.d}</p></div>`;
-  $("#foodTips").innerHTML=FOOD.map(x=>card(x,"food")).join("");
-  $("#miscTips").innerHTML=MISC.map(x=>card(x,"tip")).join("");
-  $("#soulTable").innerHTML=`<thead><tr><th>魂</th><th>効果</th></tr></thead><tbody>`+SOULS.map(s=>`<tr><td><b>${esc(s[0])}</b></td><td>${esc(s[1])}</td></tr>`).join("")+`</tbody>`;
+  $("#foodTips").innerHTML=FOOD.map(x=>`<div class="pn tip" id="food-${slug(x.t)||encodeURIComponent(x.t)}"><h3>${esc(x.t)}</h3>${ings(x.d)}<p>${x.d.replace(/<\/?b>/g,"")}</p></div>`).join("");
+  $("#souls").innerHTML=SOULS.map((s,i)=>`<div class="pn soul"><img src="${iimg("Soul of "+SOUL_EN[i])}" alt=""><div><b>${esc(s[0])}の魂</b><div class="small">${esc(s[1])}</div></div></div>`).join("");
+  const MISC_ICON={"ワープポイント":"Ancient Waypoint","タレントの振り直し":"Ancient Coin","カビのダンジョン":"Mold Ring"};
+  $("#miscTips").innerHTML=MISC.map(x=>`<div class="pn tip" id="tip-${encodeURIComponent(x.t)}"><h3>${MISC_ICON[x.t]?`<img class="ico" src="${iimg(MISC_ICON[x.t])}" alt=""> `:""}${esc(x.t)}</h3><p>${x.d}</p></div>`).join("");
 }
 
-// ===== タブ(#で切り替え) =====
+// ===== タブ =====
 const TABS=["guide","bosses","areas","armor","ores","tips"];
-function show(tab){
+function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
-  TABS.forEach(t=>{$("#"+t).hidden=t!==tab});
+  TABS.forEach(t=>$("#"+t).hidden=t!==tab);
   document.querySelectorAll("#tabs a").forEach(a=>a.setAttribute("aria-current",a.getAttribute("href")==="#"+tab?"page":"false"));
-  store.set("tab",tab);
+  store.set("tab",tab); if(!keepScroll) window.scrollTo(0,0);
 }
-function go(tab, targetId){
-  show(tab);
-  if(targetId){
-    const el=document.getElementById(targetId);
-    if(el){ if(el.tagName==="DETAILS") el.open=true; el.classList.add("hit"); setTimeout(()=>el.classList.remove("hit"),1600);
-      el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}); }
-  } else window.scrollTo(0,0);
-}
+function jump(id){const el=document.getElementById(id);if(el){el.scrollIntoView({block:"center"});el.animate?.([{boxShadow:"0 0 0 3px var(--gold)"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400})}}
 function route(){
   const h=location.hash.slice(1);
-  if(h.startsWith("boss-")){ bossFilter="all"; renderBossFilter(); renderBosses(); go("bosses",h); }
-  else go(h||store.get("tab","guide"));
+  if(h.startsWith("boss-")){ if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab","bosses")).hidden) show(store.get("tab","bosses"),true); openBoss(h.slice(5)); return }
+  closeSheet(); show(h||store.get("tab","guide"));
 }
 
 // ===== 検索 =====
+const DROP_OF={};
+Object.entries(DROPS).forEach(([id,D])=>[...D.sure,...D.chest,...D.pool].forEach(([n,sl])=>{(DROP_OF[n]=DROP_OF[n]||{sl,b:new Set()}).b.add(id)}));
 const INDEX=[
-  ...BOSSES.map(b=>({k:"ボス",t:b.jp,s:[b.jp,b.en,b.area,b.how,b.get,b.drop,...b.prep,...b.fight].join(" "),h:"boss-"+b.id})),
-  ...AREAS.map(a=>({k:"エリア",t:a.jp,s:[a.jp,a.en,a.note,a.boss,a.ore?ORE[a.ore][0]:""].join(" "),tab:"areas",id:"area-"+a.en.replace(/\W+/g,"-")})),
-  ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),tab:"armor",id:"armor-"+a.en.replace(/\W+/g,"-")})),
-  ...ORES.map(o=>({k:"鉱石",t:ORE[o[0]][0],s:[ORE[o[0]][0],o[0],o[1],o[2]].join(" "),tab:"ores"})),
-  ...FOOD.map(x=>({k:"料理",t:x.t,s:x.t+" "+x.d.replace(/<[^>]+>/g,""),tab:"tips",id:"food-"+encodeURIComponent(x.t)})),
-  ...MISC.map(x=>({k:"小技",t:x.t,s:x.t+" "+x.d,tab:"tips",id:"tip-"+encodeURIComponent(x.t)})),
+  ...BOSSES.map(b=>({k:"ボス",t:b.jp,sub:b.en,img:bimg(b),s:[b.jp,b.en,b.area,b.how,b.get,...b.prep,...b.fight].join(" "),go:()=>openBoss(b.id)})),
+  ...Object.entries(DROP_OF).map(([n,o])=>({k:"アイテム",t:n,sub:[...o.b].map(id=>bossById[id].jp).join("・")+"が落とす",img:IMG+"i-"+o.sl+".png",s:n,go:()=>openBoss([...o.b][0],"drops")})),
+  ...AREAS.map((a,i)=>({k:"エリア",t:a.jp,sub:a.en,img:a.ore?oreImg(a.ore):IMG+"i-ancient-waypoint.png",s:[a.jp,a.en,a.note,a.boss].join(" "),go:()=>{areaSel=i;renderMap();location.hash="areas"}})),
+  ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",sub:a.en+" armor",img:aimg(a),s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),go:()=>{armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("armor-"+slug(a.en)),50)}})),
+  ...FOOD.map(x=>({k:"料理",t:x.t,sub:"",img:IMG+"i-cooking-pot.png",s:x.t+" "+x.d.replace(/<[^>]+>/g,""),go:()=>{location.hash="tips"}})),
+  ...MISC.map(x=>({k:"小技",t:x.t,sub:"",img:IMG+"i-ancient-coin.png",s:x.t+" "+x.d,go:()=>{location.hash="tips";setTimeout(()=>jump("tip-"+encodeURIComponent(x.t)),50)}})),
 ];
 const norm=s=>s.toLowerCase().replace(/[ァ-ン]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+let hits=[],hi=0;
 function search(q){
-  const box=$("#results");
-  if(!q.trim()){box.hidden=true;return}
-  const words=norm(q).split(/\s+/).filter(Boolean);
-  const hits=INDEX.filter(x=>{const s=norm(x.s+" "+x.t);return words.every(w=>s.includes(w))})
-    .sort((a,b)=>(norm(b.t).includes(words[0])?1:0)-(norm(a.t).includes(words[0])?1:0)).slice(0,12);
-  box.innerHTML=hits.length?hits.map((x,i)=>`<a href="#" data-i="${INDEX.indexOf(x)}"><span>${x.k}</span>${esc(x.t)}</a>`).join(""):`<div class="none">見つかりません</div>`;
+  const box=$("#results");if(!q.trim()){box.hidden=true;return}
+  const w=norm(q).split(/\s+/).filter(Boolean);
+  hits=INDEX.filter(x=>{const s=norm(x.t+" "+x.sub+" "+x.s);return w.every(v=>s.includes(v))})
+    .sort((a,b)=>(norm(b.t).includes(w[0])?1:0)-(norm(a.t).includes(w[0])?1:0)).slice(0,14);hi=0;
+  box.innerHTML=hits.length?hits.map((x,i)=>`<a href="#" data-hit="${i}" class="${i===0?"sel":""}"><img src="${x.img}" alt=""><span><small>${x.k}</small>${esc(x.t)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</span></a>`).join(""):`<div class="none">見つかりません</div>`;
   box.hidden=false;
 }
+function pick(i){const x=hits[i];if(!x)return;$("#results").hidden=true;$("#q").value="";$("#q").blur();x.go()}
 
 // ===== イベント =====
 document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-boss]");
-  if(b){e.preventDefault(); bossFilter="all"; renderBossFilter(); renderBosses(); history.replaceState(null,"","#bosses"); go("bosses","boss-"+b.dataset.boss); return}
-  const f=e.target.closest("[data-f]"); if(f){bossFilter=f.dataset.f; renderBossFilter(); renderBosses(); return}
-  const a=e.target.closest("[data-a]"); if(a){armorFilter=a.dataset.a; renderArmor(); return}
-  const r=e.target.closest("#results a");
-  if(r){e.preventDefault(); const x=INDEX[+r.dataset.i]; $("#results").hidden=true; $("#q").value="";
-    if(x.h){bossFilter="all";renderBossFilter();renderBosses();history.replaceState(null,"","#bosses");go("bosses",x.h)}
-    else{ if(x.tab==="armor"){armorFilter="all";renderArmor()} history.replaceState(null,"","#"+x.tab); go(x.tab,x.id) }
-    return}
-  if(!e.target.closest(".search")) $("#results").hidden=true;
+  const t=e.target;
+  const h=t.closest("[data-hit]");if(h){e.preventDefault();pick(+h.dataset.hit);return}
+  if(!t.closest(".search")) $("#results").hidden=true;
+  const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open);return}
+  const st=t.closest("[data-step]");if(st){toggleStep(+st.dataset.step);return}
+  const f=t.closest("[data-f]");if(f){bossFilter=f.dataset.f;renderDex();return}
+  const a=t.closest("[data-a]");if(a){armorFilter=a.dataset.a;renderArmor();return}
+  const ar=t.closest("[data-area]");if(ar){areaSel=+ar.dataset.area;store.set("area",areaSel);renderMap();return}
+  const tb=t.closest("#sheetIn [data-t]");if(tb){selTab(tb.dataset.t);return}
+  const bt=t.closest("[data-beat]");if(bt){const id=bt.dataset.beat;setBeat(id,!beaten.includes(id));openBoss(id,"guide");return}
+  if(t.closest("[data-close]")||t===$("#sheet")){closeSheet();return}
+  const lk=t.closest('a[href^="#boss-"]');if(lk){e.preventDefault();openBoss(lk.getAttribute("href").slice(6))}
 });
 document.addEventListener("change",e=>{
-  const id=e.target.dataset&&e.target.dataset.beat; if(!id) return;
-  beaten=e.target.checked?[...new Set([...beaten,id])]:beaten.filter(x=>x!==id); store.set("beaten",beaten);
-  e.target.closest(".card").classList.toggle("dead",e.target.checked);
+  const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
+  const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);
 });
+$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(location.hash.startsWith("#boss-"))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
-$("#q").addEventListener("keydown",e=>{ if(e.key==="Escape"){e.target.value="";search("")} if(e.key==="Enter"){const f=$("#results a"); if(f) f.click()} });
+$("#q").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.target.value="";search("")}
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%Math.max(hits.length,1);document.querySelectorAll("#results a").forEach((a,i)=>a.classList.toggle("sel",i===hi))}
+  if(e.key==="Enter"){e.preventDefault();pick(hi)}
+});
 window.addEventListener("hashchange",route);
 
-renderSteps(); renderNext(); renderBossFilter(); renderBosses(); renderAreas(); renderArmor(); renderOres(); renderTips(); route();
+renderGuide();renderDex();renderMap();renderArmor();renderOres();renderTips();route();
+
 </script>
 </body>
 </html>
