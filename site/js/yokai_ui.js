@@ -23,7 +23,7 @@ function gearHtml(eq) { return Object.values(eq || {}).filter(o => OK[o]).map(o 
 /* ---- 図鑑 ---- */
 let thumbQ = [], thumbT = 0;
 function renderDex() {
-  if (!YOKAI.length) { $("dexCount").textContent = "準備中"; $("dexBar").style.width = "0%"; $("dexGrid").innerHTML = '<p class="note" style="grid-column:1/-1">新しいキャラを準備中。そろったらここに並ぶ。それまでの勉強時間や文法の合格は、ちゃんと仲間になる分として数えておく。</p>'; $("dexGrid").dataset.v = ""; return; }
+  if (!YOKAI.length) { $("dexCount").textContent = "準備中"; $("dexBar").style.width = "0%"; $("dexGrid").innerHTML = '<p class="note" style="grid-column:1/-1">新しいキャラは準備中</p>'; $("dexGrid").dataset.v = ""; return; }
   const own = S.game.owned || {}, n = YOKAI.filter(y => own[y.id]).length;
   $("dexCount").textContent = n + " / " + YOKAI.length + " 体";
   $("dexBar").style.width = (100 * n / YOKAI.length) + "%";
@@ -40,12 +40,12 @@ function openYokai(id) {
   const voiceName = { kid: "元気な子ども", elder: "古風な長老", samurai: "侍ことば", cool: "クール", lady: "お嬢さま", yankee: "ヤンキー" }[y.voice] || y.voice;
   let h = `<div class="head"><div><div class="eyebrow">${esc(y.kana)}</div><h2>${has ? esc(y.name) : "？？？"}</h2></div><span class="rar ${RARITY[y.rarity].cls}">${RARITY[y.rarity].name}</span></div>
     <div class="aura ${has ? RARITY[y.rarity].cls : ""}"><img class="big" alt="" src="${thumb(id)}" style="${has ? "" : "filter:brightness(0) opacity(.2)"}"></div>
-    <p style="margin:0">${has ? esc(y.desc) : y.stage > 0 ? "進化前の「" + esc((YOKAI.find(z => z.line === y.line && z.stage === y.stage - 1) || {}).name || "") + "」を相棒にして、ポモドーロでLv." + EVOLVE_LV[y.rarity] + "まで育てると進化する。ガチャには出ない。" : "まだ出会っていない。ガチャか、百鬼の道（勉強時間）で仲間になる。"}</p>
+    <p style="margin:0">${has ? esc(y.desc) : y.stage > 0 ? "進化前の「" + esc((YOKAI.find(z => z.line === y.line && z.stage === y.stage - 1) || {}).name || "") + "」を相棒にして、ポモドーロでLv." + EVOLVE_LV[y.rarity] + "まで育てると進化する。ガチャには出ない。" : "未発見"}</p>
     ${has ? `<div class="lvrow"><b class="dot">Lv.${lvOf(expOf(id))}</b>${nextForm(id) ? `<div class="bar-p"><i style="width:${clamp(100 * expOf(id) / ((evolveLv(id) - 1) * LV_MIN), 0, 100)}%"></i></div><small>進化 Lv.${evolveLv(id)}</small>` : `<small>最終形態</small>`}</div>` : ""}
     ${has ? `<div class="note">しゃべり方：${voiceName}${line.length > 1 ? "　・" + (y.stage + 1) + "段階目 / " + line.length : "　・進化しない"}${o.at ? "　・" + labelDay(dayKey(o.at)) + "に仲間入り" : ""}</div>` : ""}${evo}`;
   if (has && canEvolve(id)) h += `<button class="big-btn evolve-btn" type="button" data-evolve="${id}">進化させる！</button>`;
   if (has && id !== S.game.partner) h += `<button class="big-btn${canEvolve(id) ? " ink" : ""}" type="button" data-partner="${id}">相棒にする</button>`;
-  else if (id === S.game.partner) h += `<div class="note" style="text-align:center">いまの相棒。ポモドーロ1セット（25分）でLv.1上がる。</div>`;
+  else if (id === S.game.partner) h += `<div class="note" style="text-align:center">相棒。ポモドーロ1セットでLv.1アップ</div>`;
   h += `<button class="btn ghost" type="button" data-close="1">閉じる</button>`;
   openSheet(h);
 }
@@ -80,9 +80,9 @@ function reveal(list) {
 let rolling = false;
 function rollGacha() {
   if (!ready() || rolling) return;
-  if (!YOKAI.length) { toast("キャラを準備中。そろったら回せる。"); return; }
+  if (!YOKAI.length) { toast("準備中"); return; }
   const free = (S.game.freeRolls || 0) > 0;
-  if (!free && econ().koban < GACHA_COST) { toast("小判が足りない。あと" + (GACHA_COST - econ().koban) + "枚。勉強して稼げ。"); sfx("ng"); return; }
+  if (!free && econ().koban < GACHA_COST) { toast("小判が足りない。あと" + (GACHA_COST - econ().koban) + "枚。"); sfx("ng"); return; }
   const base = YOKAI.filter(y => y.stage === 0);
   let r = Math.random() * 100, rar = 1; for (const [t, p] of GACHA_BASE_ODDS) { if (r < p) { rar = t; break; } r -= p; }
   let pool = base.filter(y => y.rarity === rar);
@@ -111,7 +111,7 @@ function renderOutfits() {
   const own = new Set((S.game.outfits || {}).owned || []), eq = (S.game.outfits || {}).equipped || {}, k = econ().koban;
   $("outfitPrev").src = thumb(S.game.partner);
   $("outfitGear").innerHTML = gearHtml(eq);
-  $("outfitName").textContent = YK[S.game.partner] ? YK[S.game.partner].name + "の着せ替え" : "着せ替え（相棒が来たら着せられる）";
+  $("outfitName").textContent = YK[S.game.partner] ? YK[S.game.partner].name + "の着せ替え" : "着せ替え";
   const html = OUTFITS.map(o => {
     const has = own.has(o.id), on = eq[o.slot] === o.id;
     return `<div class="outfit"><b>${esc(o.name)}</b><span class="note">${o.slot === "head" ? "頭" : "手"}${has ? "・持っている" : "・小判 " + o.price}</span>
@@ -165,7 +165,7 @@ function renderActiveTicket(id) {
 let tixRang = 0;
 function ticketTick() {
   const a = S.tickets.active; if (!a || !a.endsAt) return;
-  if (Date.now() >= a.endsAt && tixRang !== a.endsAt) { tixRang = a.endsAt; sfx("bell"); toast("券の時間が終わった。勉強に戻れ。"); }
+  if (Date.now() >= a.endsAt && tixRang !== a.endsAt) { tixRang = a.endsAt; sfx("bell"); toast("時間終了。勉強に戻ろう"); }
 }
 function endTicket() { if (ready()) patchDoc("tickets", v => { v.active = null; }); }
 function renderTix() {
@@ -189,7 +189,7 @@ function renderYokai() {
   const fr = S.game.freeRolls || 0;
   $("gachaBtn").disabled = !YOKAI.length || (!fr && econ().koban < GACHA_COST) || rolling;
   $("gachaBtn").innerHTML = fr ? "無料券で回す（のこり " + fr + "枚）" : "小判 " + GACHA_COST + " 枚で回す";
-  if (!YOKAI.length) $("gachaRes").innerHTML = '<div class="note">キャラを準備中。そろったら回せる。</div>';
+  if (!YOKAI.length) $("gachaRes").innerHTML = '<div class="note">準備中</div>';
   if (yokaiTab === "dex") renderDex();
   if (yokaiTab === "outfit") renderOutfits();
   if (yokaiTab === "tix") renderTix();

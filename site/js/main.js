@@ -33,7 +33,8 @@ let migrating = false;
 function migrate() {
   if (!backend || !allLoaded() || migrating) return;
   const s = S.settings, fix = {};
-  if (!s.m1129) { fix.m1129 = 1; if (!/2026-11-29/.test(s.exams || "")) fix.exams = "2026-11-29 東洋 年内入試（要項で確認）\n" + (s.exams || ""); }
+  if (!s.m1129) { fix.m1129 = 1; if (!/2026-11-29/.test(s.exams || "")) fix.exams = "2026-11-29 東洋 年内入試\n" + (s.exams || ""); }
+  if (!s.m_clean) { fix.m_clean = 1; const e = (s.exams || "").replace(/（要[^）]*）/g, ""); if (e !== s.exams) fix.exams = e; }
   if (!s.m_refresh2h) { fix.m_refresh2h = 1; const g = sums(parseSchedule(s.refresh)).game; if (g !== 120) fix.refresh = DEFAULTS.refresh; }
   const g = S.game;
   // 名簿を総入れ替えしたら、仲間・相棒・節目の受け取りをまっさらにする（小判・着せ替えはそのまま）

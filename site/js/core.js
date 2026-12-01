@@ -19,7 +19,7 @@ const dow = k => parseDate(k).getDay();
 
 const DEFAULTS = {
   goalHours: 1100, startDate: "2026-10-03", deadline: "2027-02-15",
-  exams: ["2026-11-29 東洋 年内入試（要項で確認）", "2027-01-16 共通テスト（要確認）", "2027-02-04 明治 全学部統一（要確認）", "2027-02-05 法政 T日程（要確認）", "2027-02-08 東洋 一般前期（要確認）"].join("\n"),
+  exams: ["2026-11-29 東洋 年内入試", "2027-01-16 共通テスト", "2027-02-04 明治 全学部統一", "2027-02-05 法政 T日程", "2027-02-08 東洋 一般前期"].join("\n"),
   normal: ["06:30-07:00 起床・朝食", "07:00-09:00 英単語・英文法", "09:00-09:10 休憩", "09:10-12:10 英語長文", "12:10-13:00 昼食・休憩", "13:00-16:00 国語（現代文・古文）", "16:00-16:15 休憩", "16:15-19:15 政経（一問一答＋問題演習）", "19:15-20:15 夕食・風呂", "20:15-22:45 過去問・今日の復習", "22:45-23:30 就寝準備", "23:30-06:30 就寝"].join("\n"),
   refresh: ["06:30-07:00 起床・朝食", "07:00-09:00 英単語・英文法", "09:00-09:15 休憩", "09:15-12:15 英語長文", "12:15-13:00 昼食・休憩", "13:00-16:00 国語・政経", "16:00-18:00 ゲーム", "18:00-19:00 夕食・風呂", "19:00-22:30 今週の復習", "22:30-23:30 就寝準備", "23:30-06:30 就寝"].join("\n"),
   refreshDow: 0, sound: true, wordsPerDay: 50
@@ -179,7 +179,7 @@ function cacheSave() { try { localStorage.setItem(CACHE, JSON.stringify({ days: 
 function cacheLoad() { try { const c = JSON.parse(localStorage.getItem(CACHE) || "null"); if (c) for (const k in c) if (c[k] != null) S[k] = k === "settings" ? { ...DEFAULTS, ...c[k] } : c[k]; } catch (e) {} }
 function makeBackend(db) {
   const chains = {};
-  const write = (path, fn) => (chains[path] = (chains[path] || Promise.resolve()).then(fn).catch(e => { console.warn(e); toast("保存できなかった。通信を確認して、もう一度やって。"); setSync("err"); }));
+  const write = (path, fn) => (chains[path] = (chains[path] || Promise.resolve()).then(fn).catch(e => { console.warn(e); toast("保存できなかった。通信を確認して"); setSync("err"); }));
   const docs = { timer: "state/timer", settings: "settings/main", words: "learn/words", kobun: "learn/kobun", seikei: "learn/seikei", cloze: "learn/cloze", grammar: "learn/grammar", game: "game/yokai", tickets: "game/tickets", rpg: "game/rpg" };
   const local = !db;
   let store = {};
@@ -227,13 +227,13 @@ function makeBackend(db) {
     }
   };
 }
-function setSync(s) { const el = $("sync"); if (!el) return; el.dataset.s = s; el.title = s === "db" ? "クラウドに保存中（スマホとPCで同じ記録）" : s === "local" ? "この端末だけに保存中" : s === "err" ? "保存エラー。再読み込みして" : "接続中"; }
+function setSync(s) { const el = $("sync"); if (!el) return; el.dataset.s = s; el.title = s === "db" ? "同期済み" : s === "local" ? "この端末に保存" : s === "err" ? "保存エラー。再読み込みして" : "接続中"; }
 function day(k = dayKey()) { return { date: k, min: 0, ...(S.days[k] || {}) }; }
 function patchDay(k, fn) { const d = JSON.parse(JSON.stringify(day(k))); fn(d); if (!d.mode) d.mode = modeOf(k); return backend.saveDay(k, d); }
 function patchDoc(name, fn) { const v = JSON.parse(JSON.stringify(S[name])); fn(v); return backend.save(name, v); }
 const NEED = ["days", "timer", "settings", "words", "kobun", "seikei", "cloze", "grammar", "game", "tickets", "rpg"];
 const allLoaded = () => NEED.every(k => S.loaded[k]);
-function ready() { if (!backend || !allLoaded()) { toast("読み込み中。少し待ってからもう一度。"); return false; } return true; }
+function ready() { if (!backend || !allLoaded()) { toast("読み込み中…"); return false; } return true; }
 
 /* ---------- 効果音・振動・お知らせ ---------- */
 let AC = null;

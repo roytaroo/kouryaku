@@ -71,7 +71,7 @@ function judgeWord(ok) {
   if (fast) { sess.queue.shift(); sess.cleared++; sfx("coin"); }
   else { requeue(); sfx(ok ? "tap" : "ng"); }
   if (!ok) { sess.phase = "miss"; sess.why = "違った"; renderFlash(); return; }
-  if (!fast) toast("正解。でも" + (sess.ms / 1000).toFixed(1) + "秒。即答できるまで、また出る。");
+  if (!fast) toast("正解。でも" + (sess.ms / 1000).toFixed(1) + "秒。即答できるまで出題");
   nextWord();
 }
 function requeue() { const n = sess.queue.shift(); const at = Math.min(sess.queue.length, 3 + Math.floor(Math.random() * 4)); sess.queue.splice(at, 0, n); }
@@ -97,7 +97,7 @@ function renderFlash() {
   h += `<div class="no">No.${esc(w.id)}</div><div class="word${D.small ? " small" : D.mid ? " mid" : ""}">${w.q}</div>` + (w.kana ? `<div class="kana">${esc(w.kana)}</div>` : "");
   const ans = `<div class="mean">${w.a}</div>${w.sub ? `<div class="ex">${w.sub}</div>` : ""}${w.ex ? `<div class="ex">${w.ex}</div>` : ""}`;
   if (sess.phase === "ask") {
-    h += `<div class="limit go"><i style="animation-duration:${lim}ms"></i></div><div class="note">${D.small ? "読んで答えを思い浮かべて押せ" : "見た瞬間に意味を思い浮かべて押せ"}（${lim / 1000}秒）</div>
+    h += `<div class="limit go"><i style="animation-duration:${lim}ms"></i></div><div class="note">${D.small ? "答えを思い浮かべてタップ" : "意味を思い浮かべてタップ"}（${lim / 1000}秒）</div>
       <div class="pair"><button class="big-btn" type="button" data-a="yes">浮かんだ</button><button class="big-btn ng" type="button" data-a="no">わからない</button></div>`;
   } else if (sess.phase === "judge") {
     h += ans + `<div class="note">思い浮かべた答えは合ってた？　${(sess.ms / 1000).toFixed(1)}秒${sess.ms <= lim ? "（即答）" : "（遅い）"}</div>
@@ -105,7 +105,7 @@ function renderFlash() {
   } else {
     h += `<div class="note" style="color:var(--seal);font-weight:700">${esc(sess.why)}。もう一度出る。</div>` + ans + `<button class="big-btn ink" type="button" data-n="1">次へ</button>`;
   }
-  h += `<button class="btn ghost sm" type="button" data-q="1" style="justify-self:center">やめる（ここまでは記録済み）</button>`;
+  h += `<button class="btn ghost sm" type="button" data-q="1" style="justify-self:center">やめる</button>`;
   box.innerHTML = h;
 }
 /* ---- 穴埋め4択 ---- */
@@ -184,7 +184,7 @@ function renderGQ() {
   box.hidden = false;
   if (gq.n >= gq.qs.length) {
     const pass = gq.ok / gq.qs.length >= 0.8;
-    box.innerHTML = `<div class="flash"><div class="eyebrow">${esc(gqName(gq.id))}</div><div class="word dot">${gq.ok} / ${gq.qs.length}</div><div class="note">${pass ? "合格！記録した。" : "8割に届かず。記録はした。もう一回やれ。"}</div><button class="big-btn" type="button" data-gq="again">もう一回</button><button class="btn ghost" type="button" data-gq="end">閉じる</button></div>`; return;
+    box.innerHTML = `<div class="flash"><div class="eyebrow">${esc(gqName(gq.id))}</div><div class="word dot">${gq.ok} / ${gq.qs.length}</div><div class="note">${pass ? "合格！記録した。" : "8割に届かず。もう一回"}</div><button class="big-btn" type="button" data-gq="again">もう一回</button><button class="btn ghost" type="button" data-gq="end">閉じる</button></div>`; return;
   }
   const q = gq.qs[gq.n];
   let h = `<div class="qprog"><span>${esc(gqName(gq.id))}　${gq.n + 1} / ${gq.qs.length}</span><span>正解 ${gq.ok}</span></div><div class="cloze">${esc(q.q).replace("（　）", '<span class="blank">' + (gq.picked == null ? "？" : esc(q.c[q.ans])) + "</span>")}</div><div class="choices">`;
@@ -208,7 +208,7 @@ function nextGQ() {
 function saveUnit(id, ok, tot) {
   const before = !!((S.grammar.units || {})[id] || {}).passed;
   patchDoc("grammar", v => { v.units = v.units || {}; const u = v.units[id] || { tries: 0 }; u.tries = (u.tries || 0) + 1; if (!u.best || ok / tot > u.best[0] / u.best[1]) u.best = [ok, tot]; if (ok / tot >= 0.8) u.passed = true; v.units[id] = u; })
-    .then(() => { if (!before && ok / tot >= 0.8) { sfx("done"); confetti(); toast("合格！小判＋30。新しい仲間が来る。"); checkUnlocks(); } else sfx(ok / tot >= 0.8 ? "ok" : "tap"); });
+    .then(() => { if (!before && ok / tot >= 0.8) { sfx("done"); confetti(); toast("合格！小判＋30"); checkUnlocks(); } else sfx(ok / tot >= 0.8 ? "ok" : "tap"); });
 }
 /* ---- 政経 演習（共通テスト形式の選択問題） ---- */
 let qz = null, qzUnit = "";
@@ -224,7 +224,7 @@ function renderQuiz() {
   const sel = $("qzUnit"); if (!sel.options.length) { sel.add(new Option("全単元から", "")); for (const u of [...new Set(SQZ.map(q => q.unit))]) sel.add(new Option(u, u)); }
   sel.value = qzUnit;
   const done = Object.values(st).filter(v => v[0] > 0).length;
-  $("qzStats").textContent = "正解したことがある問題 " + done + " / " + SQZ.length + "（1問正解ごとに小判＋1）";
+  $("qzStats").textContent = "正解したことがある問題 " + done + " / " + SQZ.length + "";
   $("qzStart").hidden = !!qz;
   if (!qz) { box.hidden = true; return; }
   box.hidden = false;

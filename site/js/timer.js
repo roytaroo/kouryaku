@@ -4,8 +4,8 @@ const QUOTES = [
   ["為せば成る　為さねば成らぬ何事も", "上杉鷹山"], ["千里の道も一歩から", "老子"], ["天才とは、1%のひらめきと99%の努力である", "トーマス・エジソン"],
   ["あきらめたらそこで試合終了ですよ", "安西先生『SLAM DUNK』"], ["明日死ぬかのように生きよ。永遠に生きるかのように学べ。", "マハトマ・ガンディー"],
   ["It always seems impossible until it's done.", "ネルソン・マンデラ"], ["努力は必ず報われる。もし報われない努力があるのならば、それはまだ努力と呼べない。", "王貞治"],
-  ["今日の1時間は、本番の1点になる。", "攻略メモ"], ["才能の差より、続けた日数の差のほうがでかい。", "攻略メモ"], ["やる気は待っても来ない。机に座った5分後に来る。", "攻略メモ"],
-  ["試験会場で頼れるのは、今日までに積んだものだけだ。", "攻略メモ"], ["休憩は短く、戻るのは早く。", "攻略メモ"]
+  ["今日の1時間は、本番の1点になる。", "FLASH PASS"], ["才能の差より、続けた日数の差のほうがでかい。", "FLASH PASS"], ["やる気は待っても来ない。机に座った5分後に来る。", "FLASH PASS"],
+  ["試験会場で頼れるのは、今日までに積んだものだけだ。", "FLASH PASS"], ["休憩は短く、戻るのは早く。", "FLASH PASS"]
 ];
 let tSubj = "en", tPreset = "25-5";
 function timerView() {
@@ -82,7 +82,7 @@ function renderTimer() {
   const v = timerView(), t = S.timer || {};
   const ring = $("ring"), C = 2 * Math.PI * 46;
   let label, clock, frac;
-  if (v.phase === "legacy") { const s = Math.floor(v.el / 1000); clock = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); label = "計測中（前の版のタイマー）"; frac = 1; }
+  if (v.phase === "legacy") { const s = Math.floor(v.el / 1000); clock = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); label = "計測中"; frac = 1; }
   else { const s = Math.ceil(v.left / 1000); clock = pad(Math.floor(s / 60)) + ":" + pad(s % 60); frac = v.total ? v.left / v.total : 1; label = v.phase === "work" ? (v.paused ? "一時停止中" : SUBJ[t.subject || "en"] + "を勉強中") : v.phase === "break" ? (v.paused ? "一時停止中" : "休憩中") : "準備OK"; }
   $("tClock").textContent = clock; $("tPhase").textContent = label; ring.dataset.phase = v.phase;
   $("ringArc").style.strokeDasharray = C; $("ringArc").style.strokeDashoffset = C * (1 - frac);
@@ -99,7 +99,7 @@ function renderTimer() {
   if (t.running && !t.phase) sub.en = (sub.en || 0) + timerRunMin();
   const max = Math.max(60, ...Object.values(sub).map(Number));
   $("subjBars").innerHTML = Object.entries(SUBJ).map(([s, n]) => `<div><span>${n}</span><div class="bar-p"><i style="width:${100 * (sub[s] || 0) / max}%"></i></div><span class="num dot">${hrs(sub[s] || 0)}h</span></div>`).join("");
-  $("pomoCount").textContent = "今日 " + (d.pomos || 0) + "セット（1セットごとに小判＋5）";
+  $("pomoCount").textContent = "今日 " + (d.pomos || 0) + "セット";
   $("timerToday").textContent = "今日の合計 " + hrs(minOf(k)) + "h / 目標 " + trimH(targetFor(modeOf(k))) + "h";
 }
 function bindTimer() {

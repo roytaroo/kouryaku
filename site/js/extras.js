@@ -61,7 +61,7 @@ function openCoinSheet() {
     <div class="cs-total"><i class="koban"></i><b class="num">${e.koban.toLocaleString()}</b></div>
     <div class="cs-sec">もらった ${e.kobanEarn.toLocaleString()}</div>${e.parts.filter(p => p[1]).map(p => row(p[0], p[1])).join("") || '<div class="note">まだなし</div>'}
     <div class="cs-sec">使った ${e.kobanSpent.toLocaleString()}</div>${Object.entries(sp).filter(([, v]) => v).map(([k, v]) => row(SPEND_JA[k] || k, v, v > 0)).join("") || '<div class="note">まだ使っていない</div>'}
-    <p class="note">小判は記録から毎回計算している。一度もらった分は消えない（使った分だけ減る）。</p>`);
+    <p class="note">もらった小判は消えない。減るのは使った分だけ</p>`);
 }
 
 /* ---- 単語の読み上げ（設定でオン／オフ） ---- */
@@ -91,7 +91,7 @@ function renderMiss() {
     ${rows.map(([tab, dk, nm, list]) => `<div class="mn-sec"><div class="mn-head"><b>${nm}</b><span class="note">${list.length}${DECKS[dk].unit}</span>${list.length ? `<button type="button" class="btn pri sm" data-mn="${tab}" data-dk="${dk}">復習する</button>` : ""}</div>${list.length ? `<ul class="mn-list">${wordList(dk, list)}</ul>` : '<p class="note">なし</p>'}</div>`).join("")}
     <div class="mn-sec"><div class="mn-head"><b>文法・古文の助動詞</b><span class="note">${gm.length}問</span>${gm.length ? `<button type="button" class="btn pri sm" data-mn="grammar">復習する</button>` : ""}</div>
       ${gm.length ? `<ul class="mn-list">${gm.slice(0, 6).map(([k, n]) => { const [u, j] = k.split(":"), q = (GQ[u] || [])[Number(j)]; return q ? `<li><span>${esc(q[0])}</span><span>→ ${esc(q[1][q[2]])}</span><em>×${n}</em></li>` : ""; }).join("")}</ul>` : '<p class="note">なし</p>'}</div>
-    <p class="note">復習で正解すると、ノートから消える（単語は3回連続で即答したら消える）。</p>`;
+    <p class="note">正解すると消える（単語は3回連続即答で）</p>`;
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
 }
 
@@ -100,7 +100,7 @@ const MEMO_OPTS = ["英単語", "英文法", "英語長文", "過去問", "古�
 function askMemo(min) {
   if (min < 3) return;
   openSheet(`<div class="sheet-head"><b>${hrs(min)}時間、何をやった？</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div>
-    <div class="memo-opts">${MEMO_OPTS.map(o => `<button type="button" data-memo="${o}">${o}</button>`).join("")}</div><p class="note">押すだけで記録。あとで週のふり返りに出る。</p>`);
+    <div class="memo-opts">${MEMO_OPTS.map(o => `<button type="button" data-memo="${o}">${o}</button>`).join("")}</div><p class="note">タップで記録</p>`);
   $("sheet").onclick = e => {
     const b = e.target.closest("[data-memo]"); if (!b) return;
     patchDay(dayKey(), d => { d.memo = [...(d.memo || []), { at: Date.now(), min: Math.round(min * 10) / 10, what: b.dataset.memo }]; }).catch(() => {});
@@ -218,9 +218,9 @@ function museText() {
 async function sendToMuse(mode) {
   if (!ready()) return;
   const text = museText();
-  if (mode !== "copy" && navigator.share) { try { await navigator.share({ text }); toast("共有した。Muse（Meta AI）を選べばOK"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-  try { await navigator.clipboard.writeText(text); toast("コピーした。Museに貼って送って"); sfx("ok"); }
-  catch (e) { openSheet(`<div class="sheet-head"><b>Museに渡すデータ</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div><p class="note">自動でコピーできなかった。下を長押しして全部選んでコピーして。</p><textarea class="field" rows="12" readonly style="font-size:11px;user-select:text;-webkit-user-select:text">${esc(text)}</textarea>`); }
+  if (mode !== "copy" && navigator.share) { try { await navigator.share({ text }); toast("共有した"); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  try { await navigator.clipboard.writeText(text); toast("コピーした"); sfx("ok"); }
+  catch (e) { openSheet(`<div class="sheet-head"><b>書き出しデータ</b><button type="button" class="sheet-x" data-sh="close" aria-label="とじる">✕</button></div><p class="note">下を長押ししてコピーして</p><textarea class="field" rows="12" readonly style="font-size:11px;user-select:text;-webkit-user-select:text">${esc(text)}</textarea>`); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-muse]"); if (b) sendToMuse(b.dataset.muse); });
 
@@ -240,8 +240,8 @@ function museList(kind) {
 async function sendListToMuse(kind) {
   if (!ready()) return;
   const { name, text } = museList(kind), head = "これは私の受験勉強アプリの問題データ（" + name + "）です。覚えておいて、これからのクイズや復習に使ってください。「苦手」の語を優先してください。\n\n";
-  try { const f = new File([head + text], name, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: head.trim() }); toast("共有した。Muse（Meta AI）を選べばOK"); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(head + text); toast("コピーした（" + Math.round(text.length / 1000) + "千字）。Museに貼って送って"); sfx("ok"); }
+  try { const f = new File([head + text], name, { type: "text/plain" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: head.trim() }); toast("共有した"); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(head + text); toast("コピーした（" + Math.round(text.length / 1000) + "千字）"); sfx("ok"); }
   catch (e) { toast("コピーできなかった。もう一度押して"); }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-muselist]"); if (b) sendListToMuse(b.dataset.muselist); });

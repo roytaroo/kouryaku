@@ -41,7 +41,7 @@ function lsNextSet() {
   // 再生中にほかの練習で定着した語は、ここで飛ばす
   while (LS.qi < LS.queue.length && lsKnown(LS.queue[LS.qi]) && lsSet().review === 0) LS.qi++;
   if (LS.qi >= LS.queue.length) { LS.queue = lsBuildQueue(); LS.qi = 0; }
-  if (!LS.queue.length) { LS.msg = "流せる単語がない（全部定着ずみ、または音声がまだない）。"; lsStop(); return false; }
+  if (!LS.queue.length) { LS.msg = "再生できる単語がない"; lsStop(); return false; }
   const id = LS.queue[LS.qi++], w = DECKS.en.items[DECKS.en.index.get(id)];
   LS.toChal--; LS.chal = LS.toChal <= 0; if (LS.chal) LS.toChal = lsNextChalCount();
   LS.cur = { id, en: w ? w.q : id, ja: w ? lsShortJa(w.a) : "" }; LS.steps = lsSteps(LS.chal); LS.si = 0; LS.rep = 0; LS.showJa = false;
@@ -104,10 +104,10 @@ function renderListen() {
   const box = $("listenBox"); if (!box) return;
   const set = lsSet(), n = Object.keys(lsPack()).filter(k => /_en$/.test(k)).length, c = LS.cur, playing = LS.state === "play";
   const now = c ? `<div class="ls-now${LS.chal ? " chal" : ""}">${LS.chal ? '<span class="ls-tag">チャレンジ</span>' : ""}<b>${c.en}</b><span class="ls-ja">${LS.chal && !LS.showJa ? "？" : LS.showJa ? esc(c.ja) : "…"}</span></div>`
-    : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語 → 間 → 日本語 を流しつづける。ときどき「ピコン」でチャレンジ。")}</span></div>`;
+    : `<div class="ls-now idle"><b>聞き流し</b><span class="ls-ja">${esc(LS.msg || "英語と訳を流し続ける。ピコンが鳴ったらチャレンジ")}</span></div>`;
   const ctl = `<div class="ls-ctl"><button type="button" class="big-btn ls-main" data-ls="${playing ? "pause" : "play"}">${playing ? "一時停止" : LS.state === "pause" ? "再開" : "再生"}</button>
     <button type="button" class="btn" data-ls="skip"${c ? "" : " disabled"}>次の語</button><button type="button" class="btn" data-ls="stop"${LS.state === "stop" ? " disabled" : ""}>停止</button></div>`;
-  const h = now + ctl + `<p class="note">${esc(lsPackInfo || "音声がある語：" + n + "語（いまはテスト用の仮の音声）")}。定着した語（3回連続で即答）は流さない。${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
+  const h = now + ctl + `<p class="note">${esc(lsPackInfo || "音声がある語：" + n + "語")}。定着した語は除外${LS.done ? "　この回：" + LS.done + "語" : ""}</p>`;
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
   const f = $("listenSet"); if (f && !f.dataset.init) {
     f.dataset.init = "1";
@@ -141,14 +141,14 @@ async function lsLoadPack(force) {
     let buf = null, cache = null;
     try { cache = await caches.open("kr-audio-v2"); const hit = await cache.match(A.file); if (hit && !force) buf = await hit.arrayBuffer(); } catch (e) {}
     if (!buf) {
-      lsPackInfo = "本番の音声を取り込み中…（最初の1回だけ・約15MB）"; renderListen();
+      lsPackInfo = "音声をダウンロード中…（初回のみ・約15MB）"; renderListen();
       const r = await fetch(A.file); if (!r.ok) throw new Error(r.status);
       buf = await r.arrayBuffer();
       try { if (cache) { for (const k of await cache.keys()) await cache.delete(k); await cache.put(A.file, new Response(buf)); } } catch (e) {}
     }
     const u = new Uint8Array(buf), plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, A.key, u.slice(12));
     const p = lsParsePack(plain); window.AUDIO_PACK = p.files;
-    lsPackInfo = "本番の音声：" + Object.keys(p.files).filter(k => /_en$/.test(k)).length + "語（東北きりたん・端末に保存ずみ）"; renderListen();
+    lsPackInfo = "音声：" + Object.keys(p.files).filter(k => /_en$/.test(k)).length + "語・ダウンロード済み"; renderListen();
   } catch (e) { lsPackInfo = "音声を読めなかった。電波のいいところで開き直して"; renderListen(); }
 }
 async function lsUploadPack(file) {

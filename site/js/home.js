@@ -7,7 +7,7 @@ function renderCountdown() {
   const H = Math.floor(ms / 36e5); ms -= H * 36e5; const M = Math.floor(ms / 6e4); ms -= M * 6e4;
   $("cdName").textContent = n.label.replace(/（.*?）/g, ""); $("cdD").textContent = D; $("cdHms").textContent = pad(H) + ":" + pad(M) + ":" + pad(Math.floor(ms / 1000));
   const avg = (6 * targetFor("normal") + targetFor("refresh")) / 7;
-  $("cdSub").textContent = labelDay(n.key) + " " + n.at.getHours() + ":" + pad(n.at.getMinutes()) + " 開始。今の時間割なら、それまでに勉強できるのは約" + Math.round(avg * (n.at - Date.now()) / 864e5 / 60) + "時間。";
+  $("cdSub").textContent = labelDay(n.key) + " " + n.at.getHours() + ":" + pad(n.at.getMinutes()) + " 開始・残り約" + Math.round(avg * (n.at - Date.now()) / 864e5 / 60) + "時間。";
   const others = ex.slice(1, 3).map(e => `<span><b>D-${Math.ceil((e.at - Date.now()) / 864e5)}</b>${esc(e.label.replace(/（.*?）/g, ""))}</span>`).join("");
   if ($("cdOthers").dataset.v !== others) { $("cdOthers").innerHTML = others; $("cdOthers").dataset.v = others; }
 }
@@ -36,8 +36,8 @@ function renderBuddy() {
   const id = S.game.partner, y = YK[id], img = $("buddyImg");
   $("buddyCanvas").hidden = true;
   if (!y) {
-    $("bName").textContent = "相棒募集中"; $("bRar").hidden = true; $("bLv").textContent = ""; $("evolveBtn").hidden = true; img.hidden = true; $("buddyGear").innerHTML = "";
-    $("bEvo").textContent = YOKAI.length ? "図鑑から相棒を選ぼう" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
+    $("bName").textContent = "相棒なし"; $("bRar").hidden = true; $("bLv").textContent = ""; $("evolveBtn").hidden = true; img.hidden = true; $("buddyGear").innerHTML = "";
+    $("bEvo").textContent = YOKAI.length ? "図鑑から選ぶ" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
     if (!$("bubble").textContent) pickLine(); return;
   }
   const outfit = (S.game.outfits && S.game.outfits.equipped) || {};
@@ -64,7 +64,7 @@ function renderTasks() {
     const ctl = t.auto ? `<button type="button" data-go="learn" data-tab="${t.auto === "words" ? "words" : t.auto}">始める</button>` :
       `<button type="button" data-t="${t.id}" data-d="-1">−1</button><button type="button" data-t="${t.id}" data-d="1">＋1</button>` +
       (t.goal >= 10 ? `<button type="button" data-t="${t.id}" data-d="10">＋10</button>` : "") + (t.custom ? `<button type="button" data-del="${t.id}">消す</button>` : "");
-    return `<li class="task${done ? " done" : ""}" data-s="${t.subj || ""}"><span class="nm">${esc(t.name)}<small>${t.subj ? SUBJ[t.subj] : "自分で足したタスク"}${t.auto ? "・即答モードで自動で数える" : ""}</small></span>
+    return `<li class="task${done ? " done" : ""}" data-s="${t.subj || ""}"><span class="nm">${esc(t.name)}<small>${t.subj ? SUBJ[t.subj] : "自分で足したタスク"}${t.auto ? "・自動カウント" : ""}</small></span>
       <span class="ct num">${t.count}<small>/${t.goal}${esc(t.unit)}</small></span><div class="bar-p"><i class="${done ? "ok" : ""}" style="width:${pct}%"></i></div><div class="ctl">${ctl}</div></li>`;
   }).join("");
   if (ul.dataset.v !== html) { ul.innerHTML = html; ul.dataset.v = html; }
@@ -85,20 +85,20 @@ function renderDayNotes() {
 }
 /* 今やること：ノルマのうち、まだ終わっていない最初の1つと、そのやり方 */
 const HOW = {
-  words: "見た瞬間に意味が浮かぶまで。数は自動で数える。",
+  words: "見た瞬間に意味が浮かぶまで",
   lecture: "授業を1講見る。",
-  gq: "問題集か、勉強タブの「文法」で。",
+  gq: "問題集か 勉強 › 文法",
   reading: "時間を計って1題。",
   past: "本番と同じ時間で解いて、答え合わせまで。",
   kobun: "見た瞬間に意味が浮かぶまで。",
   seikei: "一問一答。",
   pastja: "漢字・知識 → 古文 → 現代文の順。迷ったら飛ばす。",
   jodo: "意味と接続、「で」「ぬ」「なり」の見分け。",
-  kanji: "勉強タブの「漢字」で解くと自動で数える。",
+  kanji: "勉強 › 漢字 で自動カウント",
   fix: "今週間違えた問題だけ。",
   bag: "受験票・時計・鉛筆・消しゴム・お金。",
-  idiom: "勉強タブの「文法」→英熟語。解いた数は自動で数える。",
-  kogo: "勉強タブの「文法」→古文の品詞・助動詞。解いた数は自動で数える。",
+  idiom: "勉強 › 文法 › 英熟語",
+  kogo: "勉強 › 文法 › 古文",
   exam: "いってらっしゃい。"
 };
 function nextTask() { return tasksOf(dayKey()).find(t => t.count < t.goal) || null; }
@@ -146,7 +146,7 @@ function bindHome() {
     e.preventDefault(); if (!ready()) return;
     const name = $("atName").value.trim(), goal = Math.max(1, parseInt($("atGoal").value, 10) || 1); if (!name) return;
     patchDay(dayKey(), d => { d.custom = [...(d.custom || []), { id: "c" + Date.now().toString(36), name, goal, unit: $("atUnit").value.trim() }]; });
-    $("atName").value = ""; $("atUnit").value = ""; toast("タスクを足した。");
+    $("atName").value = ""; $("atUnit").value = ""; toast("追加した");
   });
   let gT = 0;
   $("goalText").addEventListener("input", () => { clearTimeout(gT); gT = setTimeout(() => { if (ready()) patchDay(dayKey(), d => { d.goal = $("goalText").value.trim(); }); }, 700); });
