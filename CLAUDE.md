@@ -1,0 +1,31 @@
+# kouryaku（だいきの受験勉強アプリ）
+
+## 話し方・進め方
+- ユーザーは「だいき」と呼ぶ。日本語で短く簡単に。
+- だいきは iPhone と **Windows** PC。VOICEVOX は入っていて使ったことがある。聞き直さない。
+- 推測で原因を決めつけない。わからないことは「わからない」と言う。
+- `otoshimono` フォルダは別プロジェクト。絶対に触らない。
+- 容量節約：大きいファイルは必要な所だけ読む。画像は何度も読まない。大きい作業の前は一言聞く。
+- 長くなったら返事の最後に「/compact をおすすめ」か「新しいセッションをおすすめ」と添える。
+- 区切りごとにこのファイルの「いまの状態」を更新する。
+
+## 守ること
+- `minecraft/private/` の中（pwa_key.txt、ターゲット1900・古文・政経のデータ、音声、audio_words.json、偉人画像）はコミットしない・ネットに上げない。
+- Supabase の service_role / secret キーは使わない・貼らない。サインアップを止めない。
+- 健康データは公開リポジトリに書かない。コミットにモデル名を書かない。PR は頼まれた時だけ。
+- 作業ブランチ：`claude/site-handoff`。
+
+## ビルドと公開
+- 詳しい機能一覧と仕組み：`site/NEXT.md`
+- アーティファクト版：`python3 site/build.py`（約2分。バックグラウンドで）→ `minecraft/private/site_out/index.html` を Artifact https://claude.ai/artifact/UndiPqqYjQRPYinaVgjxNs に公開。
+- アプリ版（PWA）：`KR_VER=$(date +%s) python3 site/build_pwa.py --migrate <作業用フォルダ>` → `minecraft/private/pwa_out` を gh-pages ブランチにコピーして push。URL：https://roytaroo.github.io/kouryaku/
+- JS の順番は `site/build.py` の一覧。最後の方：missions, autotime, listen, extras, main。
+- 聞き流し音声：`minecraft/private/audio_pack.bin`（だいきの PC で `site/tools/make_audio_win.py` で作成。英語 Piper、日本語 VOICEVOX きりたん）。build_pwa.py が暗号化して `audio-<hash>.enc` にする。
+
+## 試験日程
+- 共通テスト 1/16、明治 2/4、法政 2/5、東洋一般 2/8。2/15 までに 1,100 時間が目標。
+
+## いまの状態（2026-12-01）
+- 聞き流しモード：本番音声入り。消音モードでも鳴るように `navigator.audioSession.type="playback"` を追加済み。**実機で、消音モードで鳴るか／裏で流れ続けるかは未確認**。
+- データ読み込み失敗（3回に1回）：3回リトライ＋「もう一度読み込む」ボタンを追加済み。原因は未確定（エラー文待ち）。
+- 頼まれたら：裏で止まる場合の長い mp3 方式、偉人の写真が足りない4人（野口英世、ヘレン・ケラー、フランクリン、上杉鷹山）。
