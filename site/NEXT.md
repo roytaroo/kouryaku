@@ -150,4 +150,4 @@
   2) PC（Remote Control でつなぐ）で `site/tools/make_audio_win.py`（Piper＋VOICEVOX、lameenc でMP3）→ 3000ファイル
   3) `site/tools/pack_audio.py <フォルダ>` で audio_pack.bin に1つにまとめる（_pikon.mp3・_gap.mp3 も入れる）
   4) だいきが Supabase で `site/pwa/audio.sql` を1回実行（非公開バケット kouryaku-audio、is_daiki() のみ読み書き）
-  5) PCのアプリ版で 勉強→聞き流し→設定→「音声パックをアップロード」。iPhone は開くと1回だけ取り込み、Cache Storage（kr-audio-v1）に保存。
+  5) （12/1 実際にやった形）だいきのPCのClaudeが VOICEVOX 東北きりたん＋Piper で audio_pack.bin（1500語・約15MB）を作り、チャットで受け取って minecraft/private/audio_pack.bin に置いた。build_pwa.py が単語データと同じ鍵で暗号化して audio-<ハッシュ>.enc として出す（中身が同じなら同じファイル）。アプリは開いて3秒後に1回だけ取り込み、Cache Storage（kr-audio-v2）に保存。SW はこのファイルを版ごとに消さない。Supabase のストレージは使っていない。

@@ -84,8 +84,19 @@ def main():
     bundle = {"CHARS": chars, "SEIKEI_QA": dk("seikei_qa.json"), "SEIKEI_QUIZ": dk("seikei_quiz.json"), "KOBUN": dk("kobun.json"), "TARGET_WORDS": words, "RPG_BG": build.load_rpg_bg(), "RPG_MON": build.load_pngs("rpg_mon"), "RPG_ITEM": build.load_pngs("rpg_item"), "RPG_FACE": build.load_faces(), "RPG_FOE": build.load_faces("rpg_foe"), "GAME_ART": build.load_game_art(), "IJIN_IMG": build.load_faces("ijin"), "AUDIO_PACK": build.load_audio()}
     if "--migrate" in sys.argv:
         bundle["MIGRATE"] = load_migrate(sys.argv[sys.argv.index("--migrate") + 1])
-    raw = gzip.compress(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode())
+    # 聞き流しの本番音声（audio_pack.bin）があれば、別ファイルに暗号化して置く。中身が変わらないかぎり同じ名前・同じ中身
+    import hashlib
+    pack = PRIVATE / "audio_pack.bin"; audio_name = ""
     kstr, kb = key_bytes()
+    if pack.exists():
+        bundle["AUDIO_PACK"] = {}  # 仮の10語はもう入れない
+        pb = pack.read_bytes(); h = hashlib.sha256(pb).hexdigest()
+        audio_name = f"audio-{h[:12]}.enc"
+        aiv = hashlib.sha256(b"kr-audio" + h.encode()).digest()[:12]  # 同じ中身なら同じ暗号文（毎回ダウンロードし直さないため）
+        (OUT / audio_name).write_bytes(aiv + AESGCM(kb).encrypt(aiv, pb, None))
+        for old in OUT.glob("audio-*.enc"):
+            if old.name != audio_name: old.unlink()
+    raw = gzip.compress(json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode())
     iv = secrets.token_bytes(12)
     (OUT / "data.enc").write_bytes(iv + AESGCM(kb).encrypt(iv, raw, None))
 
@@ -109,7 +120,7 @@ def main():
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 """
     gate = (SITE / "pwa" / "gate.html").read_text(encoding="utf-8")
-    boot = f'<script>window.KR_CONFIG = {json.dumps({**cfg, "ver": ver})};</script>\n<script src="{SB_JS}"></script>\n<script>{(SITE / "pwa" / "boot.js").read_text(encoding="utf-8")}</script>'
+    boot = f'<script>window.KR_CONFIG = {json.dumps({**cfg, "ver": ver, "audio": audio_name})};</script>\n<script src="{SB_JS}"></script>\n<script>{(SITE / "pwa" / "boot.js").read_text(encoding="utf-8")}</script>'
     html = head + html.replace("/*@CSS@*/", css).replace("<script>/*@JS@*/</script>", gate + boot) + "\n</html>\n"
     html = html.replace("<header class=\"bar\">", "</head><body>\n<header class=\"bar\">", 1) if "<body" not in html else html
     (OUT / "index.html").write_text(html, encoding="utf-8")

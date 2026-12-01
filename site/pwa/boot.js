@@ -84,7 +84,9 @@
       if (!data) throw new Error("鍵が見つからない（ログイン中：" + ((await sb.auth.getUser()).data.user || {}).email + "）");
       k = data.k; try { localStorage.setItem(KEY_LS, k); } catch (e) {}
     }
-    return crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+    const key = await crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+    window.KR_AUDIO = CFG.audio ? { file: CFG.audio, key } : null; // 聞き流しの本番音声（listen.js が読みこむ）
+    return key;
   }
   async function openData(key) {
     const buf = new Uint8Array(await (await fetch("data.enc?v=" + CFG.ver)).arrayBuffer());
