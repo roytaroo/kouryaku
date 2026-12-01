@@ -239,6 +239,41 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 
 footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* モンスター・アクセサリー */
+.mob .pic img{filter:none;max-width:88px;max-height:72px}
+.kari{display:inline-block;vertical-align:middle;margin-left:6px;font-family:var(--dot);font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;border:1px solid var(--edge);color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.stats div{background:var(--well);border:2px solid var(--edge-in);border-radius:5px;padding:6px 8px;text-align:center}
+.stats small{display:block;font-size:11px;color:var(--muted)}
+.stats b{font-family:var(--dot);font-size:18px;color:var(--gold)}
+button.drop{font:inherit;color:inherit;cursor:pointer;border-color:var(--edge)}
+button.drop:hover{border-color:var(--core)}
+button.drop::after{content:"";position:absolute;left:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--core)}
+.arena.mobArena img{image-rendering:pixelated;min-height:96px;max-height:170px;max-width:80%}
+.arena.accArena img{image-rendering:pixelated;width:96px;height:96px}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.acc{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.acc:active{transform:scale(.985)}
+.acc .ico{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:6px}
+.acc .ico img{width:36px;height:36px;image-rendering:pixelated}
+.acc .body{min-width:0;flex:1}
+.acc .lv{font-family:var(--dot);font-size:11px;color:var(--muted)}
+.acc b{display:block;font-size:15px;line-height:1.35}
+.acc ul{margin:3px 0 4px;padding:0;list-style:none;font-size:12.5px;line-height:1.45}
+.acc ul li::before{content:"・";color:var(--muted)}
+.acc small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-Uncommon b,.r-Uncommon h3{color:#7fd67a}.r-Rare b,.r-Rare h3{color:#6fb6ff}.r-Epic b,.r-Epic h3{color:#c48bff}.r-Legendary b,.r-Legendary h3{color:#ffb347}
+.acc.r-Uncommon .ico{box-shadow:inset 0 -3px 0 #3f7a3b}.acc.r-Rare .ico{box-shadow:inset 0 -3px 0 #2f5f99}.acc.r-Epic .ico{box-shadow:inset 0 -3px 0 #6a3f99}.acc.r-Legendary .ico{box-shadow:inset 0 -3px 0 #a8661c}
+select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat;max-width:100%}
+.list.fx li{font-size:15px}
+.srcs{display:grid;gap:6px;margin-bottom:14px}
+.srcRow{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.srcRow:hover{border-color:var(--core)}
+.srcRow img{width:40px;height:32px;object-fit:contain;image-rendering:pixelated}
+.srcRow span{flex:1;min-width:0}
+.srcRow b{font-family:var(--dot);color:var(--gold);font-size:14px;white-space:nowrap}
+#accCount{margin-left:6px}
 </style>
 </head>
 <body>
@@ -252,7 +287,7 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">進め方</a><a href="#bosses">ボス</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">進め方</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -274,6 +309,13 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
   <div class="dex" id="dex"></div>
 </section>
 
+<section id="mobs" hidden>
+  <h2>モンスター図鑑</h2>
+  <p class="lead">ボス以外の敵 <span id="mobN"></span>種。押すとHPとドロップ。</p>
+  <div class="chips" id="mobFilter"></div>
+  <div class="dex" id="mobDex"></div>
+</section>
+
 <section id="areas" hidden>
   <h2>ワールドマップ</h2>
   <p class="lead">ピンを押すと詳しく出ます。マップは一例で、エリアの向きはワールドごとに違います。</p>
@@ -287,8 +329,15 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
   <div class="armors" id="armors"></div>
 </section>
 
+<section id="acc" hidden>
+  <h2>アクセサリー図鑑</h2>
+  <p class="lead">リング・ネックレス・左手・バッグ・ランタン・ポーチの全<span id="accN"></span>種。効果は手に入れた時の基本の値です。<span id="accCount" class="muted"></span></p>
+  <div class="chips" id="accFilter"></div>
+  <div class="accs" id="accList"></div>
+</section>
+
 <section id="ores" hidden>
-  <h2>鉱石→延べ棒</h2>
+  <h2>鉱石→インゴット</h2>
   <div class="chain" id="chain"></div>
   <h2>作業台と設備</h2>
   <p class="lead">銅の作業台から先は、前の段階のレシピも作れます。</p>
@@ -310,12 +359,13 @@ footer{border-top:2px solid var(--edge);padding-block:16px 40px;font-size:12px;c
 <div class="toast pn" id="toast" role="status"></div>
 
 <footer>
-  <div class="wrap">データ・画像はバージョン1.3系の<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(文章はCC BY-SA)より。ゲームの画像の権利はPugstorm / Fireshine Gamesにあります。ボス名の日本語は英語名からの仮の読みです。</div>
+  <div class="wrap">データ・画像はバージョン1.3系の<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(文章はCC BY-SA)より。ゲームの画像の権利はPugstorm / Fireshine Gamesにあります。日本語名は<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>・<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>の表記に合わせています。そこで確認できなかった名前には「仮訳」と付けています。</div>
 </footer>
 
+<script src="more.js"></script>
 <script>
 const IMG="img/";
-const ORE = {copper:["銅","--copper"],tin:["錫","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["スカーレット","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ギャラクサイト","--galaxite"],solarite:["ソーラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["レルサイト","--relucite"]};
+const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
 
 const STAGES = [
   {id:"in", name:"壁の内側"}, {id:"out", name:"壁の外"}, {id:"end", name:"終盤"}
@@ -323,25 +373,25 @@ const STAGES = [
 
 // 要: 進行に必須 / 無効: 効かない属性
 const BOSSES = [
- {id:"glurch", jp:"グラーチ", en:"Glurch the Abominous Mass", st:"in", req:true, area:"地下世界", dist:"約65",
+ {id:"glurch", jp:"グラーチ", en:"Glurch the Abominous Mass", st:"in", req:true, area:"土の洞窟", dist:"約65",
   how:"最初からいる。ドスドスという音と画面の揺れが目印。",
   again:"Giant Slime Summoning Idol を元の場所のルーンに置く",
   get:"Glurch Eye(コアの上の像に置く)", drop:"レンジャー防具など",
   prep:["遠距離武器(パチンコなど)が有効","爆弾を置いて離れると、グラーチが踏んで爆発する。10〜20個が目安","銅かレインの防具。レインはスライムの減速を弱める","Yellow Blister Head の料理でスライム減速を無効化できる","くわでスライムの床を耕すと減速しない"],
   fight:["飛び上がった瞬間の位置に落ちてくる。飛んだのを見てから横に動く","着地の0.35秒後にダメージ。着地の後が攻撃のチャンス","怒ると溜めが0.65秒→0.43秒、着地後のすきが0.5秒→0.2秒に短くなる"]},
- {id:"ghorm", jp:"ゴーム", en:"Ghorm the Devourer", st:"in", req:true, area:"粘土洞窟・忘れられた遺跡", dist:"190〜210を周回",
+ {id:"ghorm", jp:"ゴーム", en:"Ghorm the Devourer", st:"in", req:true, area:"粘土の洞窟・忘却の遺跡", dist:"190〜210を周回",
   how:"2つのエリアを円を描いて回っている。",
   again:"Ghorm Summoning Idol を元の出現地点(約230タイル)の下のルーンに置く",
   get:"Ghorm's Horn(コアの左の像に置く)", drop:"料理鍋の防具など",
-  prep:["青銅かレンジャーの防具。レンジャーの3部位で弾が体を貫通する","爆弾はゴームが踏むとすぐ爆発する。安くて強い","くわ(錫か鉄)で通った跡のスライムを消す","Larva Ring と Grub Egg Necklace を両方つけるとスライム減速が無効"],
+  prep:["青銅かレンジャーの防具。レンジャーの3部位で弾が体を貫通する","爆弾はゴームが踏むとすぐ爆発する。安くて強い","くわ(スズか鉄)で通った跡のスライムを消す","Larva Ring と Grub Egg Necklace を両方つけるとスライム減速が無効"],
   fight:["通り過ぎる時に横から攻撃。進路の上に立たない","HP80%以下で怒り、追いかけてくる。速さ1.5倍","壁や宝箱も壊して進む(箱の中身は床に散らばる)"]},
- {id:"malugaz", jp:"マルガズ", en:"Malugaz the Corrupted", st:"in", req:true, area:"忘れられた遺跡(玉座の間)", dist:"約300",
+ {id:"malugaz", jp:"マルガズ", en:"Malugaz the Corrupted", st:"in", req:true, area:"忘却の遺跡(玉座の間)", dist:"約300",
   how:"Malugaz Summoning Idol を玉座の間の中央のルーンに置く。部屋はカベリングだらけの迷路の奥。Malugaz the Corrupted Scanner で場所がわかる。",
   again:"同じ召喚像を同じルーンに", imm:["燃焼"],
   get:"Stolen Crystal Heart(コアの右の像に置く)", drop:"シャーマンの頭骨など",
   prep:["鉄の防具。石の胸当てとズボンはボスからのダメージを減らす","遠距離なら Arcane Staff・Grubzooka・Iron Bow","燃焼が効かないので、燃焼頼みの武器は避ける","回復薬。移動速度の料理(Bomb Pepper)もあると楽","序盤は迷路の壁が硬いので、通路に沿って進む"],
   fight:["火の玉の合間に攻撃。ワープしたらすぐ探し直す","床の火から離れる。壁を盾にして火の玉を防げる","第2形態は遠距離勢に厳しい。狙われたら回避を優先","召喚のルーンの近くで戦う"]},
- {id:"hive", jp:"ハイブマザー", en:"The Hive Mother", st:"in", req:false, area:"幼虫の巣(粘土洞窟の中)", dist:"約330",
+ {id:"hive", jp:"ハイヴマザー", en:"The Hive Mother", st:"in", req:false, area:"幼虫の巣(粘土の洞窟の中)", dist:"約330",
   how:"大きな幼虫の巣の中央にいる。Hive Mother Scanner で場所がわかる。",
   again:"Hive Mother Summoning Idol をルーンに",
   get:"なし(コアの起動には不要になった)", drop:"ハイブボーン防具(3部位で酸無効)・幼虫の防具",
@@ -353,34 +403,34 @@ const BOSSES = [
   prep:["鉄の防具など。近接ならカベリング・ハイブボーン、魔法ならソアリング、召喚ならチーフテン","Yellow Blister Head の料理でスライム減速を無効化"],
   fight:["跳び方はグラーチと同じ。跳んだ瞬間の位置に落ちる","HPが700減るごとにロイヤルスライムを1体呼ぶ(標準難易度)","近くにロイヤルスライムが12体以上いると呼ばなくなる"]},
 
- {id:"azeos", jp:"アゼオス", en:"Azeos the Sky Titan", st:"out", req:true, area:"アゼオスの原生地", dist:"約550",
+ {id:"azeos", jp:"アゼオス", en:"Azeos the Sky Titan", st:"out", req:true, area:"アゼオスの原生地域", dist:"約550",
   how:"Large Shiny Glimmering Object をアリーナに置く。Azeos the Sky Titan Scanner で場所がわかる。",
   again:"魂が消える5〜6分後にまた呼べる",
   get:"アゼオスの魂", drop:"",
   prep:["穴を埋めて、つながった広い足場を作る","ツルハシを持っていく。青い結晶がボスを回復させるので掘って壊す","毒を当てると結晶の回復が1個あたり300→75に減る(Blowpipe・Poisonous Sickle など)","盾があると雷のビームのダメージを減らせる"],
   fight:["ワープした後、雷のビームの形を見てから攻撃する","輪が縮んで広がる動きを目で追う"]},
- {id:"ivy", jp:"アイビー", en:"Ivy the Poisonous Mass", st:"out", req:false, area:"アゼオスの原生地", dist:"約600",
+ {id:"ivy", jp:"アイヴィー", en:"Ivy the Poisonous Mass", st:"out", req:false, area:"アゼオスの原生地域", dist:"約600",
   how:"最初からいる(音と揺れが目印)。Ivy the Poisonous Mass Scanner で場所がわかる。",
   again:"Giant Slime Summoning Idol をルーンに", imm:["毒"],
-  get:"なし", drop:"アイビーの防具(毒を当てると会心率+25%)",
+  get:"なし", drop:"アイヴィーの防具(毒を当てると会心率+25%)",
   prep:["Remedaisy Necklace で毒が無効。Poison Aid Potion で毒を消せる","Yellow Blister Head の料理でスライム減速を無効化"],
   fight:["跳び方はグラーチと同じ。着地に毒のスライムが残る","毒の迫撃弾からポイズンスライムが湧く"]},
  {id:"omoroth", jp:"オモロス", en:"Omoroth the Sea Titan", st:"out", req:true, area:"沈んだ海", dist:"約650",
   how:"Expert Lure をつけて、アリーナの大きな渦で釣りをする。釣り力180以上が必要(Octarine Fishing Rod で足りる)。Omoroth the Sea Titan Scanner で場所がわかる。",
   again:"魂が消える5〜6分後にまた呼べる",
   get:"オモロスの魂", drop:"オモロスの防具",
-  prep:["海を渡るボートが要る(スカーレットの段階で作れる)","遠距離武器がおすすめ。近いと竜巻を避けにくい","回復薬と、武器に合わせた料理"],
+  prep:["海を渡るボートが要る(真紅石の段階で作れる)","遠距離武器がおすすめ。近いと竜巻を避けにくい","回復薬と、武器に合わせた料理"],
   fight:["竜巻は壁をすり抜け、10秒の間に引き返してくることもある","撃っている3秒間も狙いを合わせてくるので動き続ける"]},
- {id:"morpha", jp:"モーファ", en:"Morpha the Aquatic Mass", st:"out", req:false, area:"沈んだ海", dist:"約700",
+ {id:"morpha", jp:"モルファ", en:"Morpha the Aquatic Mass", st:"out", req:false, area:"沈んだ海", dist:"約700",
   how:"最初からいる(音と揺れが目印)。Morpha the Aquatic Mass Scanner で場所がわかる。",
   again:"Giant Slime Summoning Idol をルーンに",
   get:"なし", drop:"スライムの防具",
-  prep:["遠距離武器がおすすめ。近いと泡に囲まれる","アリーナを5〜10ブロック広げて、スカーレットのくわで滑るスライムを消しておく。ほかの敵も湧かなくなる"],
+  prep:["遠距離武器がおすすめ。近いと泡に囲まれる","アリーナを5〜10ブロック広げて、真紅石のくわで滑るスライムを消しておく。ほかの敵も湧かなくなる"],
   fight:["跳び方はグラーチと同じ","泡がランダムな方向に飛ぶので距離をとる"]},
- {id:"raakar", jp:"ラーアカー", en:"Ra-Akar the Sand Titan", st:"out", req:true, area:"始まりの砂漠", dist:"約600",
+ {id:"raakar", jp:"ラ・アカール", en:"Ra-Akar the Sand Titan", st:"out", req:true, area:"始まりの砂漠", dist:"約600",
   how:"Thumper をアリーナに置く。Ra-Akar the Sand Titan Scanner で場所がわかる。",
   again:"魂が消える5〜6分後にまた呼べる",
-  get:"ラーアカーの魂", drop:"スカラベの防具",
+  get:"ラ・アカールの魂", drop:"スカラベの防具",
   prep:["移動速度か回復の料理","盾を使うなら、防げる攻撃を確認しておく"],
   fight:["地中にいる間は無敵。突進の進路から離れて待つ","追尾弾は走って振り切るか、壁に当てて消す","爆発するスカラベが湧く。近づかせない"]},
  {id:"igneous", jp:"イグニアス", en:"Igneous the Molten Mass", st:"out", req:false, area:"溶岩採石場(砂漠の中)", dist:"約650",
@@ -389,13 +439,13 @@ const BOSSES = [
   get:"なし", drop:"マグマの防具(3部位で燃焼無効)",
   prep:["コスモスの防具を2部位で燃焼が無効","溶岩採石場で釣れる魚の料理が燃焼対策になる","くわでマグマのスライムの床を消す"],
   fight:["ボスを回復させるマグマの塊は、連射できる遠距離(Galaxite Chakram など)で壊す","跳び方はグラーチと同じ。合間に速い火の玉を撃ってくる"]},
- {id:"worm", jp:"アトランティスワーム", en:"Atlantean Worm", st:"out", req:false, area:"沈んだ海", dist:"海を周回",
+ {id:"worm", jp:"アトラスワーム", en:"Atlantean Worm", st:"out", req:false, area:"沈んだ海", dist:"海を周回",
   how:"Bait Pillar を近くに置くと水面に出てくる。Bait Pillar は Brave Merchant から買う。Atlantean Worm Scanner で場所がわかる。",
   again:"倒すとすぐ別の場所に湧く",
   get:"なし", drop:"ワームの兜",
   prep:["ボートかスピーダーで、広い水面で戦う"],
   fight:["頭と尾は無敵。青い弱点を狙う","弱点を壊すと短いワームに分かれる。次に向かってくるのを確認してから攻撃"]},
- {id:"druidra", jp:"ドルイドラ", en:"Druidra the Wild Titan", st:"out", req:true, area:"アゼオスの原生地(地中)", dist:"原生地を周回",
+ {id:"druidra", jp:"ドルイドラ", en:"Druidra the Wild Titan", st:"out", req:true, area:"アゼオスの原生地域(地中)", dist:"原生地を周回",
   how:"Wind Organ of Wilderness を近くに置くと地上に出る。Druidra the Wild Titan Scanner で場所がわかる。どちらもクリスタル像の祠で作れる。",
   again:"魂が消えた後、原生地のどこかに再び出る",
   get:"ドルイドラの魂", drop:"ヒドラの骨の防具(すね)",
@@ -407,144 +457,144 @@ const BOSSES = [
   get:"クライドラの魂", drop:"ヒドラの骨の防具(胸当て)",
   prep:["2体分の攻撃を避けられる、つながった足場","氷の結晶を離れた場所から壊せる武器"],
   fight:["ドルイドラの魂も一緒に出るが、魂には攻撃が効かない。クライドラだけを狙う","装甲を削る→チャンスに本体、の繰り返しはドルイドラと同じ"]},
- {id:"pyrdra", jp:"パイドラ", en:"Pyrdra the Fire Titan", st:"out", req:true, area:"始まりの砂漠(地中)", dist:"砂漠を周回",
+ {id:"pyrdra", jp:"ファイドラ", en:"Pyrdra the Fire Titan", st:"out", req:true, area:"始まりの砂漠(地中)", dist:"砂漠を周回",
   how:"Wind Organ of Fire を近くに置く。Pyrdra the Fire Titan Scanner で場所がわかる。",
   again:"魂が消えた後、砂漠のどこかに再び出る", imm:["燃焼"],
-  get:"パイドラの魂", drop:"ヒドラの骨の防具(兜)",
+  get:"ファイドラの魂", drop:"ヒドラの骨の防具(兜)",
   prep:["印のついた着弾とドルイドラの衝撃波から逃げられる広さ"],
-  fight:["ドルイドラとクライドラの魂は無敵。パイドラだけを狙う"]},
+  fight:["ドルイドラとクライドラの魂は無敵。ファイドラだけを狙う"]},
  {id:"commander", jp:"コア・コマンダー", en:"Core Commander", st:"out", req:true, area:"始まりの砂漠(水晶の隕石)", dist:"—",
   how:"タイタンの魂6つを集めてコアと話し、水晶の隕石を調べる。",
   again:"Core Commander Summoning Idol を隕石の中のルーンに",
   get:"エンディング(その後も物語は続く)", drop:"コア・コマンダーの防具",
   prep:["回る球を狙いやすい武器","移動速度・最大HPの料理"],
   fight:["本体は3つの球に守られている。先に球を壊すほど本体の装甲が減る","第2形態は最大20秒、安全地帯3つの外が虚無になる。外にいると毎秒最大HPの20%減る","光る竜巻のルーンが出たら、竜巻になる前に離れる"]},
- {id:"urschleim", jp:"ウルシュライム", en:"Urschleim", st:"end", req:false, area:"パッセージ", dist:"1240〜1280",
-  how:"パッセージを周回している。Urschleim Scanner で場所がわかる。",
-  again:"Primeval Slime Cell をパッセージのどこかで使う",
+ {id:"urschleim", jp:"ウルシュライム", en:"Urschleim", st:"end", req:false, area:"通路", dist:"1240〜1280",
+  how:"通路を周回している。Urschleim Scanner で場所がわかる。",
+  again:"Primeval Slime Cell を通路のどこかで使う",
   get:"なし", drop:"サルフォッシルの防具",
   prep:["逃げ道を一本、先に掘っておく(ボスは壁をすり抜けるが自分はできない)","移動速度の料理。Heart Berry+Bomb Pepper で+21%(1分)、Spirit Veil+Golden Bloat Oat のレアなら+45.2%(2分)"],
   fight:["殻は無敵。前の光る球根3つを壊す","球根を壊すと0.5秒だけ遅くなる","頭が出たら直接ダメージ。頭には燃焼が効かない"]},
  {id:"nimruza", jp:"ニムルザ", en:"Nimruza, Queen of the Burrowed Sands", st:"end", req:true, area:"始まりの砂漠", dist:"—",
   how:"Corrupted Sap をアリーナのルーンに置く。Nimruza Scanner で場所がわかる。古いワールドでアリーナが無い時は、ワールド情報から追加できる。",
-  again:"同じ", get:"Brood Void Neuron(ブレイカーズ・リーチの門の鍵)", drop:"",
+  again:"同じ", get:"Brood Void Neuron(空虚の門の鍵)", drop:"",
   prep:["遠距離か魔法(Phantom Spark・Sun Caller など)","魔法ならアーケインモンク、汎用ならコスモスの防具"],
   fight:["爪の叩きつけは決まった6か所のどこか。赤い印と爪を見る","HPが減るとセミを呼ぶ。60%を切ると数が増える","虚無の攻撃中は安全地帯に入る"]},
- {id:"sahabar", jp:"サハバー", en:"S.A.H.A.B.A.R.", st:"end", req:true, area:"ブレイカーズ・リーチ(工場)", dist:"—",
+ {id:"sahabar", jp:"S.A.H.A.B.A.R", en:"S.A.H.A.B.A.R.", st:"end", req:true, area:"空虚(工場)", dist:"—",
   how:"Profane Override を中央の部屋のコンソールに差す。S.A.H.A.B.A.R. Scanner で場所がわかる。",
   again:"Profane Override をコンソールがあった場所のルーンに",
   get:"Herald Void Neuron(掘削機の扉を開ける)", drop:"溶接工の防具",
   prep:["工場のワープポイントを起動しておくと戻りやすい","脚を1本ずつ狙える武器"],
   fight:["歩いている間は本体が守られている","脚は壊れて22秒で直る。最初の1本が直る前に4本とも壊すと倒れて本体に当たる","何本か削っておいてから、まとめて壊すと楽"]},
- {id:"oblidra", jp:"オブリドラ", en:"Oblidra the Void Lord", st:"end", req:false, area:"ブレイカーズ・リーチ(地中)", dist:"—",
+ {id:"oblidra", jp:"オブリドラ", en:"Oblidra the Void Lord", st:"end", req:false, area:"空虚(地中)", dist:"—",
   how:"Wind Organ of Void を近くに置く。虚無の水たまりが居場所の目印。Oblidra the Void Lord Scanner で場所がわかる。",
-  again:"倒した後、ブレイカーズ・リーチのどこかに再び出る", imm:["燃焼"],
+  again:"倒した後、空虚のどこかに再び出る", imm:["燃焼"],
   get:"なし", drop:"シャドウの防具",
   prep:["移動速度・最大HPの料理。火力より生き残ることを優先"],
   fight:["装甲ゲージを削ってから本体。ほかのヒドラの魂は攻撃しても意味がない","エネルギーのビームは狙った相手を追ってくる"]},
 ];
 
 const STEPS = [
- {t:"地下世界で準備", d:"<b>銅</b>を掘って作業台・炉・銅の金床を作る。銅の防具をそろえる。", boss:null},
+ {t:"土の洞窟で準備", d:"<b>銅</b>を掘って作業台・炉・銅の金床を作る。銅の防具をそろえる。", boss:null},
  {t:"グラーチを倒す", d:"コアから約65タイル。爆弾か遠距離で。<b>Glurch Eye</b> を手に入れる。", boss:"glurch"},
- {t:"錫を集める", d:"粘土洞窟の<b>錫</b>で錫のツルハシを作る。これで石の壁が掘れる。", boss:null},
+ {t:"スズを集める", d:"粘土の洞窟の<b>スズ</b>でスズのツルハシを作る。これで石の壁が掘れる。", boss:null},
  {t:"ゴームを倒す", d:"190〜210タイルを周回。進路に爆弾を置く。<b>Ghorm's Horn</b>。", boss:"ghorm"},
- {t:"鉄を集める", d:"忘れられた遺跡の石の壁から<b>鉄</b>。鉄の防具は3部位でHPが低い時に装甲+19%。", boss:null},
+ {t:"鉄を集める", d:"忘却の遺跡の石の壁から<b>鉄</b>。鉄の防具は3部位でHPが低い時に装甲+19%。", boss:null},
  {t:"マルガズを倒す", d:"約300タイルの玉座の間。燃焼が効かない。<b>Stolen Crystal Heart</b>。", boss:"malugaz"},
  {t:"コアを起動する", d:"3つをコアの上・左・右の像に置き、コアと話す。その後、<b>大いなる壁</b>に触れると壁が下がる。", boss:null, gate:true},
- {t:"アゼオスを倒す", d:"原生地の<b>スカーレット</b>で装備を更新。ツルハシで回復の結晶を壊す。", boss:"azeos"},
- {t:"ボートを作ってオモロス", d:"ボート作業台で <b>Boat</b>(板50・スカーレット20・機械部品8)。海の<b>オクタリン</b>で釣り竿を作り、渦で釣る。", boss:"omoroth"},
- {t:"ラーアカーを倒す", d:"砂漠の<b>ギャラクサイト</b>で装備を更新。Thumper で呼ぶ。", boss:"raakar"},
- {t:"ヒドラ3体", d:"ドルイドラ→クライドラ→パイドラの順。オルガンはクリスタル像の祠で作れる。きらめく辺境の<b>ソーラライト</b>も集める。", boss:"druidra"},
+ {t:"アゼオスを倒す", d:"原生地の<b>真紅石</b>で装備を更新。ツルハシで回復の結晶を壊す。", boss:"azeos"},
+ {t:"ボートを作ってオモロス", d:"ボート作業台で <b>Boat</b>(板50・真紅石20・機械部品8)。海の<b>オクタリン</b>で釣り竿を作り、渦で釣る。", boss:"omoroth"},
+ {t:"ラ・アカールを倒す", d:"砂漠の<b>ガラクサイト</b>で装備を更新。Thumper で呼ぶ。", boss:"raakar"},
+ {t:"ヒドラ3体", d:"ドルイドラ→クライドラ→ファイドラの順。オルガンはクリスタル像の祠で作れる。光輝の辺境の<b>ソラライト</b>も集める。", boss:"druidra"},
  {t:"コア・コマンダー", d:"魂6つでコアと話し、水晶の隕石を調べる。倒すとエンディング。", boss:"commander", gate:true},
- {t:"ニムルザ→ブレイカーズ・リーチ", d:"ニムルザの <b>Brood Void Neuron</b> をパッセージ北端の門に差す。", boss:"nimruza"},
- {t:"サハバー", d:"工場で倒して <b>Herald Void Neuron</b>。掘削機の扉を開ける。<b>レルサイト</b>で最終装備。", boss:"sahabar"},
+ {t:"ニムルザ→空虚", d:"ニムルザの <b>Brood Void Neuron</b> を通路北端の門に差す。", boss:"nimruza"},
+ {t:"S.A.H.A.B.A.R", d:"工場で倒して <b>Herald Void Neuron</b>。掘削機の扉を開ける。<b>リラサイト</b>で最終装備。", boss:"sahabar"},
 ];
 
 const AREAS = [
- {jp:"地下世界", en:"The Undergrounds", ring:"0〜150", ore:"copper", note:"最初のエリア。土は素手でも掘れる。敵が遅いので操作を覚える場所。", boss:"グラーチ"},
- {jp:"粘土洞窟", en:"The Clay Caves", ring:"地下世界の外側", ore:"tin", note:"金も出る。幼虫が置いたたいまつを壊しに来る。中に幼虫の巣。", boss:"ゴーム・ハイブマザー"},
- {jp:"忘れられた遺跡", en:"The Forgotten Ruins", ring:"粘土洞窟の反対側", ore:"iron", note:"石の壁は錫のツルハシから掘れる。カベリングの集落。中に苔の地帯(オレックスがいる)。", boss:"マルガズ"},
- {jp:"アゼオスの原生地", en:"Azeos' Wilderness", ring:"壁の外(1つ目)", ore:"scarlet", note:"草ブロックの地形。中にカビのダンジョン(カビの上で止まると1段ごとに7%遅くなる。最大70%)。", boss:"アゼオス・アイビー・ドルイドラ"},
- {jp:"沈んだ海", en:"The Sunken Sea", ring:"壁の外(2つ目)", ore:"octarine", note:"ボートが必須。島と浜辺。中に忘れられた都市の廃墟(自販機がある)。", boss:"オモロス・モーファ・クライドラ・ワーム"},
- {jp:"始まりの砂漠", en:"The Desert of Beginnings", ring:"壁の外(3つ目)", ore:"galaxite", note:"中に溶岩採石場(橋を持っていく。マグマのスライムで燃える)とオアシス。", boss:"ラーアカー・イグニアス・パイドラ・コマンダー・ニムルザ"},
- {jp:"きらめく辺境", en:"The Shimmering Frontier", ring:"900〜1170(1080で一周)", ore:"solarite", note:"硬いクリスタルのブロックに囲まれている。手前の3エリアにも卵形に点在する。", boss:"—"},
- {jp:"パッセージ", en:"The Passage", ring:"外周(約1240〜)", ore:null, note:"暗く広い。敵がどんどん湧くので拠点を置きにくい。硫黄の虫が落とす爆弾に注意。", boss:"ウルシュライム"},
- {jp:"ブレイカーズ・リーチ", en:"Breaker's Reach", ring:"ワールドの北の端", ore:"relucite", note:"ニムルザを倒すと入れる。油・火・爆発が多い。中に虚無の地帯。", boss:"サハバー・オブリドラ"},
+ {jp:"土の洞窟", en:"The Undergrounds", ring:"0〜150", ore:"copper", note:"最初のエリア。土は素手でも掘れる。敵が遅いので操作を覚える場所。", boss:"グラーチ"},
+ {jp:"粘土の洞窟", en:"The Clay Caves", ring:"土の洞窟の外側", ore:"tin", note:"金も出る。幼虫が置いたたいまつを壊しに来る。中に幼虫の巣。", boss:"ゴーム・ハイヴマザー"},
+ {jp:"忘却の遺跡", en:"The Forgotten Ruins", ring:"粘土の洞窟の反対側", ore:"iron", note:"石の壁はスズのツルハシから掘れる。カベリングの集落。中に苔の地帯(オレックスがいる)。", boss:"マルガズ"},
+ {jp:"アゼオスの原生地域", en:"Azeos' Wilderness", ring:"壁の外(1つ目)", ore:"scarlet", note:"草ブロックの地形。中にカビのダンジョン(カビの上で止まると1段ごとに7%遅くなる。最大70%)。", boss:"アゼオス・アイヴィー・ドルイドラ"},
+ {jp:"沈んだ海", en:"The Sunken Sea", ring:"壁の外(2つ目)", ore:"octarine", note:"ボートが必須。島と浜辺。中に忘れられた都市の廃墟(自販機がある)。", boss:"オモロス・モルファ・クライドラ・ワーム"},
+ {jp:"始まりの砂漠", en:"The Desert of Beginnings", ring:"壁の外(3つ目)", ore:"galaxite", note:"中に溶岩採石場(橋を持っていく。マグマのスライムで燃える)とオアシス。", boss:"ラ・アカール・イグニアス・ファイドラ・コマンダー・ニムルザ"},
+ {jp:"光輝の辺境", en:"The Shimmering Frontier", ring:"900〜1170(1080で一周)", ore:"solarite", note:"硬いクリスタルのブロックに囲まれている。手前の3エリアにも卵形に点在する。", boss:"—"},
+ {jp:"通路", en:"The Passage", ring:"外周(約1240〜)", ore:null, note:"暗く広い。敵がどんどん湧くので拠点を置きにくい。硫黄の虫が落とす爆弾に注意。", boss:"ウルシュライム"},
+ {jp:"空虚", en:"Breaker's Reach", ring:"ワールドの北の端", ore:"relucite", note:"ニムルザを倒すと入れる。油・火・爆発が多い。中に虚無の地帯。", boss:"S.A.H.A.B.A.R・オブリドラ"},
 ];
 
 // build: melee range magic summon boom misc
 const ARMOR = [
- {lv:3,jp:"銅",en:"Copper",b:"misc",how:"銅の延べ棒21(銅の金床)",set:"—",ore:"copper"},
- {lv:3,jp:"ウォリアー",en:"Warrior",b:"melee",how:"木箱・ウィングリング",set:"近接の攻撃速度+3.6%"},
+ {lv:3,jp:"銅",en:"Copper",b:"misc",how:"銅のインゴット21(銅の金床)",set:"—",ore:"copper"},
+ {lv:3,jp:"戦士",en:"Warrior",b:"melee",how:"木箱・ウィングリング",set:"近接の攻撃速度+3.6%"},
  {lv:3,jp:"レンジャー",en:"Ranger",b:"range",how:"グラーチ・木箱",set:"弾が+1体貫通"},
  {lv:3,jp:"レイン",en:"Rain",b:"misc",how:"スライム22・銅9(銅の金床)",set:"スライムの減速を50〜72%弱める"},
  {lv:3,jp:"見習い",en:"Apprentice",b:"magic",how:"鍵付きの銅の箱",set:"魔法バリアの6%を魔法ダメージに"},
- {lv:3,jp:"呪医",en:"Witch Doctor",b:"summon",how:"鍵付きの銅の箱・木箱",set:"ミニオンの攻撃速度+31.5%"},
- {lv:5,jp:"青銅",en:"Bronze",b:"misc",how:"銅15・錫15・繊維12(錫の金床)",set:"—",ore:"tin"},
+ {lv:3,jp:"呪術師",en:"Witch Doctor",b:"summon",how:"鍵付きの銅の箱・木箱",set:"ミニオンの攻撃速度+31.5%"},
+ {lv:5,jp:"青銅",en:"Bronze",b:"misc",how:"銅15・スズ15・繊維12(スズの金床)",set:"—",ore:"tin"},
  {lv:5,jp:"チーフテン",en:"Chieftain",b:"summon",how:"カベリングのスカーミッシャー",set:"2部位でミニオン上限+2"},
  {lv:6,jp:"料理鍋",en:"Cooking Pot",b:"misc",how:"ゴーム",set:"2部位で料理の効果+84%"},
  {lv:7,jp:"鉄",en:"Iron",b:"misc",how:"鉄38・金6・繊維17(鉄の金床)",set:"HPが低い時に装甲+19%",ore:"iron"},
  {lv:7,jp:"カベリング",en:"Caveling",b:"melee",how:"カベリング",set:"—(近接ダメージと回避)"},
  {lv:7,jp:"ソアリング",en:"Soaring",b:"magic",how:"鍵付きの鉄の箱",set:"2部位で移動速度+6.4%、3部位で会心時に魔法+23%"},
  {lv:7,jp:"ブラスト",en:"Blast",b:"boom",how:"鍵付きの銅・鉄の箱",set:"爆発範囲+31%"},
- {lv:9,jp:"ハイブボーン",en:"Hivebone",b:"melee",how:"ハイブマザー",set:"酸のダメージ無効"},
- {lv:10,jp:"スカーレット",en:"Scarlet",b:"misc",how:"スカーレット47・鉄9・羊毛12(スカーレットの金床)",set:"敵を倒すごとに会心率+3%(5回まで)",ore:"scarlet"},
- {lv:10,jp:"ハンター",en:"Hunter",b:"range",how:"鍵付きのスカーレットの箱・カベリングのハンター",set:"3秒止まると会心率+15%"},
+ {lv:9,jp:"ハイブボーン",en:"Hivebone",b:"melee",how:"ハイヴマザー",set:"酸のダメージ無効"},
+ {lv:10,jp:"真紅石",en:"Scarlet",b:"misc",how:"真紅石47・鉄9・羊毛12(真紅石の金床)",set:"敵を倒すごとに会心率+3%(5回まで)",ore:"scarlet"},
+ {lv:10,jp:"ハンター",en:"Hunter",b:"range",how:"鍵付きの真紅石の箱・カベリングのハンター",set:"3秒止まると会心率+15%"},
  {lv:10,jp:"モールドウェブ",en:"Moldweb",b:"melee",how:"カビに覆われた箱",set:"カビの感染を無効"},
  {lv:10,jp:"リリーパッド",en:"Lily Pad",b:"magic",how:"原生地の水で釣る",set:"水のそばで魔法+30%"},
- {lv:10,jp:"堕ちた番人",en:"Corrupt Warden",b:"summon",how:"鍵付きのスカーレットの箱",set:"ミニオンの会心率+15%"},
+ {lv:10,jp:"堕ちた番人",en:"Corrupt Warden",b:"summon",how:"鍵付きの真紅石の箱",set:"ミニオンの会心率+15%"},
  {lv:10,jp:"ワイルドワーデン",en:"Wildwarden",b:"misc",how:"原生地の箱",set:"ペット装備時にHP+15%"},
- {lv:11,jp:"アイビー",en:"Ivy's",b:"misc",how:"アイビー",set:"毒を当てると少しの間会心率+25%"},
- {lv:12,jp:"オクタリン",en:"Octarine",b:"misc",how:"オクタリン67・スカーレット13・金11(オクタリンの金床)",set:"減ったHP1%ごとに攻撃速度+0.2%",ore:"octarine"},
- {lv:12,jp:"スライム",en:"Slime",b:"melee",how:"モーファ",set:"2部位で滑らない"},
+ {lv:11,jp:"アイヴィー",en:"Ivy's",b:"misc",how:"アイヴィー",set:"毒を当てると少しの間会心率+25%"},
+ {lv:12,jp:"オクタリン",en:"Octarine",b:"misc",how:"オクタリン67・真紅石13・金11(オクタリンの金床)",set:"減ったHP1%ごとに攻撃速度+0.2%",ore:"octarine"},
+ {lv:12,jp:"スライム",en:"Slime",b:"melee",how:"モルファ",set:"2部位で滑らない"},
  {lv:12,jp:"ドリーマー",en:"Dreamer",b:"range",how:"沈んだ海の箱",set:"撃つたびに遠距離+2%(10回まで)"},
  {lv:13,jp:"オモロス",en:"Omoroth's",b:"misc",how:"オモロス",set:"水のそばで装甲+23.1%"},
  {lv:13,jp:"ソーサラー",en:"Sorcerer",b:"magic",how:"鍵付きのオクタリンの箱",set:"残りマナに応じて魔法+最大26%"},
  {lv:13,jp:"スカラー",en:"Scholar's",b:"summon",how:"カベリングのスカラー",set:"2部位でミニオン+23.7%"},
  {lv:13,jp:"ダイビング",en:"Diving",b:"misc",how:"釣り",set:"釣り力の24%を遠距離ダメージに"},
- {lv:14,jp:"ギャラクサイト",en:"Galaxite",b:"misc",how:"ギャラクサイト84・オクタリン30・ストローリーポリーの甲羅12(ギャラクサイトの金床)",set:"HP満タンの時ダメージ+12.7%",ore:"galaxite"},
- {lv:14,jp:"アサシン",en:"Assassin",b:"melee",how:"鍵付きのギャラクサイトの箱",set:"2部位で回避後に攻撃速度+26.6%"},
+ {lv:14,jp:"ガラクサイト",en:"Galaxite",b:"misc",how:"ガラクサイト84・オクタリン30・ストローリーポリーの甲羅12(ガラクサイトの金床)",set:"HP満タンの時ダメージ+12.7%",ore:"galaxite"},
+ {lv:14,jp:"アサシン",en:"Assassin",b:"melee",how:"鍵付きのガラクサイトの箱",set:"2部位で回避後に攻撃速度+26.6%"},
  {lv:14,jp:"タッセル",en:"Tassel",b:"range",how:"オアシスの箱",set:"自分よりHPが低い敵を15%で即死"},
  {lv:14,jp:"ストーン",en:"Stone",b:"misc",how:"鍵付きの鉄の箱(胸・脚)",set:"2部位でボスへのダメージ+20%。各部位でボスからの被ダメ減"},
- {lv:15,jp:"スカラベ",en:"Scarab",b:"melee",how:"ラーアカー",set:"トゲのダメージを近接・遠距離に上乗せ"},
- {lv:16,jp:"ソーラライト",en:"Solarite",b:"misc",how:"ソーラライト100・金33・甲羅18(ソーラライトの金床)",set:"HP満タンの時ダメージ+23.6%",ore:"solarite"},
- {lv:16,jp:"コスモス",en:"Cosmos",b:"misc",how:"チャレンジアリーナ・鍵付きのソーラライトの箱",set:"2部位で燃焼無効"},
+ {lv:15,jp:"スカラベ",en:"Scarab",b:"melee",how:"ラ・アカール",set:"トゲのダメージを近接・遠距離に上乗せ"},
+ {lv:16,jp:"ソラライト",en:"Solarite",b:"misc",how:"ソラライト100・金33・甲羅18(ソラライトの金床)",set:"HP満タンの時ダメージ+23.6%",ore:"solarite"},
+ {lv:16,jp:"コスモス",en:"Cosmos",b:"misc",how:"チャレンジアリーナ・鍵付きのソラライトの箱",set:"2部位で燃焼無効"},
  {lv:16,jp:"マグマ",en:"Magma",b:"melee",how:"イグニアス",set:"燃焼無効"},
  {lv:16,jp:"ハズマット",en:"Hazmat",b:"melee",how:"Brave Merchant で購入",set:"放射能のダメージ無効"},
  {lv:16,jp:"グリム",en:"Grim",b:"summon",how:"いろいろな宝箱",set:"魔法の強化分の48%をミニオンにも"},
  {lv:16,jp:"神授の王",en:"Godsent King",b:"misc",how:"砂漠の王・女王・王子の箱",set:"ダッシュ時間+85%。各部位で魂の発動率アップ"},
  {lv:16,jp:"マイナー",en:"Miner's",b:"misc",how:"溶岩で釣る・宝箱",set:"壁を掘ると少しの間移動速度+16%"},
- {lv:17,jp:"パンドリウム",en:"Pandorium",b:"melee",how:"パンドリウム75・ソーラライト26・細胞質28(裂け目の像)",set:"5秒被弾しないと近接+80%",ore:"pandorium"},
- {lv:17,jp:"アーケインモンク",en:"Arcane Monk",b:"magic",how:"鍵付きのソーラライトの箱",set:"詠唱中マナ回復+30%"},
+ {lv:17,jp:"パンドリウム",en:"Pandorium",b:"melee",how:"パンドリウム75・ソラライト26・細胞質28(裂け目の像)",set:"5秒被弾しないと近接+80%",ore:"pandorium"},
+ {lv:17,jp:"アーケインモンク",en:"Arcane Monk",b:"magic",how:"鍵付きのソラライトの箱",set:"詠唱中マナ回復+30%"},
  {lv:17,jp:"ヒドラの骨",en:"Hydra Bone",b:"melee",how:"ヒドラ3体(1体1部位)",set:"2部位で近接を当てると20%で遠距離+30%"},
  {lv:17,jp:"コア・コマンダー",en:"Core Commander",b:"misc",how:"コア・コマンダー",set:"2部位で自分と仲間のダメージ+25%"},
  {lv:17,jp:"ニンジャ",en:"Ninja",b:"misc",how:"きらめく水で釣る",set:"—(回避と会心)"},
- {lv:18,jp:"ヴォイドフューズ",en:"Void-Fused",b:"melee",how:"レルサイト75・パンドリウム26・腐食合金28",set:"受けたダメージをためて周りに放つ",ore:"relucite"},
+ {lv:18,jp:"ヴォイドフューズ",en:"Void-Fused",b:"melee",how:"リラサイト75・パンドリウム26・腐食合金28",set:"受けたダメージをためて周りに放つ",ore:"relucite"},
  {lv:18,jp:"砂漠の守護者",en:"Desert Guardian",b:"summon",how:"砂漠の水で釣る",set:"2部位でミニオン+25%"},
  {lv:18,jp:"サルフォッシル",en:"Sulfossil",b:"boom",how:"ウルシュライム",set:"2部位で爆発+25%"},
- {lv:19,jp:"溶接工",en:"Welder",b:"melee",how:"サハバー",set:"燃えている間ダメージ+100%"},
+ {lv:19,jp:"溶接工",en:"Welder",b:"melee",how:"S.A.H.A.B.A.R",set:"燃えている間ダメージ+100%"},
  {lv:19,jp:"シャドウ",en:"Shadow",b:"misc",how:"オブリドラ",set:"2部位で自分と仲間のダメージ+31.3%"},
 ];
 const BUILD = {all:"すべて",melee:"近接",range:"遠距離",magic:"魔法",summon:"召喚",boom:"爆発",misc:"汎用・その他"};
 
 const ORES = [
- ["copper","土ブロック","地下世界"],["tin","粘土ブロック","粘土洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘れられた遺跡"],
- ["scarlet","草ブロック","アゼオスの原生地"],["octarine","ビーチブロック","沈んだ海"],["galaxite","砂漠ブロック","始まりの砂漠"],
- ["solarite","クリスタルブロック","きらめく辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","ブレイカーズ・リーチ"]];
+ ["copper","土ブロック","土の洞窟"],["tin","粘土ブロック","粘土の洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘却の遺跡"],
+ ["scarlet","草ブロック","アゼオスの原生地域"],["octarine","ビーチブロック","沈んだ海"],["galaxite","砂漠ブロック","始まりの砂漠"],
+ ["solarite","クリスタルブロック","光輝の辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","空虚"]];
 const SMELT = [
- ["炉","Furnace","銅・錫・鉄"],["スメルターキルン","Smelter Kiln","金・スカーレット・オクタリン"],
- ["フューリーフォージ","Fury Forge","ギャラクサイト・ソーラライト・パンドリウム・レルサイト"],["ガラスの炉","Glass Smelter","砂→ガラス"]];
+ ["炉","Furnace","銅・スズ・鉄"],["スメルターキルン","Smelter Kiln","金・真紅石・オクタリン"],
+ ["フューリーフォージ","Fury Forge","ガラクサイト・ソラライト・パンドリウム・リラサイト"],["ガラスの炉","Glass Smelter","砂→ガラス"]];
 const BENCH = [
  ["基本の作業台","Basic Workbench","最初の道具・木の防具"],["銅の作業台・金床","Copper","銅の道具と防具。レインの防具"],
- ["錫の作業台・金床","Tin","錫の道具、青銅の防具"],["鉄の作業台・金床","Iron","鉄の道具と防具"],
- ["スカーレットの作業台・金床","Scarlet","スカーレットの装備。ボート作業台もこの頃"],["オクタリンの作業台・金床","Octarine","オクタリンの装備・釣り竿"],
- ["ギャラクサイトの作業台・金床","Galaxite","ギャラクサイトの装備"],["ソーラライトの作業台・金床","Solarite","ソーラライトの装備"],
- ["裂け目の像","Rift Statue","パンドリウムの防具"],["レルサイトの鍛冶台","Relucite Smithing Table","ヴォイドフューズの防具など"]];
+ ["スズの作業台・金床","Tin","スズの道具、青銅の防具"],["鉄の作業台・金床","Iron","鉄の道具と防具"],
+ ["真紅石の作業台・金床","Scarlet","真紅石の装備。ボート作業台もこの頃"],["オクタリンの作業台・金床","Octarine","オクタリンの装備・釣り竿"],
+ ["ガラクサイトの作業台・金床","Galaxite","ガラクサイトの装備"],["ソラライトの作業台・金床","Solarite","ソラライトの装備"],
+ ["裂け目の像","Rift Statue","パンドリウムの防具"],["リラサイトの鍛冶台","Relucite Smithing Table","ヴォイドフューズの防具など"]];
 
 const FOOD = [
  {t:"スライムで遅くならない", d:"<b>Yellow Blister Head</b> の料理でスライムの減速が無効(基本10分)。グラーチ・ゴーム・キングスライム戦で効く。"},
- {t:"酸のダメージを受けない", d:"<b>Green Blister Head</b> の料理で酸のダメージが無効。ハイブマザー戦に。"},
+ {t:"酸のダメージを受けない", d:"<b>Green Blister Head</b> の料理で酸のダメージが無効。ハイヴマザー戦に。"},
  {t:"移動速度を上げる", d:"<b>Heart Berry</b>+<b>Bomb Pepper</b> で移動速度+21%(1分)。<b>Spirit Veil</b>+<b>Golden Bloat Oat</b> のレア料理なら+45.2%(2分)。"},
  {t:"武器に合わせた料理", d:"<b>Dagger Fin</b>=ミニオンのダメージ、<b>Pink Palace Fish</b>=近接の攻撃速度、<b>Teal Palace Fish</b>=遠距離の攻撃速度、<b>Devil Worm</b>=遠距離の物理ダメージ、<b>Pewpaya</b>=遠距離の物理。"},
  {t:"燃焼対策", d:"溶岩採石場で釣れる魚の料理。イグニアス戦に。"},
@@ -560,7 +610,7 @@ const MISC = [
 ];
 const SOULS = [
  ["アゼオス","近接の会心時、10%で雷のビーム"],["オモロス","遠距離・魔法の命中時、3%で竜巻"],
- ["ラーアカー","近接・遠距離・魔法の命中時、5%で追尾する古代の弾"],["ドルイドラ","HP+10%"],["クライドラ","装甲+10%"],["パイドラ","ダメージ+10%"]];
+ ["ラ・アカール","近接・遠距離・魔法の命中時、5%で追尾する古代の弾"],["ドルイドラ","HP+10%"],["クライドラ","装甲+10%"],["ファイドラ","ダメージ+10%"]];
 
 
 const DROPS={"glurch":{"sure":[["Glurch Eye","glurch-eye","1","100%"],["Slime Oil Idol","slime-oil-idol","1","100%"]],"chest":[["Melting Crystal Ring","melting-crystal-ring","1","9.52%"],["Blob Rosary Necklace","blob-rosary-necklace","1","9.52%"],["Oozy Egg","oozy-egg","1","9.52%"],["Sticky Stick","sticky-stick","1","15.87%"],["Ranger Hood","ranger-hood","1","7.94%"],["Ranger Pants","ranger-pants","1","7.94%"],["Ranger Tunic","ranger-tunic","1","7.94%"],["Apprentice Robe","apprentice-robe","1","7.94%"],["Apprentice Hat","apprentice-hat","1","7.94%"],["Apprentice Pants","apprentice-pants","1","7.94%"],["Crescent Ring","crescent-ring","1","7.94%"]],"pool":[["Slime","slime","8–10","75.96%"],["Ancient Gemstone","ancient-gemstone","1–2","42.04%"],["Mechanical Part","mechanical-part","1–2","23.3%"],["Copper Ore","copper-ore","2–5","42.04%"],["Tin Ore","tin-ore","1–3","23.3%"],["Rare Candy","rare-candy","1","23.3%"],["Rusty Dagger","rusty-dagger","1","12.27%"],["Melting Crystal Ring","melting-crystal-ring","1","14.57%"],["Blob Rosary Necklace","blob-rosary-necklace","1","14.57%"],["Oozy Egg","oozy-egg","1","14.57%"],["Sticky Stick","sticky-stick","1","23.3%"],["Ranger Hood","ranger-hood","1","12.27%"],["Ranger Pants","ranger-pants","1","12.27%"],["Ranger Tunic","ranger-tunic","1","12.27%"],["Glurch Figurine","glurch-figurine","1","17.93%"],["Apprentice Robe","apprentice-robe","1","12.27%"],["Apprentice Hat","apprentice-hat","1","12.27%"],["Apprentice Pants","apprentice-pants","1","12.27%"],["Crescent Ring","crescent-ring","1","12.27%"]]},"ghorm":{"sure":[["Ghorm's Horn","ghorm-s-horn","1","100%"],["Larva Meat","larva-meat","20; +10","100%"],["Ghorm's Stomach Backpack","ghorm-s-stomach-backpack","1; +1","100%"],["Mysterious Idol","mysterious-idol","1","100%"]],"chest":[["Larva Ring","larva-ring","1","10.2%"],["Flintlock Musket","flintlock-musket","1","6.8%"],["Cooking Pot Lid","cooking-pot-lid","1","10.2%"],["Cooking Pot Tub","cooking-pot-tub","1","10.2%"],["Hand Drill","hand-drill","1","6.8%"],["Arcane Staff","arcane-staff","1","6.8%"],["Chieftain Headdress","chieftain-headdress","1","10.2%"],["Chieftain Tunic","chieftain-tunic","1","10.2%"],["Chieftain Shorts","chieftain-shorts","1","10.2%"],["Tome of Breach","tome-of-breach","1","8.16%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1–2","18.31%"],["Mechanical Part","mechanical-part","1–2","33.84%"],["Fiber","fiber","3–5","52.07%"],["Iron Ore","iron-ore","2–5","66.87%"],["Gold Ore","gold-ore","1–3","40.66%"],["Shiny Larva Meat","shiny-larva-meat","1","22.44%"],["Larva Ring","larva-ring","1","14.01%"],["Larva Chest","larva-chest","1","14.01%"],["Flintlock Musket","flintlock-musket","1","9.53%"],["Cooking Pot Lid","cooking-pot-lid","1","14.01%"],["Cooking Pot Tub","cooking-pot-tub","1","14.01%"],["Ghorm Figurine","ghorm-figurine","1","20.4%"],["Amber Larva","amber-larva","1","0.99%"],["Rare Candy","rare-candy","1","22.44%"],["Deceased Explorer","deceased-explorer","1","4.86%"],["Hand Drill","hand-drill","1","9.53%"],["Arcane Staff","arcane-staff","1","9.53%"],["Chieftain Headdress","chieftain-headdress","1","14.01%"],["Chieftain Tunic","chieftain-tunic","1","14.01%"],["Chieftain Shorts","chieftain-shorts","1","14.01%"],["Tome of Breach","tome-of-breach","1","11.34%"]]},"malugaz":{"sure":[["Stolen Crystal Heart","stolen-crystal-heart","1","100%"]],"chest":[["Skull Ring","skull-ring","1","16.95%"],["Skull Necklace","skull-necklace","1","16.95%"],["Shaman Skull","shaman-skull","1","8.47%"],["Arcane Staff","arcane-staff","1","8.47%"],["Soaring Headgear","soaring-headgear","1","8.47%"],["Soaring Poncho","soaring-poncho","1","8.47%"],["Soaring Pants","soaring-pants","1","8.47%"],["Tome of Ashes","tome-of-ashes","1","8.47%"],["Bomb Necklace","bomb-necklace","1","8.47%"],["Runestone Scepter","runestone-scepter","1","6.78%"]],"pool":[["Ancient Gemstone","ancient-gemstone","5–8","42.59%"],["Mechanical Part","mechanical-part","4–7","57.58%"],["Gold Bar","gold-bar","4–7","44.96%"],["Fireball Staff","fireball-staff","1","17.41%"],["Scrapzooka","scrapzooka","1","17.41%"],["Stone Mortar","stone-mortar","1","17.41%"],["Battle Axe","battle-axe","1","9.04%"],["Skull Ring","skull-ring","1","17.41%"],["Skull Necklace","skull-necklace","1","17.41%"],["Ritual Goblet","ritual-goblet","1","9.04%"],["Oracle Card \"Entity\"","oracle-card-entity","1","10.76%"],["Caveling Skull","caveling-skull","1","5.5%"],["Small Caveling Skull","small-caveling-skull","1","5.5%"],["Blood Skull","blood-skull","1","5.5%"],["Malugaz Figurine","malugaz-figurine","1","18.21%"],["Beast Booster","beast-booster","1","14.13%"],["Shaman Skull","shaman-skull","1","9.04%"],["Bomb","bomb","4–8","3.7%"],["Large Bomb","large-bomb","4–8","3.7%"],["Rift Lens","rift-lens","1","17.41%"],["Hourglass Ring","hourglass-ring","1","17.41%"],["Arcane Staff","arcane-staff","1","9.04%"],["Soaring Headgear","soaring-headgear","1","9.04%"],["Soaring Poncho","soaring-poncho","1","9.04%"],["Soaring Pants","soaring-pants","1","9.04%"],["Tome of Ashes","tome-of-ashes","1","9.04%"],["Bomb Necklace","bomb-necklace","1","9.04%"],["Hookshot","hookshot","1","17.41%"],["Runestone Scepter","runestone-scepter","1","7.28%"]]},"hive":{"sure":[["Larva Meat","larva-meat","15; +8","100%"]],"chest":[["Larva Helm","larva-helm","1","12%"],["Scrapzooka","scrapzooka","1","8%"],["Stone Mortar","stone-mortar","1","8%"],["Broken Handle","broken-handle","1","4%"],["Fang Necklace","fang-necklace","1","12%"],["Hivebone Helm","hivebone-helm","1","12%"],["Hivebone Breastplate","hivebone-breastplate","1","12%"],["Hivebone Pants","hivebone-pants","1","12%"],["Rift Lens","rift-lens","1","8%"],["Hourglass Ring","hourglass-ring","1","8%"],["Corrosion Staff","corrosion-staff","1","4%"]],"pool":[["Fiber","fiber","3–5","34.87%"],["Ancient Gemstone","ancient-gemstone","1","52.13%"],["Iron Ore","iron-ore","2–5","58.13%"],["Gold Ore","gold-ore","1–3","29.87%"],["Grub Knot","grub-knot","1","8.8%"],["Clot Ring","clot-ring","1","24.55%"],["Grub Egg Necklace","grub-egg-necklace","1","24.55%"],["Battle Axe","battle-axe","1","8.8%"],["Larva Helm","larva-helm","1","12.97%"],["Scrapzooka","scrapzooka","1","8.8%"],["Stone Mortar","stone-mortar","1","8.8%"],["Broken Handle","broken-handle","1","4.48%"],["Hive Mother Figurine","hive-mother-figurine","1","18.93%"],["Rare Candy","rare-candy","1","20.84%"],["Fang Necklace","fang-necklace","1","12.97%"],["Hivebone Helm","hivebone-helm","1","12.97%"],["Hivebone Breastplate","hivebone-breastplate","1","12.97%"],["Hivebone Pants","hivebone-pants","1","12.97%"],["Rift Lens","rift-lens","1","8.8%"],["Hourglass Ring","hourglass-ring","1","8.8%"],["Carapace Helm","carapace-helm","1","16.98%"],["Carapace Breastplate","carapace-breastplate","1","16.98%"],["Scratched Stone","scratched-stone","1","8.8%"],["Corrosion Staff","corrosion-staff","1","4.48%"]]},"king":{"sure":[["King Slime Crown","king-slime-crown","1","100%"],["Royal Gel","royal-gel","1","100%"],["Oozy Royal Egg","oozy-royal-egg","1","100%"],["King Slime Figurine","king-slime-figurine","1","100%"],["Terraria - Journey's Beginning","terraria-journey-s-beginning","1","100%"],["Healing Potion","healing-potion","5","100%"]],"chest":[],"pool":[]},"azeos":{"sure":[["Soul of Azeos","soul-of-azeos","1","100%"],["Pile of Chum Idol","pile-of-chum-idol","1","100%"],["Stillwater Echo-Map","stillwater-echo-map","1","100%"]],"chest":[["Broken Handle","broken-handle","1","10%"],["Azeos Beak Necklace","azeos-beak-necklace","1","15%"],["Sky Ring","sky-ring","1","15%"],["Ancient Pickaxe","ancient-pickaxe","1","12.5%"],["Azeos' Dash Feather","azeos-dash-feather","1","15%"],["Sun Caller","sun-caller","1","10%"],["Glimmering Egg","glimmering-egg","1","20%"],["Blightbloom Scepter","blightbloom-scepter","1","2.5%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","66.86%"],["Scarlet Ore","scarlet-ore","2–5","66.86%"],["Gold Ore","gold-ore","1–3","39.66%"],["Petrified Egg","petrified-egg","1","5.86%"],["Broken Handle","broken-handle","1","11.45%"],["Azeos Beak Necklace","azeos-beak-necklace","1","16.77%"],["Sky Ring","sky-ring","1","16.77%"],["Ancient Pickaxe","ancient-pickaxe","1","14.14%"],["Azeos' Dash Feather","azeos-dash-feather","1","16.77%"],["Wildwarden Pauldrons","wildwarden-pauldrons","1","8.69%"],["Azeos Figurine","azeos-figurine","1","12.8%"],["Beast Booster","beast-booster","1","8.69%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","21.82%"],["Corrupt Warden Mask","corrupt-warden-mask","1","21.82%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","21.82%"],["Sun Caller","sun-caller","1","11.45%"],["Tome of Sprouts","tome-of-sprouts","1","11.45%"],["Large Valuable Pouch","large-valuable-pouch","1","11.45%"],["Glimmering Egg","glimmering-egg","1","21.82%"],["Blightbloom Scepter","blightbloom-scepter","1","2.97%"]]},"ivy":{"sure":[["Runic Echo-Map","runic-echo-map","1","100%"]],"chest":[["Ivy's Ring","ivy-s-ring","1","13.43%"],["Poisonous Sickle","poisonous-sickle","1","8.96%"],["Remedaisy Necklace","remedaisy-necklace","1","8.96%"],["Ivy's Pants","ivy-s-pants","1","8.96%"],["Ivy's Thorn Harness","ivy-s-thorn-harness","1","8.96%"],["Toxic Defender","toxic-defender","1","8.96%"],["Oozy Poison Egg","oozy-poison-egg","1","5.97%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","8.96%"],["Corrupt Warden Mask","corrupt-warden-mask","1","8.96%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","8.96%"],["Noxious Meteor Staff","noxious-meteor-staff","1","8.96%"]],"pool":[["Poison Slime","poison-slime","8–10","85.11%"],["Scarlet Ore","scarlet-ore","10–15","36.66%"],["Gold Ore","gold-ore","5–7","22.57%"],["Ancient Gemstone","ancient-gemstone","2–3","32.21%"],["Mechanical Part","mechanical-part","2–4","32.21%"],["Ivy's Ring","ivy-s-ring","1","20.52%"],["Poisonous Sickle","poisonous-sickle","1","14.09%"],["Remedaisy Necklace","remedaisy-necklace","1","14.09%"],["Ivy's Pants","ivy-s-pants","1","14.09%"],["Ivy's Thorn Harness","ivy-s-thorn-harness","1","14.09%"],["Toxic Defender","toxic-defender","1","14.09%"],["Oozy Poison Egg","oozy-poison-egg","1","9.58%"],["Ivy Figurine","ivy-figurine","1","17.36%"],["Beast Booster","beast-booster","1","11.86%"],["Corrupt Warden Tunic","corrupt-warden-tunic","1","14.09%"],["Corrupt Warden Mask","corrupt-warden-mask","1","14.09%"],["Corrupt Warden Shorts","corrupt-warden-shorts","1","14.09%"],["Noxious Meteor Staff","noxious-meteor-staff","1","14.09%"]]},"omoroth":{"sure":[["Soul of Omoroth","soul-of-omoroth","1","100%"],["Phantasmal Echo-Map","phantasmal-echo-map","1","100%"]],"chest":[["Omoroth's Necklace","omoroth-s-necklace","1","12.5%"],["Omoroth's Ring","omoroth-s-ring","1","12.5%"],["Omoroth's Beak","omoroth-s-beak","1","12.5%"],["Omoroth's Helm","omoroth-s-helm","1","12.5%"],["Omoroth's Chestplate","omoroth-s-chestplate","1","12.5%"],["Omoroth's Leg Armor","omoroth-s-leg-armor","1","12.5%"],["Crescent Necklace","crescent-necklace","1","12.5%"],["Moonstone","moonstone","1","12.5%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","56.78%"],["Octarine Ore","octarine-ore","2–5","74.54%"],["Gold Ore","gold-ore","1–3","41.08%"],["Giant Squid Eye","giant-squid-eye","1","7.49%"],["Omoroth's Necklace","omoroth-s-necklace","1","19.51%"],["Omoroth's Ring","omoroth-s-ring","1","19.51%"],["Omoroth's Beak","omoroth-s-beak","1","19.51%"],["Omoroth's Helm","omoroth-s-helm","1","19.51%"],["Omoroth's Chestplate","omoroth-s-chestplate","1","19.51%"],["Omoroth's Leg Armor","omoroth-s-leg-armor","1","19.51%"],["Anchor Axe","anchor-axe","1","22.7%"],["Omoroth Figurine","omoroth-figurine","1","16.21%"],["Beast Booster","beast-booster","1","11.06%"],["Crescent Necklace","crescent-necklace","1","19.51%"],["Moonstone","moonstone","1","19.51%"],["Gilded Hookshot","gilded-hookshot","1","19.51%"]]},"morpha":{"sure":[],"chest":[["Morpha's Ring","morpha-s-ring","1","10.34%"],["Coral Ring","coral-ring","1","10.34%"],["Slime Helm","slime-helm","1","10.34%"],["Slime Armor","slime-armor","1","10.34%"],["Slippery Slime Sword","slippery-slime-sword","1","10.34%"],["Morpha's Bubble Backpack","morpha-s-bubble-backpack","1","10.34%"],["Oozy Slippery Egg","oozy-slippery-egg","1","6.9%"],["Sorcerer Robe","sorcerer-robe","1","10.34%"],["Sorcerer Hood","sorcerer-hood","1","10.34%"],["Sorcerer Pants","sorcerer-pants","1","10.34%"]],"pool":[["Slippery Slime","slippery-slime","8–10","87.35%"],["Octarine Ore","octarine-ore","10–15","32.28%"],["Gold Ore","gold-ore","5–7","12.61%"],["Ancient Gemstone","ancient-gemstone","2–3","28.66%"],["Mechanical Part","mechanical-part","2–4","28.66%"],["Morpha's Ring","morpha-s-ring","1","13.7%"],["Coral Ring","coral-ring","1","13.7%"],["Slime Helm","slime-helm","1","13.7%"],["Slime Armor","slime-armor","1","13.7%"],["Slippery Slime Sword","slippery-slime-sword","1","13.7%"],["Morpha's Bubble Backpack","morpha-s-bubble-backpack","1","13.7%"],["Morpha Figurine","morpha-figurine","1","17.29%"],["Oozy Slippery Egg","oozy-slippery-egg","1","9.31%"],["Beast Booster","beast-booster","1","11.52%"],["Sorcerer Robe","sorcerer-robe","1","13.7%"],["Sorcerer Hood","sorcerer-hood","1","13.7%"],["Sorcerer Pants","sorcerer-pants","1","13.7%"],["Dreamer Headband","dreamer-headband","1","13.7%"],["Dreamer Vest","dreamer-vest","1","13.7%"],["Dreamer Shalvar","dreamer-shalvar","1","13.7%"]]},"raakar":{"sure":[["Soul of Ra-Akar","soul-of-ra-akar","1","100%"],["Fateful Echo-Map","fateful-echo-map","1","100%"]],"chest":[["Ra-Akar's Necklace","ra-akar-s-necklace","1","25%"],["Scarab Visor","scarab-visor","1","25%"],["Scarab Harness","scarab-harness","1","25%"],["Scarab Legs","scarab-legs","1","25%"]],"pool":[["Ancient Gemstone","ancient-gemstone","1","68.43%"],["Galaxite Ore","galaxite-ore","2–5","79.52%"],["Blasting Dung","blasting-dung","3–5","32.03%"],["Crystal Spearhead","crystal-spearhead","1","8.21%"],["Desert Diamond","desert-diamond","1","5.2%"],["Ring of Sand","ring-of-sand","1","16.79%"],["Ra-Akar's Necklace","ra-akar-s-necklace","1","14.94%"],["Scarab Visor","scarab-visor","1","14.94%"],["Scarab Harness","scarab-harness","1","14.94%"],["Scarab Legs","scarab-legs","1","14.94%"],["Ra-Akar Figurine","ra-akar-figurine","1","14%"],["Beast Booster","beast-booster","1","10.17%"],["Moonstone","moonstone","1","19.5%"],["Soul Lantern","soul-lantern","1","19.5%"],["Puppet Ring","puppet-ring","1","19.5%"],["Zealot's Scimitar","zealot-s-scimitar","1","19.5%"],["Blizzard Staff","blizzard-staff","1","16.79%"]]},"igneous":{"sure":[["Sacred Echo-Map","sacred-echo-map","1","100%"]],"chest":[["Magma Horn Armor","magma-horn-armor","1","19.57%"],["Magma Torso Armor","magma-torso-armor","1","19.57%"],["Magma Shin Armor","magma-shin-armor","1","19.57%"],["Scorching Aegis","scorching-aegis","1","19.57%"],["Burnzooka","burnzooka","1","17.39%"],["Oozy Lava Egg","oozy-lava-egg","1","4.35%"]],"pool":[["Magma Slime","magma-slime","8–10","80.25%"],["Ancient Gemstone","ancient-gemstone","2–3","52.85%"],["Galaxite Ore","galaxite-ore","2–5","43.87%"],["Cipher Parchment","cipher-parchment","1","18.15%"],["Magma Horn Armor","magma-horn-armor","1","18.15%"],["Magma Torso Armor","magma-torso-armor","1","18.15%"],["Magma Shin Armor","magma-shin-armor","1","18.15%"],["Scorching Aegis","scorching-aegis","1","18.15%"],["Burnzooka","burnzooka","1","16.28%"],["Oozy Lava Egg","oozy-lava-egg","1","4.29%"],["Igneous Figurine","igneous-figurine","1","14.75%"],["Beast Booster","beast-booster","1","10.44%"],["Grim Breastplate","grim-breastplate","1","18.15%"],["Grim Hood","grim-hood","1","18.15%"],["Grim Legwear","grim-legwear","1","18.15%"],["Large Ore and Block Pouch","large-ore-and-block-pouch","1","23.58%"],["Sniper Rifle","sniper-rifle","1","5.34%"]]},"worm":{"sure":[["Atlantean Worm Heart","atlantean-worm-heart","1","100%"]],"chest":[["Atlantean Worm Sword","atlantean-worm-sword","1","25%"],["Atlantean Worm Ring","atlantean-worm-ring","1","25%"],["Atlantean Worm Necklace","atlantean-worm-necklace","1","25%"],["Atlantean Worm Helmet","atlantean-worm-helmet","1","25%"]],"pool":[["Ancient Gemstone","ancient-gemstone","2–3","62.49%"],["Bottom Tracer","bottom-tracer","2–5","41.84%"],["Silver Dart","silver-dart","2–5","29.87%"],["White Coralotl","white-coralotl","2–5","29.87%"],["Beryll Angle Fish","beryll-angle-fish","2–5","41.84%"],["Jasper Angle Fish","jasper-angle-fish","2–3","29.87%"],["Cosmic Form","cosmic-form","1","18.93%"],["Atlantean Worm Figurine","atlantean-worm-figurine","1","12.97%"],["Atlantean Worm Sword","atlantean-worm-sword","1","12.97%"],["Solarite Ore","solarite-ore","4–5","59.26%"],["Atlantean Worm Ring","atlantean-worm-ring","1","12.97%"],["Atlantean Worm Necklace","atlantean-worm-necklace","1","12.97%"],["Atlantean Worm Helmet","atlantean-worm-helmet","1","12.97%"],["Atlantean Worm Heart","atlantean-worm-heart","1","6.66%"],["Scholar Backpack","scholar-backpack","1","6.66%"],["Sun Caller","sun-caller","1","6.66%"],["Large Fish Pouch","large-fish-pouch","1","12.97%"]]},"druidra":{"sure":[["Soul of Druidra","soul-of-druidra","1","100%"],["Pink Hydra Eye","pink-hydra-eye","3; +3","100%"],["Jungle Emerald","jungle-emerald","2; +2","100%"],["Verdant Echo-Map","verdant-echo-map","1","100%"]],"chest":[["Hydra Tooth","hydra-tooth","1","33.33%"],["Hydra Bone Shins","hydra-bone-shins","1","33.33%"],["Druidra's Ring","druidra-s-ring","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","81.55%"],["Ancient Gemstone","ancient-gemstone","2–3","73.41%"],["Scarlet Ore","scarlet-ore","5–8","26.18%"],["Druidra Figurine","druidra-figurine","1","13.91%"],["Hydra Tooth","hydra-tooth","1","17.76%"],["Hydra Bone Shins","hydra-bone-shins","1","17.76%"],["Druidra's Ring","druidra-s-ring","1","17.76%"],["Amber Chunk","amber-chunk","1","8.55%"],["Beast Booster","beast-booster","1–2","16.49%"],["Ricochet Shuriken","ricochet-shuriken","1–2","17.76%"],["Mold Shell","mold-shell","1","8.55%"],["Arcane Monk Cloak","arcane-monk-cloak","1","15.21%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","15.21%"],["Arcane Monk Leggings","arcane-monk-leggings","1","15.21%"],["Scholar Backpack","scholar-backpack","1","9.92%"],["Sun Caller","sun-caller","1","9.92%"],["Tome of Decay","tome-of-decay","1","9.92%"],["Large Seed and Crop Pouch","large-seed-and-crop-pouch","1","12.6%"],["Coiled Branch","coiled-branch","1","30.67%"]]},"crydra":{"sure":[["Soul of Crydra","soul-of-crydra","1","100%"],["White Hydra Eye","white-hydra-eye","3; +3","100%"],["Ocean Sapphire","ocean-sapphire","2; +2","100%"],["Gelid Echo-Map","gelid-echo-map","1","100%"]],"chest":[["Hydra Bone Shield","hydra-bone-shield","1","33.33%"],["Hydra Bone Breastplate","hydra-bone-breastplate","1","33.33%"],["Crydra's Ring","crydra-s-ring","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","78.01%"],["Ancient Gemstone","ancient-gemstone","2–3","72.98%"],["Octarine Ore","octarine-ore","5–8","25.94%"],["Crydra Figurine","crydra-figurine","1","13.77%"],["Hydra Bone Shield","hydra-bone-shield","1","17.58%"],["Hydra Bone Breastplate","hydra-bone-breastplate","1","17.58%"],["Crydra's Ring","crydra-s-ring","1","17.58%"],["Beast Booster","beast-booster","1–2","16.33%"],["Fizzy Crystal","fizzy-crystal","1","8.46%"],["Crystal Shard Club","crystal-shard-club","1","17.58%"],["Crystal Sphere","crystal-sphere","1","8.46%"],["Arcane Monk Cloak","arcane-monk-cloak","1","15.06%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","15.06%"],["Arcane Monk Leggings","arcane-monk-leggings","1","15.06%"],["Scholar Backpack","scholar-backpack","1","9.82%"],["Sun Caller","sun-caller","1","9.82%"],["Soul Medallion","soul-medallion","1","17.58%"],["Tome of Decay","tome-of-decay","1","9.82%"],["Frozen Orb","frozen-orb","1","30.39%"],["Blizzard Staff","blizzard-staff","1","11.15%"]]},"pyrdra":{"sure":[["Soul of Pyrdra","soul-of-pyrdra","1","100%"],["Desert Ruby","desert-ruby","2; +2","100%"],["Pyric Echo-Map","pyric-echo-map","1","100%"]],"chest":[["Hydra Bone Sword","hydra-bone-sword","1","33.33%"],["Hydra Bone Helm","hydra-bone-helm","1","33.33%"],["Pyrdra's Necklace","pyrdra-s-necklace","1","33.33%"]],"pool":[["Solarite Ore","solarite-ore","5–8","80.67%"],["Ancient Gemstone","ancient-gemstone","2–3","72.46%"],["Galaxite Ore","galaxite-ore","5–8","25.64%"],["Pyrdra Figurine","pyrdra-figurine","1","13.6%"],["Hydra Bone Sword","hydra-bone-sword","1","17.37%"],["Hydra Bone Helm","hydra-bone-helm","1","17.37%"],["Pyrdra's Necklace","pyrdra-s-necklace","1","17.37%"],["Beast Booster","beast-booster","1–2","16.13%"],["Starlight Shards","starlight-shards","1","8.36%"],["Obliteration Ray","obliteration-ray","1","17.37%"],["Kingfish Scale","kingfish-scale","1","8.36%"],["Arcane Monk Cloak","arcane-monk-cloak","1","14.87%"],["Arcane Monk Blindfold","arcane-monk-blindfold","1","14.87%"],["Arcane Monk Leggings","arcane-monk-leggings","1","14.87%"],["Scholar Backpack","scholar-backpack","1","9.69%"],["Sun Caller","sun-caller","1","9.69%"],["Soul Medallion","soul-medallion","1","17.37%"],["Tome of Decay","tome-of-decay","1","9.69%"],["Magma Rod","magma-rod","1","30.05%"],["Large Potion Pouch","large-potion-pouch","1","7.01%"]]},"commander":{"sure":[],"chest":[["Void Gun","void-gun","1","20%"],["Trinity Heart","trinity-heart","1","20%"],["Core Commander Helm","core-commander-helm","1","20%"],["Core Commander Brigandine","core-commander-brigandine","1","20%"],["Core Commander Greaves","core-commander-greaves","1","20%"],["Gray Easter Egg","gray-easter-egg","1","15%"],["Samhain Goodie Bag","samhain-goodie-bag","1","10%"],["Spookaveling Figurine","spookaveling-figurine","1","1%"],["Spooky Blanket Hood","spooky-blanket-hood","1","2%"],["Spooky Blanket Cape","spooky-blanket-cape","1","2%"],["Snowball","snowball","1","50%"],["Cookies & Milk","cookies-milk","1","20%"],["Gingerbreadling Figurine","gingerbreadling-figurine","1","1%"],["Gingerbread Hood","gingerbread-hood","1","1%"],["Gingerbread Top","gingerbread-top","1","1%"],["Gingerbread Pants","gingerbread-pants","1","1%"]],"pool":[["Ancient Gemstone","ancient-gemstone","5–8","73.29%"],["Beast Booster","beast-booster","1–2","38.97%"],["Starlight Shards","starlight-shards","1","11.28%"],["Core Commander Figurine","core-commander-figurine","1","18.86%"],["Unleashed Core Commander Figurine","unleashed-core-commander-figurine","1","6.53%"],["Void Gun","void-gun","1","27.72%"],["Trinity Heart","trinity-heart","1","27.72%"],["Core Commander Helm","core-commander-helm","1","27.72%"],["Core Commander Brigandine","core-commander-brigandine","1","27.72%"],["Core Commander Greaves","core-commander-greaves","1","27.72%"],["Jungle Emerald","jungle-emerald","1–2","57.13%"],["Ocean Sapphire","ocean-sapphire","1–2","57.13%"],["Desert Ruby","desert-ruby","1–2","57.13%"]]},"urschleim":{"sure":[["Giant Mitochondrion","giant-mitochondrion","1; +1","100%"]],"chest":[["Squishy Egg","squishy-egg","1","14.29%"],["Sulfossil Helmet","sulfossil-helmet","1","28.57%"],["Sulfossil Cuirass","sulfossil-cuirass","1","28.57%"],["Sulfossil Boots","sulfossil-boots","1","28.57%"]],"pool":[["Squishy Egg","squishy-egg","1","21.37%"],["Sulfur Bomb","sulfur-bomb","5–8","30.59%"],["Cytoplasm","cytoplasm","6–12","53.19%"],["Calcified Shell","calcified-shell","1–4","53.19%"],["Sulfossil Helmet","sulfossil-helmet","1","38.92%"],["Sulfossil Cuirass","sulfossil-cuirass","1","38.92%"],["Sulfossil Boots","sulfossil-boots","1","38.92%"],["Urschleim Figurine","urschleim-figurine","1","17.42%"],["Jungle Emerald","jungle-emerald","1","38.92%"],["Desert Ruby","desert-ruby","1","38.92%"],["Ocean Sapphire","ocean-sapphire","1","38.92%"]]},"nimruza":{"sure":[["Brood Void Neuron","brood-void-neuron","1","100%"],["Veil Echo-Map","veil-echo-map","1","100%"]],"chest":[["Desert Guardian Mask","desert-guardian-mask","1","21.05%"],["Desert Guardian Tunic","desert-guardian-tunic","1","21.05%"],["Desert Guardian Pants","desert-guardian-pants","1","15.79%"],["Corrupted Meteor Staff","corrupted-meteor-staff","1","21.05%"],["Minion Detonator","minion-detonator","1","21.05%"]],"pool":[["Ancient Gemstone","ancient-gemstone","3–5","89.96%"],["Blasting Dung","blasting-dung","5–7","91.35%"],["Desert Guardian Mask","desert-guardian-mask","1","34.04%"],["Desert Guardian Tunic","desert-guardian-tunic","1","34.04%"],["Desert Guardian Pants","desert-guardian-pants","1","26.61%"],["Corrupted Meteor Staff","corrupted-meteor-staff","1","34.04%"],["Minion Detonator","minion-detonator","1","34.04%"],["Nimruza Figurine","nimruza-figurine","1","15.91%"]]},"sahabar":{"sure":[["Herald Void Neuron","herald-void-neuron","1","100%"],["Void Idol","void-idol","1","100%"]],"chest":[["S.A.H.A.B.A.R.'s Mortar Housing","s-a-h-a-b-a-r-s-mortar-housing","1","10%"],["Welder Helmet","welder-helmet","1","30%"],["Welder Chestplate","welder-chestplate","1","30%"],["Welder Leggings","welder-leggings","1","30%"]],"pool":[["Relucite Ore","relucite-ore","2–5","77.52%"],["Mechanical Part","mechanical-part","1–12","54.02%"],["Corrupted Alloy","corrupted-alloy","3–12","54.02%"],["S.A.H.A.B.A.R.'s Mortar Housing","s-a-h-a-b-a-r-s-mortar-housing","1","16.2%"],["Welder Helmet","welder-helmet","1","42.32%"],["Welder Chestplate","welder-chestplate","1","42.32%"],["Welder Leggings","welder-leggings","1","42.32%"],["Oil Grenade","oil-grenade","5–8","32.08%"],["S.A.H.A.B.A.R. Trophy","s-a-h-a-b-a-r-trophy","1","15.12%"]]},"oblidra":{"sure":[["Desert Ruby","desert-ruby","2; +2","100%"],["Ocean Sapphire","ocean-sapphire","2; +2","100%"],["Jungle Emerald","jungle-emerald","2; +2","100%"],["Oblidra's Heart","oblidra-s-heart","1","100%"]],"chest":[["Shadow Helmet","shadow-helmet","1","33.33%"],["Shadow Chestplate","shadow-chestplate","1","33.33%"],["Shadow Leggings","shadow-leggings","1","33.33%"]],"pool":[["Ancient Gemstone","ancient-gemstone","3–5","43.46%"],["Corrupted Alloy","corrupted-alloy","5–8","32.69%"],["Relucite Ore","relucite-ore","5–8","53.01%"],["Shadow Helmet","shadow-helmet","1","38.23%"],["Shadow Chestplate","shadow-chestplate","1","38.23%"],["Shadow Leggings","shadow-leggings","1","38.23%"],["Oblidra Figurine","oblidra-figurine","1","10.31%"]]}};
@@ -603,7 +653,7 @@ function renderGuide(){
   const i=STEPS.findIndex((_,k)=>!stepDone(k));
   const done=STEPS.filter((_,k)=>stepDone(k)).length;
   if(i<0){
-    $("#hero").innerHTML=`<div class="stage"><img src="${bimg(bossById.oblidra)}" alt=""></div><div><div class="k">ルート完了</div><h3>任意のボスで装備集め</h3><p>アイビー・モーファ・イグニアス・ワーム・ウルシュライム・オブリドラが残っています。</p><a class="btn" href="#bosses">ボス図鑑へ</a></div>`;
+    $("#hero").innerHTML=`<div class="stage"><img src="${bimg(bossById.oblidra)}" alt=""></div><div><div class="k">ルート完了</div><h3>任意のボスで装備集め</h3><p>アイヴィー・モルファ・イグニアス・アトラスワーム・ウルシュライム・オブリドラが残っています。</p><a class="btn" href="#bosses">ボス図鑑へ</a></div>`;
   }else{
     const s=STEPS[i],b=s.boss&&bossById[s.boss];
     $("#hero").innerHTML=`<div class="stage"><img src="${stepImg(i)}" alt=""></div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div><h3>${esc(s.t)}</h3><p>${s.d}</p>${b?`<button class="btn" data-open="${b.id}">攻略を見る</button>`:`<button class="btn ghost" data-step="${i}">完了にする</button>`}</div>`;
@@ -639,8 +689,8 @@ function renderDex(){
 
 // ===== ボスのシート =====
 let sheetBoss=null;
-function dropCell(r,kind){const [name,sl,amt,pct]=r;
-  return `<div class="drop${kind==="sure"?" sure":""}" title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(name)}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></div>`}
+function dropCell(r,kind){const [name,sl,amt,pct]=r;const acc=accByEn[name],tg=acc?"button":"div";
+  return `<${tg} class="drop${kind==="sure"?" sure":""}"${acc?` data-acc="${acc.s}"`:""} title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jn(name))}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></${tg}>`}
 function openBoss(id,tab){
   const b=bossById[id]; if(!b) return; sheetBoss=id;
   const D=DROPS[id]||{sure:[],chest:[],pool:[]}, d=beaten.includes(id), my=packs[id]||[];
@@ -674,7 +724,7 @@ function openBoss(id,tab){
   if(location.hash!=="#boss-"+id) history.replaceState(null,"","#boss-"+id);
 }
 function selTab(t){document.querySelectorAll("#sheetIn [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#sheetIn [data-p]").forEach(p=>p.hidden=p.dataset.p!==t)}
-function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(location.hash.startsWith("#boss-")) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
+function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
 
 // ===== 地図 =====
 const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
@@ -686,7 +736,7 @@ let areaSel=store.get("area",0);
 function renderMap(){
   $("#map").innerHTML=`<div class="wmap"><img src="${IMG}worldmap.webp" alt="ワールドマップの例" width="900" height="975">${PINS.map((p,i)=>`<button class="pin${areaSel===i?" sel":""}" data-area="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${AREAS[i].jp}"><img src="${IMG+PIN_ICON[i]}.png" alt=""></button>`).join("")}</div>`;
   const a=AREAS[areaSel];
-  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}`;
+  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}${(()=>{const ms=ENEMIES.filter(m=>m.a===areaSel);return ms.length?`<div class="sub" style="margin-top:10px">出てくる敵</div><div class="bosses">${ms.map(m=>`<button class="mini" data-mob="${m.id}"><img src="${mimg(m)}" alt="">${esc(m.jp)}</button>`).join("")}</div>`:""})()}`;
 }
 
 // ===== 防具 =====
@@ -703,14 +753,14 @@ function renderArmor(){
 function renderOres(){
   const sm={copper:"Furnace",tin:"Furnace",iron:"Furnace",gold:"Smelter Kiln",scarlet:"Smelter Kiln",octarine:"Smelter Kiln",galaxite:"Fury Forge",solarite:"Fury Forge",pandorium:"Fury Forge",relucite:"Fury Forge"};
   const smJ={"Furnace":"炉","Smelter Kiln":"スメルターキルン","Fury Forge":"フューリーフォージ"};
-  $("#chain").innerHTML=ORES.map(([k,block,area])=>`<div class="pn link"><div class="cell"><img src="${oreImg(k)}" alt=""><b>${ORE[k][0]}の鉱石</b><small>${esc(block)}${area!=="—"?" ・ "+esc(area):""}</small></div><div class="arr">▶</div><div class="cell"><img src="${iimg(sm[k])}" alt=""><b>${smJ[sm[k]]}</b><small>${sm[k]}</small></div><div class="arr">▶</div><div class="cell"><img src="${IMG}i-${k}-bar.png" alt=""><b>${ORE[k][0]}の延べ棒</b></div></div>`).join("");
+  $("#chain").innerHTML=ORES.map(([k,block,area])=>`<div class="pn link"><div class="cell"><img src="${oreImg(k)}" alt=""><b>${ORE[k][0]}の鉱石</b><small>${esc(block)}${area!=="—"?" ・ "+esc(area):""}</small></div><div class="arr">▶</div><div class="cell"><img src="${iimg(sm[k])}" alt=""><b>${smJ[sm[k]]}</b><small>${sm[k]}</small></div><div class="arr">▶</div><div class="cell"><img src="${IMG}i-${k}-bar.png" alt=""><b>${ORE[k][0]}のインゴット</b></div></div>`).join("");
   $("#benches").innerHTML=BENCH.map(([jp,en,what])=>{const nm=BENCH_IMG[en];return `<div class="pn bench">${nm?`<img src="${iimg(nm)}" alt="" loading="lazy">`:""}<div><b>${esc(jp)}</b><small>${esc(what)}</small></div></div>`}).join("");
 }
 const BENCH_IMG={"Basic Workbench":"Basic Workbench","Copper":"Copper Workbench","Tin":"Tin Workbench","Iron":"Iron Workbench","Scarlet":"Scarlet Workbench","Octarine":"Octarine Workbench","Galaxite":"Galaxite Workbench","Solarite":"Solarite Workbench","Rift Statue":"Rift Statue","Relucite Smithing Table":"Relucite Smithing Table"};
 
 // ===== 小技 =====
-function ings(html){const names=[...html.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).filter(hasI);
-  return names.length?`<div class="ing">${[...new Set(names)].map(n=>`<span><img src="${iimg(n)}" alt="">${esc(n)}</span>`).join("")}</div>`:""}
+function ings(html){const names=[...html.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).filter(n=>hasI(REV[n]||n));
+  return names.length?`<div class="ing">${[...new Set(names)].map(n=>`<span><img src="${iimg(REV[n]||n)}" alt="">${esc(n)}</span>`).join("")}</div>`:""}
 const SOUL_EN=["Azeos","Omoroth","Ra-Akar","Druidra","Crydra","Pyrdra"];
 function renderTips(){
   $("#foodTips").innerHTML=FOOD.map(x=>`<div class="pn tip" id="food-${slug(x.t)||encodeURIComponent(x.t)}"><h3>${esc(x.t)}</h3>${ings(x.d)}<p>${x.d.replace(/<\/?b>/g,"")}</p></div>`).join("");
@@ -719,8 +769,92 @@ function renderTips(){
   $("#miscTips").innerHTML=MISC.map(x=>`<div class="pn tip" id="tip-${encodeURIComponent(x.t)}"><h3>${MISC_ICON[x.t]?`<img class="ico" src="${iimg(MISC_ICON[x.t])}" alt=""> `:""}${esc(x.t)}</h3><p>${x.d}</p></div>`).join("");
 }
 
+// ===== 和名 =====
+const REV={};Object.entries(JPN).forEach(([e,j])=>{REV[j]=e});
+const jn=n=>JPN[n]||n;
+const JRE=new RegExp("(?<![A-Za-z])("+Object.keys(JPN).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-z])","g");
+const J=s=>typeof s==="string"?s.replace(JRE,m=>JPN[m]):s;
+function jpAll(o){for(const k in o){if(k==="en")continue;const v=o[k];if(typeof v==="string")o[k]=J(v);else if(Array.isArray(v))o[k]=v.map(x=>typeof x==="string"?J(x):(x&&typeof x==="object"?(jpAll(x),x):x));}}
+[BOSSES,STEPS,FOOD,MISC,AREAS,ARMOR].forEach(a=>a.forEach(jpAll));
+const AREA_SHORT=["土の洞窟","粘土の洞窟","忘却の遺跡","原生地域","沈んだ海","始まりの砂漠","光輝の辺境","通路","空虚"];
+const RAR={Common:"ふつう",Uncommon:"アンコモン",Rare:"レア",Epic:"エピック",Legendary:"レジェンダリー"};
+const KARI='<span class="kari" title="日本の攻略サイトで確認できなかった名前です">仮訳</span>';
+
+// ===== モンスター図鑑 =====
+const mobById=Object.fromEntries(ENEMIES.map(m=>[m.id,m]));
+const mimg=m=>IMG+"e-"+m.id+(MOB_PNG.has(m.id)?".png":".gif");
+const MOB_PNG=new Set(["cocoon","void-larva-cocoon"]);
+let mobFilter=store.get("mobf",-1);
+function renderMobs(){
+  const opts=[[-1,"すべて"],...AREA_SHORT.map((a,i)=>[i,a])];
+  $("#mobFilter").innerHTML=opts.map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
+  const list=ENEMIES.filter(m=>mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0));
+  $("#mobDex").innerHTML=list.map(m=>`<button class="mon seen mob" data-mob="${m.id}"><div class="pic"><img src="${mimg(m)}" alt="" loading="lazy"></div><b>${esc(m.jp)}</b><small>HP ${m.hp?m.hp.toLocaleString():"—"} ・ ${AREA_SHORT[m.a]}</small></button>`).join("");
+}
+function sheetHead(img,cls,title,sub,tags){
+  return `<div class="head"><span style="width:34px"></span><div class="grip"></div><button class="x" data-close aria-label="閉じる">×</button></div>
+   <div class="bossTop"><div class="arena ${cls}"><img src="${img}" alt=""></div><div class="bossName"><div><h3>${title}</h3><div class="en">${esc(sub)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${tags}</div></div></div>`}
+function itemCell(jpName,en,sl,pct,extra){
+  const acc=accByEn[en];
+  return `<${acc?`button data-acc="${acc.s}"`:"div"} class="drop${extra||""}" title="${esc(en)}"><img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jpName)}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</${acc?"button":"div"}>`}
+function openSheet(html,hash){
+  $("#sheetIn").innerHTML=html;
+  const dlg=$("#sheet"); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","") }
+  $("#sheetIn").scrollTop=0; sheetBoss=null;
+  if(location.hash!=="#"+hash) history.replaceState(null,"","#"+hash);
+}
+function openMob(id){
+  const m=mobById[id]; if(!m) return;
+  const acc=m.d.filter(r=>accByEn[r[1]]),rest=m.d.filter(r=>!accByEn[r[1]]);
+  openSheet(sheetHead(mimg(m),"mobArena",esc(m.jp)+(m.ok?"":KARI),m.en,`<span class="tag">${AREA_SHORT[m.a]}</span>${m.passive?'<span class="tag">攻撃してこない</span>':""}`)+`
+   <div class="pane" style="padding-top:12px">
+     <div class="stats"><div><small>HP</small><b>${m.hp?m.hp.toLocaleString():"—"}</b></div><div><small>攻撃</small><b>${m.dmg||"—"}</b></div><div><small>Lv</small><b>${m.lv||"—"}</b></div></div>
+     ${acc.length?`<div class="sub">アクセサリー</div><div class="drops">${acc.map(r=>itemCell(r[0],r[1],r[2],r[3])).join("")}</div>`:""}
+     ${rest.length?`<div class="sub">ドロップ</div><p class="small muted" style="margin-top:-2px">1回倒した時に出る確率。イベント限定のものは除いています。</p><div class="drops">${rest.map(r=>itemCell(r[0],r[1],r[2],r[3])).join("")}</div>`:`<p class="small muted">ドロップはありません。</p>`}
+     <button class="btn ghost" data-goarea="${m.a}" style="margin-top:4px">${AREA_SHORT[m.a]}を地図で見る</button>
+   </div>`,"mob-"+id);
+}
+
+// ===== アクセサリー =====
+const accByEn=Object.fromEntries(ACCS.map(a=>[a.en,a])), accBySlug=Object.fromEntries(ACCS.map(a=>[a.s,a]));
+const ACC_T={all:"すべて",Ring:"リング",Necklace:"ネックレス",Offhand:"左手",Bag:"バッグ",Lantern:"ランタン",Pouch:"ポーチ"};
+const STAT_G={"":"効果で絞る",hp:"体力・回復",armor:"防具・回避",crit:"クリティカル",melee:"近接",range:"遠距離",magic:"魔法",minion:"ミニオン",speed:"移動・攻撃スピード",mine:"採掘・鉱石",fish:"釣り",boom:"爆発",light:"光"};
+const STAT_RE={hp:/Health|HealOverTime|LifeOnHit|Regen/,armor:/Armor|Dodge|Barrier|ReducedDamage|Immune/,crit:/Crit/,melee:/Melee|LifeOnHit|Thorns/,range:/Range/,magic:/Magic|Mana/,minion:/Minion/,speed:/Speed/,mine:/Mining|Ore/,fish:/Fish|Boat/,boom:/Explos|Napalm/,light:/Glow/};
+let accType=store.get("acct","all"),accStat="";
+const statTxt=([id,v])=>{const c=CL[id];if(!c)return id;const n=c[1]?(v/10).toFixed(1).replace(/\.0$/,""):v;return c[0].replace("{v}",n)};
+function accSrc(a){
+  const s=[];
+  if(a.m.length) s.push(a.cs?a.cs:"クラフト");
+  if(a.pol) s.push("宝飾品作業台で上質化");
+  const by=[...new Set(a.src.map(x=>x[0]))];
+  if(by.length) s.push(by.slice(0,2).join("・")+(by.length>2?` ほか${by.length-2}`:""));
+  if(a.ch) s.push("宝箱");
+  return s.join(" / ")||"—";
+}
+function renderAcc(){
+  $("#accFilter").innerHTML=Object.entries(ACC_T).map(([k,v])=>`<button class="chip" data-at="${k}" aria-pressed="${k===accType}">${v}</button>`).join("")+
+    `<select class="chip sel" id="accStat" aria-label="効果で絞る">${Object.entries(STAT_G).map(([k,v])=>`<option value="${k}"${k===accStat?" selected":""}>${v}</option>`).join("")}</select>`;
+  const list=ACCS.filter(a=>(accType==="all"||a.t===accType)&&(!accStat||a.st.some(([id])=>STAT_RE[accStat].test(id)))).sort((x,y)=>x.lv-y.lv||x.jp.localeCompare(y.jp,"ja"));
+  $("#accCount").textContent=list.length+"件";
+  $("#accList").innerHTML=list.map(a=>`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
+}
+function openAcc(s){
+  const a=accBySlug[s]; if(!a) return;
+  const srcs=a.src.map(([who,ref,pct])=>{const [k,id]=ref.split(":");const img=k==="b"?bimg(bossById[id]):mimg(mobById[id]);
+    return `<button class="srcRow" ${k==="b"?`data-open="${id}"`:`data-mob="${id}"`}><img src="${img}" alt=""><span>${esc(who)}</span><b>${esc(pct)}</b></button>`}).join("");
+  openSheet(sheetHead(`${IMG}i-${a.s}.png`,"accArena r-"+a.r,esc(a.jp)+(a.ok?"":KARI),a.en,`<span class="tag">${ACC_T[a.t]}</span><span class="tag rar">${RAR[a.r]||a.r}</span><span class="tag">Lv.${a.lv}</span>${a.se?'<span class="tag">イベント</span>':""}`)+`
+   <div class="pane" style="padding-top:12px">
+     <div class="sub">効果</div><ul class="list fx">${a.st.map(x=>`<li>${esc(statTxt(x))}</li>`).join("")||"<li>—</li>"}</ul>
+     ${a.pol?`<p class="small">元のアクセサリーを宝飾品作業台で作ると、10〜50%でこちらになります。</p>`:""}
+     ${a.m.length?`<div class="sub">クラフト${a.cs?`(${esc(a.cs)})`:""}</div><div class="drops">${a.m.map(([j,en,n])=>`<div class="drop"><span class="amt">×${n}</span><img src="${IMG}i-${slug(en)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(j)}</small></div>`).join("")}</div>`:""}
+     ${srcs?`<div class="sub">落とす敵</div><div class="srcs">${srcs}</div>`:""}
+     ${a.ch?`<p class="small">宝箱やダンジョンの箱から出ることがあります。</p>`:""}
+     ${!a.m.length&&!srcs&&!a.ch&&!a.pol?`<p class="small muted">${a.se?"季節イベントの期間に手に入ります。":"宝箱や商人など、特別な方法で手に入ります。"}</p>`:""}
+   </div>`,"acc-"+s);
+}
+
 // ===== タブ =====
-const TABS=["guide","bosses","areas","armor","ores","tips"];
+const TABS=["guide","bosses","mobs","areas","armor","acc","ores","tips"];
 function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
   TABS.forEach(t=>$("#"+t).hidden=t!==tab);
@@ -730,7 +864,8 @@ function show(tab,keepScroll){
 function jump(id){const el=document.getElementById(id);if(el){el.scrollIntoView({block:"center"});el.animate?.([{boxShadow:"0 0 0 3px var(--gold)"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400})}}
 function route(){
   const h=location.hash.slice(1);
-  if(h.startsWith("boss-")){ if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab","bosses")).hidden) show(store.get("tab","bosses"),true); openBoss(h.slice(5)); return }
+  const m=h.match(/^(boss|mob|acc)-(.+)$/);
+  if(m){ const def={boss:"bosses",mob:"mobs",acc:"acc"}[m[1]]; if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab",def)).hidden) show(store.get("tab",def),true); ({boss:openBoss,mob:openMob,acc:openAcc})[m[1]](m[2]); return }
   closeSheet(); show(h||store.get("tab","guide"));
 }
 
@@ -739,7 +874,11 @@ const DROP_OF={};
 Object.entries(DROPS).forEach(([id,D])=>[...D.sure,...D.chest,...D.pool].forEach(([n,sl])=>{(DROP_OF[n]=DROP_OF[n]||{sl,b:new Set()}).b.add(id)}));
 const INDEX=[
   ...BOSSES.map(b=>({k:"ボス",t:b.jp,sub:b.en,img:bimg(b),s:[b.jp,b.en,b.area,b.how,b.get,...b.prep,...b.fight].join(" "),go:()=>openBoss(b.id)})),
-  ...Object.entries(DROP_OF).map(([n,o])=>({k:"アイテム",t:n,sub:[...o.b].map(id=>bossById[id].jp).join("・")+"が落とす",img:IMG+"i-"+o.sl+".png",s:n,go:()=>openBoss([...o.b][0],"drops")})),
+  ...Object.entries(DROP_OF).filter(([n])=>!accByEn[n]).map(([n,o])=>({k:"アイテム",t:jn(n),sub:[...o.b].map(id=>bossById[id].jp).join("・")+"が落とす",img:IMG+"i-"+o.sl+".png",s:n,go:()=>openBoss([...o.b][0],"drops")})),
+  ...ENEMIES.map(m=>({k:"モンスター",t:m.jp,sub:m.en+" ・ "+AREA_SHORT[m.a],img:mimg(m),s:m.en,go:()=>openMob(m.id)})),
+  ...ACCS.map(a=>({k:"アクセサリー",t:a.jp,sub:a.en+" ・ "+a.st.map(statTxt).join(" "),img:IMG+"i-"+a.s+".png",s:a.en+" "+ACC_T[a.t],go:()=>openAcc(a.s)})),
+  ...(()=>{const o={};ENEMIES.forEach(m=>m.d.forEach(([j,en,sl])=>{if(accByEn[en]||DROP_OF[en])return;(o[en]=o[en]||{j,sl,m:[]}).m.push(m)}));
+    return Object.entries(o).map(([en,x])=>({k:"アイテム",t:x.j,sub:x.m.slice(0,3).map(m=>m.jp).join("・")+(x.m.length>3?" ほか":"")+"が落とす",img:IMG+"i-"+x.sl+".png",s:en,go:()=>openMob(x.m[0].id)}))})(),
   ...AREAS.map((a,i)=>({k:"エリア",t:a.jp,sub:a.en,img:a.ore?oreImg(a.ore):IMG+"i-ancient-waypoint.png",s:[a.jp,a.en,a.note,a.boss].join(" "),go:()=>{areaSel=i;renderMap();location.hash="areas"}})),
   ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",sub:a.en+" armor",img:aimg(a),s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),go:()=>{armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("armor-"+slug(a.en)),50)}})),
   ...FOOD.map(x=>({k:"料理",t:x.t,sub:"",img:IMG+"i-cooking-pot.png",s:x.t+" "+x.d.replace(/<[^>]+>/g,""),go:()=>{location.hash="tips"}})),
@@ -763,6 +902,11 @@ document.addEventListener("click",e=>{
   const h=t.closest("[data-hit]");if(h){e.preventDefault();pick(+h.dataset.hit);return}
   if(!t.closest(".search")) $("#results").hidden=true;
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open);return}
+  const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
+  const ac=t.closest("[data-acc]");if(ac){openAcc(ac.dataset.acc);return}
+  const mf=t.closest("[data-mf]");if(mf){mobFilter=+mf.dataset.mf;store.set("mobf",mobFilter);renderMobs();return}
+  const at=t.closest("[data-at]");if(at){accType=at.dataset.at;store.set("acct",accType);renderAcc();return}
+  const ga=t.closest("[data-goarea]");if(ga){areaSel=+ga.dataset.goarea;store.set("area",areaSel);renderMap();closeSheet();location.hash="areas";return}
   const st=t.closest("[data-step]");if(st){toggleStep(+st.dataset.step);return}
   const f=t.closest("[data-f]");if(f){bossFilter=f.dataset.f;renderDex();return}
   const a=t.closest("[data-a]");if(a){armorFilter=a.dataset.a;renderArmor();return}
@@ -773,10 +917,11 @@ document.addEventListener("click",e=>{
   const lk=t.closest('a[href^="#boss-"]');if(lk){e.preventDefault();openBoss(lk.getAttribute("href").slice(6))}
 });
 document.addEventListener("change",e=>{
+  if(e.target.id==="accStat"){accStat=e.target.value;renderAcc();return}
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
   const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);
 });
-$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(location.hash.startsWith("#boss-"))history.replaceState(null,"","#"+store.get("tab","bosses"))});
+$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
 $("#q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.target.value="";search("")}
@@ -785,7 +930,8 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMap();renderArmor();renderOres();renderTips();route();
+$("#mobN").textContent=ENEMIES.length;$("#accN").textContent=ACCS.length;
+renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderOres();renderTips();route();
 
 </script>
 </body>
