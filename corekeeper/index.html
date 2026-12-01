@@ -702,11 +702,10 @@ function openBoss(id,tab){
      <div class="bossName"><div><h3>${esc(b.jp)}</h3><div class="en">No.${NO[id]} ${esc(b.en)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${b.req?'<span class="tag req">必須</span>':'<span class="tag">任意</span>'}${imm}</div></div>
    </div>
    <div class="tabs" role="tablist">
-     <button role="tab" data-t="guide">攻略</button><button role="tab" data-t="drops">ドロップ</button><button role="tab" data-t="pack">持ち物</button>
+     <button role="tab" data-t="guide">攻略</button><button role="tab" data-t="pack">倒し方</button><button role="tab" data-t="drops">ドロップ</button>
    </div>
    <div class="pane" data-p="guide">
      <dl class="kv"><dt>場所</dt><dd>${esc(b.area)}${b.dist!=="—"?`(コアから${esc(b.dist)})`:""}</dd><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}</dd></dl>
-     <div class="sub">立ち回り</div><ul class="list">${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    </div>
    <div class="pane" data-p="drops" hidden>
      ${D.sure.length?`<div class="sub">確定</div><div class="drops">${D.sure.map(r=>dropCell(r,"sure")).join("")}</div>`:""}
@@ -714,8 +713,9 @@ function openBoss(id,tab){
      ${D.pool.length?`<div class="sub">倒すたび</div><p class="small muted" style="margin-top:-2px">1回倒した時に1個以上出る確率</p><div class="drops">${D.pool.map(r=>dropCell(r)).join("")}</div>`:""}
    </div>
    <div class="pane" data-p="pack" hidden>
-     <p class="small muted">準備ができたらチェック。</p>
+     <div class="sub">準備</div><p class="small muted" style="margin-top:-2px">済んだものにチェック。</p>
      <div class="packs">${b.prep.map((x,i)=>`<label class="pack"><input type="checkbox" data-pack="${i}" ${my.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
+     <div class="sub">立ち回り</div><ul class="list">${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    </div>
    <div style="padding:0 16px"><button class="btn beatBtn${d?" on":""}" data-beat="${id}">${d?"撃破済み(押すと戻す)":"倒した"}</button></div>`;
   selTab(tab||"guide");
