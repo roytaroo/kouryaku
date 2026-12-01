@@ -4,7 +4,7 @@
    1語＝1セット。通常：英語 → 間 → 日本語 → 短い間。チャレンジ：ピコン → 英語 → 回答時間 → 日本語 → 短い間。
    一時停止して再開すると、止めた「段階」の頭からやり直す（英語の途中で止めたら英語をもう一度）。
    正解・不正解は記録しない（頭の中で答える形なので）。記録するのは再生の履歴だけ。 */
-const LISTEN_DEF = { gap: 1.5, freq: 10, ans: 4, src: "miss", review: 0, vol: 1 };
+const LISTEN_DEF = { gap: 0.5, freq: 10, ans: 4, src: "miss", review: 0, vol: 1 };
 const LS = { state: "stop", queue: [], qi: 0, steps: [], si: 0, rep: 0, cur: null, chal: false, toChal: 0, token: 0, done: 0, hist: {}, msg: "" };
 let lsAudio = null;
 const lsSet = () => ({ ...LISTEN_DEF, ...((S.settings && S.settings.listen) || {}) });
@@ -32,8 +32,8 @@ function lsBuildQueue() {
   return q;
 }
 function lsSteps(chal) {
-  const set = lsSet(), g = n => ({ k: "gap", n: Math.max(1, Math.round(n / 0.5)) });
-  return chal ? [{ k: "pikon" }, g(0.5), { k: "en" }, g(set.ans), { k: "ja" }, g(1)] : [{ k: "en" }, g(set.gap), { k: "ja" }, g(1)];
+  const set = lsSet(), g = n => n > 0 ? { k: "gap", n: Math.max(1, Math.round(n / 0.5)) } : null;
+  return (chal ? [{ k: "pikon" }, g(0.5), { k: "en" }, g(set.ans), { k: "ja" }, g(1)] : [{ k: "en" }, g(set.gap), { k: "ja" }, g(1)]).filter(Boolean);
 }
 function lsNextChalCount() { const f = Math.max(2, lsSet().freq); return Math.max(1, Math.round(f * (0.6 + Math.random() * 0.8))); }
 /* 次のセットへ（前のセットが完全に終わってから呼ぶ） */
