@@ -80,7 +80,7 @@ function lsEnsureAudio() {
 }
 function lsMeta() {
   if (!("mediaSession" in navigator) || !LS.cur) return;
-  try { navigator.mediaSession.metadata = new MediaMetadata({ title: (LS.chal ? "チャレンジ！ " : "") + LS.cur.en.replace(/<[^>]+>/g, ""), artist: "聞き流し英単語", album: "攻略" }); } catch (e) {}
+  try { navigator.mediaSession.metadata = new MediaMetadata({ title: (LS.chal ? "チャレンジ！ " : "") + LS.cur.en.replace(/<[^>]+>/g, ""), artist: "聞き流し英単語", album: "FLASH PASS" }); } catch (e) {}
 }
 function lsPlay() {
   lsEnsureAudio(); LS.msg = "";

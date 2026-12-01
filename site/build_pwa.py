@@ -115,7 +115,7 @@ def main():
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="攻略">
+<meta name="apple-mobile-web-app-title" content="FLASH PASS">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 """
@@ -126,7 +126,7 @@ def main():
     (OUT / "index.html").write_text(html, encoding="utf-8")
 
     (OUT / "manifest.webmanifest").write_text(json.dumps({
-        "name": "攻略・受験編", "short_name": "攻略", "start_url": "./", "scope": "./", "display": "standalone",
+        "name": "FLASH PASS", "short_name": "FLASH PASS", "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#f5f6f8", "theme_color": "#f5f6f8", "lang": "ja",
         "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     }, ensure_ascii=False, indent=1), encoding="utf-8")
