@@ -1241,8 +1241,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
         <label>定着した語の復習<select class="field" name="review"><option value="0">混ぜない</option><option value="30">30語に1語</option><option value="50">50語に1語</option><option value="100">100語に1語</option></select></label>
         <label>音量（PC向け。iPhoneは本体のボタンで）<input type="range" name="vol" min="0.2" max="1" step="0.1"></label>
       </form>
-      <button type="button" class="btn" data-lswords="1" style="margin-top:10px">PCで音声を作るための単語リストを保存</button>
-      <label class="ls-up">音声パックをアップロード（PCで、audio_pack.bin を選ぶ）<input type="file" id="lsUpload" accept=".bin,application/octet-stream"></label></details></div>
+      <button type="button" class="btn" data-lswords="1" style="margin-top:10px">PCで音声を作るための単語リストを保存</button></details></div>
   <div id="lt-miss" class="view" hidden><div class="card" id="missBox"></div></div>
   <div id="lt-other" class="view" hidden>
     <div class="card">
@@ -1388,7 +1387,7 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
     </form>
   </div>
 </div>
-<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796078083"};</script>
+<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796092357", "audio": "audio-d39e6188d188.enc"};</script>
 <script src="supabase.js"></script>
 <script>/* ===== 全画面アプリ版の起動：ログイン → 鍵で単語データを開く → 本体（app.js）を読む =====
    記録は Supabase の kouryaku_docs に保存する（1行＝1文書。col と id は今までの "days/2026-11-13" の形を2つに分けたもの）。
@@ -1476,7 +1475,9 @@ i.ticket,.chip .ticket,.ricon.ticket-i i{display:inline-block;width:22px;height:
       if (!data) throw new Error("鍵が見つからない（ログイン中：" + ((await sb.auth.getUser()).data.user || {}).email + "）");
       k = data.k; try { localStorage.setItem(KEY_LS, k); } catch (e) {}
     }
-    return crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+    const key = await crypto.subtle.importKey("raw", b64(k), "AES-GCM", false, ["decrypt"]);
+    window.KR_AUDIO = CFG.audio ? { file: CFG.audio, key } : null; // 聞き流しの本番音声（listen.js が読みこむ）
+    return key;
   }
   async function openData(key) {
     const buf = new Uint8Array(await (await fetch("data.enc?v=" + CFG.ver)).arrayBuffer());
