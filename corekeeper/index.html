@@ -385,6 +385,35 @@ a.nvarm{text-decoration:none}
 .bhp>div.std{border-color:var(--gold-deep,#6b5420)}
 .bhp small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
 .bhp b{display:block;font-family:var(--dot);font-size:16px;color:var(--gold);margin:2px 0}
+
+.chip.sk{display:inline-flex;align-items:center;gap:5px}
+.chip.sk i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.chip.sk small{font-size:11px;opacity:.8}
+.skp{padding:12px}
+.skh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.skh b{font-family:var(--dot);font-size:20px}
+.skh input{width:64px;font:inherit;font-size:16px;color:var(--fg);background:var(--well);border:2px solid var(--edge);border-radius:5px;padding:3px 6px;margin-left:4px}
+#skLvR{width:100%;margin:10px 0 6px;accent-color:var(--gold)}
+.skb{font-size:14px;margin-bottom:8px}
+.skpt{display:flex;align-items:baseline;gap:6px;padding:8px 0;border-top:2px solid var(--edge-in);border-bottom:2px solid var(--edge-in);margin-bottom:10px}
+.skpt span{font-size:13px;color:var(--muted)}
+.skpt b{font-family:var(--dot);font-size:20px;color:var(--gold)}.skpt b.over{color:#ff7b6b}
+.skpt small{color:var(--muted)}
+.btn.sm{margin-left:auto;padding:4px 10px;font-size:12px}
+.tree{display:grid;gap:8px}
+.trow{display:grid;gap:6px}.trow.c1{grid-template-columns:minmax(0,1fr);max-width:340px;margin:0 auto;width:100%}.trow.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.trow.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tn{background:var(--well);border:2px solid var(--edge-in);border-radius:6px;padding:7px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tn.on{border-color:var(--gold-deep,#6b5420)}.tn.max{border-color:var(--gold)}
+.tn.lock{opacity:.45}
+.tt{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
+.tt b{font-size:12.5px;line-height:1.3}
+.tp{font-family:var(--dot);font-size:11px;color:var(--gold);flex:none}
+.tn p{margin:0;font-size:11.5px;line-height:1.45;color:var(--fg);flex:1}
+.tn:not(.on) p{color:var(--muted)}
+.tb{display:flex;gap:4px}
+.tb button{flex:1;font:inherit;font-size:16px;line-height:1;padding:5px 0;border-radius:4px;background:var(--panel);border:2px solid var(--edge);color:var(--fg);cursor:pointer}
+.tb button:disabled{opacity:.3;cursor:default}
+#skillSum{margin-top:12px}
 </style>
 </head>
 <body>
@@ -398,7 +427,7 @@ a.nvarm{text-decoration:none}
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#skills">スキル</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -460,6 +489,13 @@ a.nvarm{text-decoration:none}
   <div class="itemGrid" id="cookList"></div>
 </section>
 
+<section id="skills" hidden>
+  <h2>スキルとタレント</h2>
+  <div class="chips" id="skillTabs"></div>
+  <div id="skillBody"></div>
+  <div id="skillSum"></div>
+</section>
+
 <section id="ores" hidden>
   <h2>鉱石とインゴット</h2>
   <div class="chain" id="chain"></div>
@@ -489,6 +525,7 @@ a.nvarm{text-decoration:none}
 <script src="cook.js"></script>
 <script src="sets.js"></script>
 <script src="bossstat.js"></script>
+<script src="skills.js"></script>
 <script>
 const IMG="img/";
 const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
@@ -1193,6 +1230,43 @@ function renderArmor(){
       ${S.src?`<div class="how">${esc(S.src)}</div>`:""}</div>`).join("")}).join("");
 }
 
+// ===== スキルとタレント =====
+const T_PARENT=[[],[0],[0],[1],[1,2],[2],[3,4],[4,5]];
+const T_ROWS=[[0],[1,2],[3,4,5],[6,7]];
+let skillSel=store.get("skSel",0);
+const skillSave=store.get("skills",{});
+SKILLS.forEach(s=>{if(!skillSave[s.k]) skillSave[s.k]={lv:0,p:[0,0,0,0,0,0,0,0]}});
+const fmtN=(v,dec)=>{const n=dec?v/10:v;return Number.isInteger(n)?String(n):n.toFixed(1)};
+const tPoints=lv=>Math.floor(lv/5)+(lv>=100?5:0);
+const tUsed=st=>st.p.reduce((a,b)=>a+b,0);
+const tOpen=(st,i)=>T_PARENT[i].length===0||T_PARENT[i].some(j=>st.p[j]>=5);
+function talentTxt(t,n){
+  const [nm,tx,per,dec]=t;const pp=fmtN(per,dec),tot=fmtN(per*Math.max(n,1),dec);
+  const re=new RegExp("(^|[^\\d.])"+pp.replace(".","\\.")+"(?![\\d.])");
+  return re.test(tx)?tx.replace(re,"$1"+tot):tx+(n>1?` ×${n}`:"");
+}
+function renderSkills(){
+  const S=SKILLS[skillSel],st=skillSave[S.k];
+  $("#skillTabs").innerHTML=SKILLS.map((s,i)=>{const x=skillSave[s.k];return `<button class="chip sk" data-sk="${i}" aria-pressed="${i===skillSel}"><i style="background:${s.c}"></i>${s.j}${x.lv?`<small>${x.lv}</small>`:""}</button>`}).join("");
+  const pts=tPoints(st.lv),used=tUsed(st),left=pts-used;
+  const [bl,per,dec]=S.b;
+  $("#skillBody").innerHTML=`<div class="pn skp">
+    <div class="skh"><b style="color:${S.c}">${S.j}</b><span>Lv.<input id="skLv" type="number" min="0" max="100" value="${st.lv}" inputmode="numeric"></span></div>
+    <input id="skLvR" type="range" min="0" max="100" value="${st.lv}" aria-label="${S.j}のレベル">
+    <div class="skb">${esc(bl.replace("{v}",fmtN(per*st.lv,dec)))}</div>
+    <div class="skpt"><span>タレントポイント</span><b class="${left<0?"over":""}">${left}</b><small>/ ${pts}</small><button class="btn ghost sm" data-skreset>振り直す</button></div>
+    <div class="tree">${T_ROWS.map(r=>`<div class="trow c${r.length}">${r.map(i=>{const t=S.t[i],n=st.p[i],op=tOpen(st,i);
+      return `<div class="tn${n?" on":""}${op?"":" lock"}${n>=5?" max":""}"><div class="tt"><b>${esc(t[0])}</b><span class="tp">${n}/5</span></div><p>${esc(talentTxt(t,n||1))}</p><div class="tb"><button data-tm="${i}" aria-label="減らす"${n?"":" disabled"}>−</button><button data-tp="${i}" aria-label="増やす"${op&&n<5&&left>0?"":" disabled"}>＋</button></div></div>`}).join("")}</div>`).join("")}</div>
+  </div>`;
+  const act=[];SKILLS.forEach(s=>{const x=skillSave[s.k];s.t.forEach((t,i)=>{if(x.p[i]) act.push([s,t,x.p[i]])})});
+  $("#skillSum").innerHTML=act.length?`<div class="sub">振っているタレント</div><ul class="list fx">${act.map(([s,t,n])=>`<li><span class="muted">${s.j}</span> ${esc(t[0])}：${esc(talentTxt(t,n))}</li>`).join("")}</ul>`:"";
+}
+function skillChange(fn){const S=SKILLS[skillSel],st=skillSave[S.k];fn(st);store.set("skills",skillSave);renderSkills();}
+function setSkillLv(v){skillChange(st=>{st.lv=Math.max(0,Math.min(100,v|0));
+  // ポイントが足りなくなったら下の段から外す
+  let over=tUsed(st)-tPoints(st.lv);for(let i=7;i>=0&&over>0;i--){const d=Math.min(st.p[i],over);st.p[i]-=d;over-=d}
+  for(let i=1;i<8;i++) if(!tOpen(st,i)) st.p[i]=0;})}
+
 // ===== 料理シミュレーター =====
 const cookBy=Object.fromEntries(COOK.map(x=>[x.s,x]));
 const CT={all:"すべて",Plant:"作物",Fish:"魚",Meat:"肉",Cheese:"その他"};
@@ -1250,7 +1324,7 @@ function pickCook(s){
 }
 
 // ===== タブ =====
-const TABS=["guide","bosses","mobs","areas","armor","acc","items","cook","ores","tips"];
+const TABS=["guide","bosses","mobs","areas","armor","acc","items","cook","skills","ores","tips"];
 function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
   TABS.forEach(t=>$("#"+t).hidden=t!==tab);
@@ -1299,6 +1373,10 @@ document.addEventListener("click",e=>{
   if(!t.closest(".search")) $("#results").hidden=true;
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
+  const sk=t.closest("[data-sk]");if(sk){skillSel=+sk.dataset.sk;store.set("skSel",skillSel);renderSkills();return}
+  const tp=t.closest("[data-tp]");if(tp){skillChange(st=>{const i=+tp.dataset.tp;if(tOpen(st,i)&&st.p[i]<5&&tUsed(st)<tPoints(st.lv))st.p[i]++});return}
+  const tm=t.closest("[data-tm]");if(tm){skillChange(st=>{const i=+tm.dataset.tm;if(st.p[i]>0)st.p[i]--;for(let k=1;k<8;k++)if(!tOpen(st,k))st.p[k]=0});return}
+  if(t.closest("[data-skreset]")){skillChange(st=>{st.p=[0,0,0,0,0,0,0,0]});return}
   const cs=t.closest("[data-cslot]");if(cs){const i=+cs.dataset.cslot;if(cookSlot===i&&cookSel[i]){cookSel[i]=null;store.set("cook",cookSel)}cookSlot=i;renderCook();return}
   const ci=t.closest("[data-cing]");if(ci){pickCook(ci.dataset.cing);return}
   const ct=t.closest("[data-ct]");if(ct){cookT=ct.dataset.ct;renderCook();return}
@@ -1326,6 +1404,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="accStat"){accStat=e.target.value;renderAcc();return}
+  if(e.target.id==="skLvR"||e.target.id==="skLv"){setSkillLv(+e.target.value);return}
   if(e.target.id==="cookFx"){cookFx=e.target.value;renderCook();return}
   if(e.target.id==="itemSort"){isort=e.target.value;ishow=120;renderItems();return}
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
@@ -1335,6 +1414,7 @@ $("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc|fr|
 $("#q").addEventListener("input",e=>search(e.target.value));
 $("#itemQ").addEventListener("input",e=>{iq=e.target.value;ishow=120;renderItems()});
 $("#cookQ").addEventListener("input",e=>{cookQ=e.target.value;renderCook()});
+document.addEventListener("input",e=>{if(e.target.id==="skLvR"){const n=$("#skLv");if(n)n.value=e.target.value}});
 $("#q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.target.value="";search("")}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%Math.max(hits.length,1);document.querySelectorAll("#results a").forEach((a,i)=>a.classList.toggle("sel",i===hi))}
@@ -1342,7 +1422,7 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMobs();renderMap();$("#setN").textContent=SETS.length+"種";renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderOres();renderTips();route();
+renderGuide();renderDex();renderMobs();renderMap();$("#setN").textContent=SETS.length+"種";renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderSkills();renderOres();renderTips();route();
 WB.walk(document.body);
 
 </script>
