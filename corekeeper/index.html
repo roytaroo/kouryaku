@@ -853,7 +853,7 @@ function setBeat(id,on){
 // ===== 進め方 =====
 // ===== ネタバレ防止 =====
 const SPOIL_B=new Set(["commander","urschleim","nimruza","sahabar","oblidra"]);
-const revealed=new Set(store.get("spoilSeen",[]));
+const revealed=new Set();try{localStorage.removeItem("ck_spoilSeen")}catch(e){}
 const isSp=id=>SPOIL_B.has(id)&&!revealed.has(id);
 const isSpA=a=>(a===7||a===8)&&!revealed.has("a"+a);
 const isSpM=m=>(m.a===7||m.a===8)&&!revealed.has("m:"+m.id);
@@ -864,7 +864,7 @@ const SECRET='<span class="secret"></span>';
 let spoilNext=null;
 function askSpoil(k,then){spoilNext=[k,then];const d=$("#spoilDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
 const RD=n=>`<span class="rd" style="width:${n}em"></span>`;
-function reveal(k){revealed.add(k);store.set("spoilSeen",[...revealed]);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
+function reveal(k){revealed.add(k);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
 function renderGuide(){
   const i=STEPS.findIndex((_,k)=>!stepDone(k));
   const done=STEPS.filter((_,k)=>stepDone(k)).length;
