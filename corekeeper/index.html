@@ -856,7 +856,7 @@ const SPOIL_B=new Set(["commander","urschleim","nimruza","sahabar","oblidra"]);
 const revealed=new Set();try{localStorage.removeItem("ck_spoilSeen")}catch(e){}
 const isSp=id=>SPOIL_B.has(id)&&!revealed.has(id);
 const isSpA=a=>(a===7||a===8)&&!revealed.has("a"+a);
-const isSpM=m=>(m.a===7||m.a===8)&&!revealed.has("m:"+m.id);
+const isSpM=m=>(m.a===7||m.a===8)&&!revealed.has("mobs");
 const SPOIL_W=[[/コア・コマンダー|Core Commander/,"commander"],[/ウルシュライム|Urschleim/,"urschleim"],[/ニムルザ|Nimruza/,"nimruza"],[/S\.A\.H\.A\.B\.A\.R|SAHABAR/,"sahabar"],[/オブリドラ|Oblidra/,"oblidra"],[/突破者の到達点|Breaker/,"a8"]];
 const isSpT=t=>SPOIL_W.some(([re,k])=>re.test(t)&&!revealed.has(k));
 const spKey=t=>{const f=SPOIL_W.find(([re,k])=>re.test(t)&&!revealed.has(k));return f?f[1]:""};
@@ -1024,7 +1024,7 @@ function renderMobs(){
   const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SECRET:`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
-    .map(m=>isSpM(m)?card(`data-reveal="m:${m.id}"`,mimg(m),RD(4.5),RD(6)," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
+    .map(m=>isSpM(m)?card(`data-reveal="mobs"`,mimg(m),RD(4.5),RD(6)," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
   if(mobKind==="all"||mobKind==="boss") h+=BOSSES.map(b=>isSp(b.id)?card(`data-reveal="${b.id}"`,bimg(b),RD(4.5),RD(6)," bossy sp"):card(`data-open="${b.id}"`,bimg(b),esc(b.jp),`ボス ・ ${esc(b.area.split(/[・(]/)[0])}`," bossy")).join("");
   FRIENDS.filter(f=>mobKind==="all"||mobKind===f.k).forEach(f=>{
     const sub=f.k==="cattle"?`家畜 ・ ${f.p.map(p=>p[0]).join("")}`:f.k==="pet"?`ペット ・ ${f.pt}`:KIND1[f.k];
@@ -1056,7 +1056,7 @@ function openSheet(html,hash){
 }
 function openMob(id){
   const m=mobById[id]; if(!m) return;
-  if(isSpM(m)) return askSpoil("m:"+m.id,()=>openMob(id));
+  if(isSpM(m)) return askSpoil("mobs",()=>openMob(id));
   const acc=m.d.filter(r=>accByEn[r[1]]),rest=m.d.filter(r=>!accByEn[r[1]]);
   openSheet(sheetHead(mimg(m),"mobArena",esc(m.jp)+(m.ok?"":KARI),m.en,`<span class="tag">${AREA_SHORT[m.a]}</span>${m.passive?'<span class="tag">非敵対</span>':""}`)+`
    <div class="pane" style="padding-top:12px">
@@ -1406,7 +1406,7 @@ const INDEX=[
   ...BOSSES.map(b=>({sp:SPOIL_B.has(b.id)?b.id:"",k:"ボス",t:b.jp,sub:b.en,img:bimg(b),s:[b.jp,b.en,b.area,b.how,b.get,...b.prep,...b.fight].join(" "),go:()=>openBoss(b.id)})),
   ...ITEMS.filter(x=>x.c!=="acc").map(x=>({k:ICAT[x.c],t:x.j,sub:x.e,img:IMG+"i-"+x.s+".png",s:x.e,go:()=>openItem(x.s)})),
   ...FRIENDS.map(f=>({k:KIND1[f.k],t:f.jp,sub:f.en,img:IMG+f.img,s:f.en,go:()=>openFriend(f.id)})),
-  ...ENEMIES.map(m=>({sp:m.a===7||m.a===8?"m:"+m.id:"",k:"モンスター",t:m.jp,sub:m.en+" ・ "+AREA_SHORT[m.a],img:mimg(m),s:m.en,go:()=>openMob(m.id)})),
+  ...ENEMIES.map(m=>({sp:m.a===7||m.a===8?"mobs":"",k:"モンスター",t:m.jp,sub:m.en+" ・ "+AREA_SHORT[m.a],img:mimg(m),s:m.en,go:()=>openMob(m.id)})),
   ...ACCS.map(a=>({k:"アクセサリー",t:a.jp,sub:a.en+" ・ "+a.st.map(statTxt).join(" "),img:IMG+"i-"+a.s+".png",s:a.en+" "+ACC_T[a.t],go:()=>openAcc(a.s)})),
 
   ...AREAS.map((a,i)=>({sp:i===7||i===8?"a"+i:"",k:"エリア",t:a.jp,sub:a.en,img:a.ore?oreImg(a.ore):IMG+"i-ancient-waypoint.png",s:[a.jp,a.en,a.note,a.boss].join(" "),go:()=>{areaSel=i;renderMap();location.hash="areas"}})),
