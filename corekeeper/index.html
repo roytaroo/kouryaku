@@ -573,6 +573,15 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .tb button{flex:1;font:inherit;font-size:16px;line-height:1;padding:5px 0;border-radius:3px;background:var(--panel);border:2px solid #000;box-shadow:inset -2px -2px 0 #0006;color:var(--fg);cursor:pointer}
 .tb button[data-tp]:not(:disabled){background:color-mix(in srgb,var(--sc) 35%,var(--panel))}
 .tb button:disabled{opacity:.3;cursor:default}
+
+.skdl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:14px 0 4px;padding:10px 0 0;border-top:2px solid var(--edge-in);font-size:13.5px}
+.skdl dt{font-family:var(--dot);color:var(--sc);font-size:12.5px;padding-top:1px}
+.skdl dd{margin:0}
+.skb b{color:var(--sc);font-weight:700}
+.sknote{margin:0 0 12px;line-height:1.6}
+.tt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.tt .tier{flex:none;font-family:var(--dot);font-size:10px;color:var(--dim)}
+.tn small.t1{font-size:11px;color:var(--muted);line-height:1.4}
 </style>
 </head>
 <body>
@@ -1437,35 +1446,35 @@ function talentTxt(t,n){
   return re.test(tx)?tx.replace(re,"$1"+tot):tx+(n>1?` ×${n}`:"");
 }
 const SK_IC={Mining:"copper-pickaxe",Running:"rubber-boots",Melee:"copper-sword",Vitality:"heart-berry",Crafting:"basic-workbench",Range:"slingshot",Gardening:"watering-can",Fishing:"wood-fishing-rod",Cooking:"cooking-pot",Magic:"arcane-staff",Summoning:"tome-of-the-dead",Explosives:"bomb"};
+const SK_HOW={Mining:"壁やブロックに12以上のダメージを与えるたびに1",Running:"1タイル歩くごとに約1",Melee:"近接攻撃を敵に当てる。攻撃が速い武器ほど1回あたりは少ない",Vitality:"敵を倒す。敵の最大体力が多いほど多く、1体で最大1,000",Crafting:"アイテムを作る",Range:"遠距離攻撃を敵に当てる。攻撃が速い武器ほど1回あたりは少ない",Gardening:"育ちきった作物を1つ収穫するたびに1",Fishing:"釣りざおで何かを釣り上げるたびに1(魚以外も)",Cooking:"料理鍋から料理を1つ取り出すたびに1",Magic:"魔法攻撃を敵に当てる。攻撃が速い武器ほど1回あたりは少ない",Summoning:"ミニオンの攻撃が敵に当たるたびに1",Explosives:"爆発で敵にダメージを与えるたびに1(何体に当たっても1)"};
 function renderSkills(){
-  const S=SKILLS[skillSel],st=skillSave[S.k];
-  $("#skillTabs").innerHTML=SKILLS.map((s,i)=>{const x=skillSave[s.k];return `<button class="sktile${i===skillSel?" on":""}" data-sk="${i}" style="--sc:${s.c}" aria-pressed="${i===skillSel}"><img src="${IMG}i-${SK_IC[s.k]}.png" alt=""><span>${s.j}</span><small>${x.lv}</small><i style="width:${x.lv}%"></i></button>`}).join("");
-  const pts=tPoints(st.lv),used=tUsed(st),left=pts-used;
+  const S=SKILLS[skillSel];
+  $("#skillTabs").innerHTML=SKILLS.map((s,i)=>`<button class="sktile${i===skillSel?" on":""}" data-sk="${i}" style="--sc:${s.c}" aria-pressed="${i===skillSel}"><img src="${IMG}i-${SK_IC[s.k]}.png" alt=""><span>${s.j}</span></button>`).join("");
   const [bl,per,dec]=S.b;
-  const node=i=>{const t=S.t[i],n=st.p[i],op=tOpen(st,i);
-    return `<div class="tn${n?" on":""}${op?"":" lock"}${n>=5?" max":""}" id="tn${i}"><div class="tt"><b>${esc(t[0])}</b></div><div class="tpips">${[0,1,2,3,4].map(k=>`<i${k<n?' class="f"':""}></i>`).join("")}</div><p>${esc(talentTxt(t,n||1))}</p><div class="tb"><button data-tm="${i}" aria-label="減らす"${n?"":" disabled"}>−</button><button data-tp="${i}" aria-label="増やす"${op&&n<5&&left>0?"":" disabled"}>＋</button></div></div>`};
+  const node=i=>{const t=S.t[i],five=talentTxt(t,5),ok=!/ ×5$/.test(five);
+    return `<div class="tn on" id="tn${i}"><div class="tt"><b>${esc(t[0])}</b></div><p>${esc(ok?five:t[1])}</p>${ok?"":`<small class="t1">1ポイント分の効果</small>`}</div>`};
   $("#skillBody").innerHTML=`<div class="pn skp" style="--sc:${S.c}">
     <div class="skhero">
-      <div class="skring" id="skRing" style="--p:${st.lv}"><img src="${IMG}i-${SK_IC[S.k]}.png" alt=""></div>
-      <div class="skinfo"><h3>${S.j}</h3><div class="sklvn">Lv.<b id="skLvN">${st.lv}</b><small>/100</small></div><div class="skb">${esc(bl.replace("{v}",fmtN(per*st.lv,dec)))}</div></div>
+      <div class="skring" style="--p:100"><img src="${IMG}i-${SK_IC[S.k]}.png" alt=""></div>
+      <div class="skinfo"><h3>${S.j}</h3><div class="skb">${esc(bl.replace("{v}",fmtN(per,dec)))} <span class="muted">(1レベルごと)</span></div><div class="skb">Lv.100で <b>${esc(bl.replace("{v}",fmtN(per*100,dec)))}</b></div></div>
     </div>
-    <div class="sklv"><button class="skstep" data-skd="-1" aria-label="レベルを下げる">−</button><input id="skLvR" type="range" min="0" max="100" value="${st.lv}" aria-label="${S.j}のレベル" style="--p:${st.lv}"><button class="skstep" data-skd="1" aria-label="レベルを上げる">＋</button><input id="skLv" type="number" min="0" max="100" value="${st.lv}" inputmode="numeric" aria-label="レベル"></div>
-    <div class="skpt"><span>タレントポイント</span><b class="${left<0?"over":""}">${left}</b><small>/ ${pts}</small><button class="btn ghost sm" data-skreset>振り直す</button></div>
-    ${pts?`<div class="pips">${Array.from({length:pts},(_,k)=>`<i${k<used?' class="u"':""}></i>`).join("")}</div>`:""}
+    <dl class="skdl"><dt>上げ方</dt><dd>${SK_HOW[S.k]}</dd>
+    <dt>ポイント</dt><dd>5レベルごとに1、Lv.100でさらに5。全部で25</dd></dl>
+    <div class="sub">タレント</div>
+    <p class="small muted sknote">数値は5ポイント振った時のもの。1つのタレントに振れるのは5ポイントまで。5ポイント振ると、線でつながった次の段が開く。全部は取れない(8個で40ポイント分)。振り直しは古代のコイン200枚。</p>
     <div class="tree" id="tree"><svg class="tlines" aria-hidden="true"></svg>${T_ROWS.map(r=>`<div class="trow c${r.length}">${r.map(node).join("")}</div>`).join("")}</div>
   </div>`;
+  $("#skillSum").innerHTML="";
   drawTree();
-  const act=[];SKILLS.forEach(s=>{const x=skillSave[s.k];s.t.forEach((t,i)=>{if(x.p[i]) act.push([s,t,x.p[i]])})});
-  $("#skillSum").innerHTML=act.length?`<div class="sub">振っているタレント</div><ul class="list fx">${act.map(([s,t,n])=>`<li><span class="muted">${s.j}</span> ${esc(t[0])}：${esc(talentTxt(t,n))}</li>`).join("")}</ul>`:"";
 }
 function drawTree(){
   const tr=$("#tree");if(!tr||!tr.offsetParent) return;
-  const st=skillSave[SKILLS[skillSel].k],o=tr.getBoundingClientRect(),svg=tr.querySelector(".tlines");
+  const o=tr.getBoundingClientRect(),svg=tr.querySelector(".tlines");
   svg.setAttribute("width",o.width);svg.setAttribute("height",o.height);
   let h="";
   T_PARENT.forEach((ps,i)=>ps.forEach(j=>{const a=$("#tn"+j).getBoundingClientRect(),b=$("#tn"+i).getBoundingClientRect();
     const x1=a.left+a.width/2-o.left,y1=a.bottom-o.top,x2=b.left+b.width/2-o.left,y2=b.top-o.top,my=(y1+y2)/2;
-    h+=`<path class="${st.p[j]>=5?"lit":""}" d="M${x1} ${y1}V${my}H${x2}V${y2}"/>`}));
+    h+=`<path class="lit" d="M${x1} ${y1}V${my}H${x2}V${y2}"/>`}));
   svg.innerHTML=h;
 }
 if(typeof ResizeObserver!=="undefined") new ResizeObserver(()=>drawTree()).observe($("#skillBody"));
