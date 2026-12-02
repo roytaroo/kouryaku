@@ -317,6 +317,28 @@ img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
 .it small{margin-left:auto;font-family:var(--dot);font-size:11px;color:var(--muted);flex:none}
 .it.r-Uncommon span{color:#7fd67a}.it.r-Rare span{color:#6fb6ff}.it.r-Epic span{color:#c48bff}.it.r-Legendary span{color:#ffb347}.it.r-Poor span{color:var(--muted)}
 #itemMore{margin-top:10px;width:100%}
+
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.smelt{padding:10px;display:grid;gap:4px}
+.smh{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0 2px 6px;font:inherit;color:var(--gold);cursor:pointer;text-align:left}
+.smh img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}
+.smh b{font-family:var(--dot);font-size:15px}
+.orow{display:grid;grid-template-columns:32px minmax(0,1fr) 14px 32px minmax(0,1fr);align-items:center;gap:8px;padding:7px 8px;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);font:inherit;color:inherit;text-align:left;cursor:pointer}
+.orow:hover{border-color:var(--core)}
+.orow img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}
+.orow .on{min-width:0}
+.orow b{display:block;font-size:13.5px;line-height:1.3}
+.orow small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{width:8px;height:8px;border-top:2px solid var(--dim);border-right:2px solid var(--dim);transform:rotate(45deg);justify-self:center}
+button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bossName{margin-bottom:14px}
+.bossName{flex-direction:column;align-items:flex-start;gap:8px}
+.bossName h3{font-size:22px;line-height:1.25}
+.bossName .en{margin-top:3px}
+.bossTop{padding-bottom:4px}
+.sheet .pane .kv{margin-top:4px}
+.mon b.sm{font-size:12.5px}.mon b.xs{font-size:11px}
+.mon small{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -628,7 +650,7 @@ const BUILD = {all:"すべて",melee:"近接",range:"遠距離",magic:"魔法",s
 const ORES = [
  ["copper","土ブロック","地下世界"],["tin","粘土ブロック","粘土の洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘却の遺跡"],
  ["scarlet","草ブロック","アゼオスの原生地域"],["octarine","ビーチブロック","沈んだ海"],["galaxite","砂漠ブロック","始まりの砂漠"],
- ["solarite","クリスタルブロック","光が誘う辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","突破者の到達点"]];
+ ["solarite","クリスタルブロック","光が誘う辺境"],["pandorium","パンドリウムの結晶","—"],["relucite","凝灰岩ブロック","突破者の到達点"]];
 const SMELT = [
  ["炉","Furnace","銅・スズ・鉄"],["スメルターキルン","Smelter Kiln","金・真紅石・オクタリン"],
  ["フューリーフォージ","Fury Forge","ガラクサイト・ソラライト・パンドリウム・リラサイト"],["ガラスの炉","Glass Smelter","砂→ガラス"]];
@@ -799,10 +821,11 @@ function renderArmor(){
 
 // ===== 素材 =====
 function renderOres(){
-  const sm={copper:"Furnace",tin:"Furnace",iron:"Furnace",gold:"Smelter Kiln",scarlet:"Smelter Kiln",octarine:"Smelter Kiln",galaxite:"Fury Forge",solarite:"Fury Forge",pandorium:"Fury Forge",relucite:"Fury Forge"};
-  const smJ=new Proxy({},{get:(_,k)=>iname(slug(k))});
-  $("#chain").innerHTML=ORES.map(([k,block,area])=>`<div class="pn link"><div class="cell"><img src="${oreImg(k)}" alt=""><b>${ORE[k][0]}の鉱石</b><small>${esc(block)}${area!=="—"?" ・ "+esc(area):""}</small></div><div class="arr">▶</div><div class="cell"><img src="${iimg(sm[k])}" alt=""><b>${smJ[sm[k]]}</b><small>${sm[k]}</small></div><div class="arr">▶</div><div class="cell"><img src="${IMG}i-${k}-bar.png" alt=""><b>${ORE[k][0]}のインゴット</b></div></div>`).join("");
-  $("#benches").innerHTML=BENCH.map(([jp,en,what])=>{const nm=BENCH_IMG[en];return `<div class="pn bench">${nm?`<img src="${iimg(nm)}" alt="" loading="lazy">`:""}<div><b>${esc(jp)}</b><small>${esc(what)}</small></div></div>`}).join("");
+  const SM=[["Furnace",["copper","tin","iron"]],["Smelter Kiln",["gold","scarlet","octarine"]],["Fury Forge",["galaxite","solarite","pandorium","relucite"]]];
+  const where=Object.fromEntries(ORES.map(([k,b,a])=>[k,a!=="—"?a:b]));
+  $("#chain").innerHTML=SM.map(([sm,ks])=>`<div class="pn smelt"><button class="smh" data-item="${slug(sm)}"><img src="${iimg(sm)}" alt=""><b>${esc(iname(slug(sm)))}</b></button>
+    ${ks.map(k=>`<button class="orow" data-item="${k}-bar"><img src="${oreImg(k)}" alt=""><span class="on"><b>${ORE[k][0]}の鉱石</b><small>${esc(where[k])}</small></span><i class="chev"></i><img src="${IMG}i-${k}-bar.png" alt=""><span class="on"><b>${ORE[k][0]}のインゴット</b></span></button>`).join("")}</div>`).join("");
+  $("#benches").innerHTML=BENCH.map(([jp,en,what])=>{const nm=BENCH_IMG[en];return `<button class="pn bench" ${nm?`data-item="${slug(nm)}"`:""}>${nm?`<img src="${iimg(nm)}" alt="" loading="lazy">`:""}<div><b>${esc(nm?iname(slug(nm)).replace(/の作業台$/,"の作業台・金床").replace(/^(基本の作業台|亀裂の像|リラサイト鍛冶作業台)・金床$/,"$1"):jp)}</b><small>${esc(what)}</small></div></button>`}).join("");
 }
 const BENCH_IMG={"Basic Workbench":"Basic Workbench","Copper":"Copper Workbench","Tin":"Tin Workbench","Iron":"Iron Workbench","Scarlet":"Scarlet Workbench","Octarine":"Octarine Workbench","Galaxite":"Galaxite Workbench","Solarite":"Solarite Workbench","Rift Statue":"Rift Statue","Relucite Smithing Table":"Relucite Smithing Table"};
 
@@ -843,7 +866,7 @@ function renderMobs(){
   const showArea=mobKind==="enemy";
   $("#mobFilter").hidden=!showArea;
   if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,a])].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
-  const card=(attr,img,name,sub,cls)=>`<button class="mon seen mob${cls||""}" ${attr}><div class="pic"><img src="${img}" alt="" loading="lazy"></div><b>${name}</b><small>${sub}</small></button>`;
+  const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic"><img src="${img}" alt="" loading="lazy"></div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
     .map(m=>card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
@@ -1014,13 +1037,19 @@ function openItem(s){
   (x.dm||[]).forEach(([k,v])=>kv.push([k,typeof v==="number"?v.toLocaleString():v]));
   if(x.v) kv.push(["売値",x.v.toLocaleString()]);
   const get=[];
-  if(x.at) get.push(["作る",x.at.join("・")]);
-  if(x.mer) get.push(["商人",[...new Set(x.mer)].join("・")]);
-  if(x.ch) get.push(["宝箱","あり"]);
-  if(x.pl) get.push(["壺・木箱など","あり"]);
+  const lst=l=>l.map(v=>Array.isArray(v)?`${v[0]}${v[1]?` ${v[1]}`:""}`:v);
+  if(x.mer) get.push(["商人",[...new Set(x.mer)].join("、")]);
+  if(x.lo) get.push(["宝箱",lst(x.lo).join("、")]);
+  if(x.dr) get.push(["壊して出る",lst(x.dr).join("、")]);
+  if(x.sx) get.push(["置いてある場所",x.sx.join("、")]);
+  if(x.fi) get.push(["釣り",x.fi.join("、")]);
+  if(x.ch&&!x.lo) get.push(["宝箱","あり"]);
+  if(x.pl&&!x.dr) get.push(["壺・木箱など","あり"]);
   if(x.farm) get.push(["畑","育てて収穫"]);
   if(x.cattle) get.push(["家畜","家畜から取れる"]);
   if(x.nat) get.push(["採集","ワールドに自然にある"]);
+  if(x.salv) get.push(["分解","ほかの装備を分解して手に入る"]);
+  if(x.bg) get.push(["初期装備","キャラ作成時の得意分野で持って始まる"]);
   const srcs=(x.src||[]).map(([who,ref,pct])=>{const [k,id]=ref.split(":");const img=k==="b"?bimg(bossById[id]):mimg(mobById[id]);
     return `<button class="srcRow" ${k==="b"?`data-open="${id}"`:`data-mob="${id}"`}><img src="${img}" alt=""><span>${esc(who)}</span><b>${esc(pct)}</b></button>`}).join("");
   const used=USED_IN[s]||[];
@@ -1029,12 +1058,42 @@ function openItem(s){
      ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
      ${x.st?`<div class="sub">効果（入手時）</div><ul class="list fx">${x.st.map(c=>`<li>${esc(statTxt(c))}</li>`).join("")}</ul>`:""}
      ${x.fx?`<div class="sub">使った時</div><ul class="list fx">${x.fx.map(([id,v,d])=>`<li>${esc(statTxt([id,v]))}${durTxt(d)}</li>`).join("")}</ul>`:""}
-     ${x.m?`<div class="sub">材料</div><div class="drops">${x.m.map(([m,n])=>icell(m,n)).join("")}</div>`:""}
+     ${x.m?`<div class="sub">作り方</div><dl class="kv"><dt>作業台</dt><dd>${x.at?esc(x.at.join("・")):"不明"}</dd></dl><div class="drops">${x.m.map(([m,n])=>icell(m,n)).join("")}</div>`:""}
      ${get.length?`<div class="sub">入手</div><dl class="kv">${get.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
      ${srcs?`<div class="sub">ドロップ</div><div class="srcs">${srcs}</div>`:""}
      ${used.length?`<div class="sub">これを使って作るもの <small class="cnt">${used.length}</small></div><div class="drops">${used.slice(0,40).map(u=>icell(u)).join("")}</div>`:""}
    </div>`,"item-"+s);
 }
+
+// ===== 日本語の改行位置 =====
+// 文節の切れ目にだけ<wbr>を入れ、CSSのkeep-allで単語の途中では折り返さない
+const WB=(()=>{
+  const seg=typeof Intl!=="undefined"&&Intl.Segmenter?new Intl.Segmenter("ja",{granularity:"word"}):null;
+  const JA=/[぀-ヿ㐀-鿿]/;
+  const kind=c=>/[぀-ゟ]/.test(c)?"h":/[゠-ヿ]/.test(c)?"k":/[㐀-鿿]/.test(c)?"c":/[、。・，．）」』】]/.test(c)?"p":/[（「『【]/.test(c)?"o":"x";
+  const made=new WeakSet();
+  function split(t){
+    if(!seg) return null;
+    const out=[];let cur="";
+    for(const {segment:s} of seg.segment(t)){
+      if(cur){const a=kind(cur.at(-1)),b=kind(s[0]);
+        const ok=(a==="h"&&b!=="h"&&b!=="p")||a==="p"||b==="o"||(a==="k"&&b==="c")||(a==="c"&&b==="k");
+        if(ok){out.push(cur);cur="";}}
+      cur+=s;}
+    if(cur) out.push(cur);
+    return out.length>1?out:null;
+  }
+  function walk(root){
+    const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>made.has(n)||n.nodeValue.length<6||!JA.test(n.nodeValue)||/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName)||n.parentNode.closest("input,select,[contenteditable]")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const list=[];while(tw.nextNode()) list.push(tw.currentNode);
+    for(const n of list){const parts=split(n.nodeValue);made.add(n);if(!parts) continue;
+      const f=document.createDocumentFragment();
+      parts.forEach((p,i)=>{if(i) f.appendChild(document.createElement("wbr"));const t=document.createTextNode(p);made.add(t);f.appendChild(t)});
+      n.parentNode.replaceChild(f,n);}
+  }
+  new MutationObserver(ms=>{for(const m of ms) m.addedNodes.forEach(n=>{if(n.nodeType===1) walk(n); else if(n.nodeType===3&&!made.has(n)&&n.parentNode) walk(n.parentNode)})}).observe(document.body,{childList:true,subtree:true});
+  return {walk};
+})();
 
 // ===== タブ =====
 const TABS=["guide","bosses","mobs","areas","armor","acc","items","ores","tips"];
@@ -1122,6 +1181,7 @@ $("#q").addEventListener("keydown",e=>{
 window.addEventListener("hashchange",route);
 
 renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderItems();renderOres();renderTips();route();
+WB.walk(document.body);
 
 </script>
 </body>
