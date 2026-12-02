@@ -378,6 +378,13 @@ small.gold{color:var(--gold);font-size:11px}
 .pn2{flex:none;font-family:var(--dot);font-size:11px;color:var(--gold);border:1px solid var(--gold-deep,#6b5420);border-radius:4px;padding:0 5px}
 .arm2 .how{font-size:12px;color:var(--muted);margin-top:6px}
 a.nvarm{text-decoration:none}
+
+.bpl{margin:2px 0 8px}.bpl .chip{padding:2px 9px}
+.bhp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.bhp>div{background:var(--well);border:2px solid var(--edge-in);border-radius:5px;padding:6px;text-align:center;min-width:0}
+.bhp>div.std{border-color:var(--gold-deep,#6b5420)}
+.bhp small{display:block;font-size:11px;color:var(--muted);line-height:1.35}
+.bhp b{display:block;font-family:var(--dot);font-size:16px;color:var(--gold);margin:2px 0}
 </style>
 </head>
 <body>
@@ -481,6 +488,7 @@ a.nvarm{text-decoration:none}
 <script src="items.js"></script>
 <script src="cook.js"></script>
 <script src="sets.js"></script>
+<script src="bossstat.js"></script>
 <script>
 const IMG="img/";
 const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
@@ -582,13 +590,13 @@ const BOSSES = [
   prep:["印のついた着弾とドルイドラの衝撃波から逃げられる広さ"],
   fight:["ドルイドラとクライドラの魂は無敵。ファイドラだけを狙う"]},
  {id:"commander", jp:"コア・コマンダー", en:"Core Commander", st:"out", req:true, area:"始まりの砂漠(水晶の隕石)", dist:"—",
-  how:"タイタンの魂6つを集めてコアと話し、水晶の隕石を調べる。",
+  how:"タイタンの魂6つを集めてから、水晶の隕石を調べる。",
   again:"Core Commander Summoning Idol を隕石の中のルーンに",
   get:"エンディング(その後も物語は続く)", drop:"コア・コマンダーの防具",
   prep:["回る球を狙いやすい武器","移動速度・最大HPの料理"],
   fight:["本体は3つの球に守られている。先に球を壊すほど本体の装甲が減る","第2形態は最大20秒、安全地帯3つの外が虚無になる。外にいると毎秒最大HPの20%減る","光る竜巻のルーンが出たら、竜巻になる前に離れる"]},
  {id:"urschleim", jp:"ウルシュライム", en:"Urschleim", st:"end", req:false, area:"通路", dist:"1240〜1280",
-  how:"通路を周回している。Urschleim Scanner で場所がわかる。",
+  how:"通路の奥にいる。大きな地鳴りと画面の揺れが目印。Urschleim Scanner で場所がわかる。",
   again:"Primeval Slime Cell を通路のどこかで使う",
   get:"なし", drop:"サルフォッシルの防具",
   prep:["逃げ道を一本、先に掘っておく(ボスは壁をすり抜けるが自分はできない)","移動速度の料理。Heart Berry+Bomb Pepper で+21%(1分)、Spirit Veil+Golden Bloat Oat のレアなら+45.2%(2分)"],
@@ -824,7 +832,7 @@ function openBoss(id,tab){
      <button role="tab" data-t="guide">攻略</button><button role="tab" data-t="pack">倒し方</button><button role="tab" data-t="drops">ドロップ</button>
    </div>
    <div class="pane" data-p="guide">
-     <dl class="kv"><dt>場所</dt><dd>${esc(b.area)}${b.dist!=="—"?`(コアから${esc(b.dist)})`:""}</dd><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}</dd></dl>
+     <dl class="kv"><dt>場所</dt><dd>${esc(b.area)}${b.dist!=="—"?`(コアから${esc(b.dist)})`:""}</dd><dt>呼び方</dt><dd>${esc(b.how)}</dd><dt>再戦</dt><dd>${esc(b.again)}</dd><dt>手に入る</dt><dd>${esc(b.get)}</dd></dl>${bossStatHTML(id)}
    </div>
    <div class="pane" data-p="drops" hidden>
      ${D.sure.length?`<div class="sub">確定</div><div class="drops">${D.sure.map(r=>dropCell(r,"sure")).join("")}</div>`:""}
@@ -845,6 +853,17 @@ function openBoss(id,tab){
 function selTab(t){document.querySelectorAll("#sheetIn [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#sheetIn [data-p]").forEach(p=>p.hidden=p.dataset.p!==t)}
 function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc|fr|item)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
 
+
+let bossPl=store.get("bpl",1);
+function bossStatHTML(id){
+  const S=BSTAT[id]; if(!S) return "";
+  const row=S.hp[Math.min(bossPl,S.hp.length)-1]||S.hp[0];
+  const cell=c=>`<b>${c[0][0].toLocaleString()}</b>${c.slice(1).map(([n,l])=>`<small>＋${esc(l)} ${n.toLocaleString()}</small>`).join("")}`;
+  return `<div class="sub">強さ <small class="cnt">Lv.${S.lv}</small></div>
+   <div class="chips bpl">${[1,2,3,4,5,6,7,8].map(n=>`<button class="chip" data-bpl="${n}" aria-pressed="${n===bossPl}">${n}人</button>`).join("")}</div>
+   <div class="bhp"><div><small>カジュアル</small>${cell(row[0])}</div><div class="std"><small>スタンダード</small>${cell(row[1])}</div><div><small>ハード</small>${cell(row[2])}</div></div>
+   ${S.atk.length?`<dl class="kv batk">${S.atk.map(([n,v])=>`<dt>${esc(n)}</dt><dd>${v} <small class="muted">ハード ${v*2} ・ カジュアル ${Math.round(v/2)}</small></dd>`).join("")}</dl>`:""}`;
+}
 // ===== 地図 =====
 const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
 const BANNER={0:"b-banner-the-undergrounds.png",4:"b-banner-the-sunken-sea.png",7:"b-banner-the-passage.png"};
@@ -1299,6 +1318,7 @@ document.addEventListener("click",e=>{
   const ns=t.closest("[data-set]");if(ns){e.preventDefault();armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("set-"+ns.dataset.set),80);return}
   const a=t.closest("[data-a]");if(a){armorFilter=a.dataset.a;renderArmor();return}
   const ar=t.closest("[data-area]");if(ar){areaSel=+ar.dataset.area;store.set("area",areaSel);renderMap();return}
+  const bp=t.closest("[data-bpl]");if(bp){bossPl=+bp.dataset.bpl;store.set("bpl",bossPl);const sc=$("#sheetIn").scrollTop;openBoss(sheetBoss||location.hash.slice(6),"guide");$("#sheetIn").scrollTop=sc;return}
   const tb=t.closest("#sheetIn [data-t]");if(tb){selTab(tb.dataset.t);return}
   const bt=t.closest("[data-beat]");if(bt){const id=bt.dataset.beat;setBeat(id,!beaten.includes(id));openBoss(id,"guide");return}
   if(t.closest("[data-close]")||t===$("#sheet")){closeSheet();return}
