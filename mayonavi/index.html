@@ -27,27 +27,25 @@ a{color:inherit}
 #maze{position:absolute;inset:0;width:100%;height:100%;display:block}
 #maze .w{fill:var(--wall)}
 #maze .wt{fill:var(--wall-hi)}
-#maze .p{fill:none;stroke:var(--gold);stroke-linecap:square;stroke-linejoin:miter;filter:drop-shadow(0 0 6px #ffc83d88)}
+#maze .p{fill:none;stroke:var(--gold);stroke-linecap:square;stroke-linejoin:miter;opacity:.55}
 #maze .dead{fill:none;stroke:#ffffff14;stroke-linecap:square}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 70% 55% at 50% 50%,#0a0c10f2 0,#0a0c10c0 45%,#0a0c1000 80%)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:#0a0c10b0}
 .brand{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px}
 .logo{display:flex;align-items:center;gap:14px}
-.pin{width:46px;height:56px;flex:none;position:relative;animation:hop 1.2s steps(2) infinite}
+.pin{width:46px;height:56px;flex:none;position:relative}
 .pin::before{content:"";position:absolute;inset:0;background:var(--gold);
   clip-path:polygon(25% 0,75% 0,75% 7%,88% 7%,88% 14%,100% 14%,100% 57%,88% 57%,88% 71%,75% 71%,75% 79%,63% 79%,63% 93%,50% 93%,50% 100%,50% 100%,37% 93%,37% 79%,25% 79%,25% 71%,12% 71%,12% 57%,0 57%,0 14%,12% 14%,12% 7%,25% 7%)}
 .pin::after{content:"";position:absolute;left:32%;top:21%;width:36%;height:29%;background:var(--bg)}
 @keyframes hop{50%{transform:translateY(-4px)}}
 h1{margin:0;font-family:var(--dot);font-weight:400;font-size:clamp(48px,13vw,92px);line-height:1;letter-spacing:.02em;
-  text-shadow:4px 4px 0 #000,0 0 30px #ffc83d33}
-.catch{margin:18px 0 0;font-family:var(--dot);font-size:clamp(15px,4.2vw,19px);color:var(--muted);letter-spacing:.14em}
+  text-shadow:4px 4px 0 #000}
+.catch{margin:16px 0 0;font-size:clamp(14px,4vw,17px);font-weight:700;color:var(--muted);letter-spacing:.08em}
 .catch b{color:var(--gold);font-weight:400}
 .down{position:absolute;z-index:2;left:50%;bottom:18px;width:14px;height:10px;margin-left:-7px;background:var(--gold);clip-path:polygon(0 0,100% 0,50% 100%);animation:hop 1s steps(2) infinite;opacity:.8}
 
 /* ===== ゲーム ===== */
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.sec{display:flex;align-items:center;gap:10px;margin:40px 0 14px;font-family:var(--dot);font-size:15px;color:var(--muted);letter-spacing:.16em}
-.sec::after{content:"";flex:1;height:4px;background:repeating-linear-gradient(90deg,var(--dim) 0 4px,transparent 4px 8px)}
+.sec{margin:36px 0 12px;font-size:15px;font-weight:700;color:var(--muted)}
 .game{position:relative;display:block;text-decoration:none;border:4px solid #000;box-shadow:0 0 0 2px #3a2a1c,8px 8px 0 #000;background:#120e0b;transition:transform .12s steps(2),box-shadow .12s steps(2)}
 .game:hover,.game:focus-visible{transform:translate(-3px,-3px);box-shadow:0 0 0 2px var(--gold),11px 11px 0 #000;outline:none}
 .game:active{transform:translate(2px,2px);box-shadow:0 0 0 2px var(--gold),4px 4px 0 #000}
@@ -58,21 +56,19 @@ h1{margin:0;font-family:var(--dot);font-weight:400;font-size:clamp(48px,13vw,92p
 .bosses img:nth-child(1){height:86px}
 .ttl{position:absolute;left:16px;top:16px;z-index:2;display:flex;align-items:center;gap:12px}
 .ttl img{width:48px;height:48px;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 #000)}
-.ttl b{display:block;font-family:var(--dot);font-weight:400;font-size:28px;line-height:1.1;text-shadow:3px 3px 0 #000}
+.ttl b{display:block;font-weight:900;font-size:26px;line-height:1.1;text-shadow:3px 3px 0 #000}
 .ttl small{display:block;font-size:12px;color:#d9cbb4;letter-spacing:.08em;text-shadow:2px 2px 0 #000}
 .foot{display:flex;align-items:center;gap:12px;padding:12px 16px 14px;border-top:4px solid #000;background:#221a14}
-.nums{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px;color:#ab9c86}
-.nums b{font-family:var(--dot);font-weight:400;font-size:18px;color:#f1e7d6;margin-right:3px}
-.go{margin-left:auto;flex:none;font-family:var(--dot);font-size:15px;color:#1a1208;background:var(--gold);padding:6px 14px 6px 12px;box-shadow:inset -3px -3px 0 var(--gold-deep),0 0 0 3px #000}
+.nums{font-size:13px;color:#ab9c86;line-height:1.5}
+.go{margin-left:auto;flex:none;font-size:14px;font-weight:700;color:#1a1208;background:var(--gold);padding:6px 14px 6px 12px;box-shadow:inset -3px -3px 0 var(--gold-deep),0 0 0 3px #000}
 .go::after{content:"";display:inline-block;width:6px;height:10px;margin-left:8px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
-footer{margin:56px 0 0;padding:18px 0 32px;color:var(--dim);font-family:var(--dot);font-size:12px;letter-spacing:.1em;text-align:center}
+footer{margin:56px 0 0;padding:18px 0 32px;color:var(--dim);font-size:12px;text-align:center}
 @media (max-width:480px){
   .stage{height:170px}
   .bosses img{height:48px}.bosses img:nth-child(1){height:66px}
   .bosses img:nth-child(n+4){display:none}
   .ttl b{font-size:23px}
 }
-@media (prefers-reduced-motion:reduce){.pin,.down{animation:none}}
 </style>
 </head>
 <body>
@@ -82,8 +78,7 @@ footer{margin:56px 0 0;padding:18px 0 32px;color:var(--dim);font-family:var(--do
     <div class="logo"><span class="pin" aria-hidden="true"></span><h1>まよナビ</h1></div>
     <p class="catch"><b>迷わない</b>ゲーム攻略</p>
   </div>
-  <span class="down" aria-hidden="true"></span>
-</section>
+  </section>
 
 <main class="wrap">
   <div class="sec">ゲーム</div>
@@ -98,7 +93,7 @@ footer{margin:56px 0 0;padding:18px 0 32px;color:var(--dim);font-family:var(--do
       </div>
     </div>
     <div class="foot">
-      <div class="nums"><span><b>20</b>ボス</span><span><b>133</b>モンスター</span><span><b>1870</b>アイテム</span></div>
+      <div class="nums">ボス・モンスター・アイテム・料理・スキル</div>
       <span class="go">攻略へ</span>
     </div>
   </a>
@@ -135,7 +130,7 @@ footer{margin:56px 0 0;padding:18px 0 32px;color:var(--dim);font-family:var(--do
     const pl=document.getElementById("mp"),n=pts.length;
     if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let i=1;clearInterval(timer);pl.setAttribute("points",pts.slice(0,1).join(" "));
-    timer=setInterval(()=>{i++;pl.setAttribute("points",pts.slice(0,Math.min(i,n)).join(" "));if(i>n+40)i=1;},45);
+    timer=setInterval(()=>{i++;pl.setAttribute("points",pts.slice(0,Math.min(i,n)).join(" "));if(i>=n)clearInterval(timer);},30);
   }
   build();let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,200)});
 })();
