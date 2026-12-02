@@ -342,6 +342,27 @@ button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .sheet .kv{grid-template-columns:max-content minmax(0,1fr)}
 .sheet .kv dt{white-space:nowrap}
 .arena.accArena{height:150px}
+
+.cookTop{padding:12px;margin-bottom:10px}
+.cslots{display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:6px}
+.cslot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;min-height:96px;justify-content:center;border-radius:6px;background:var(--well);border:2px dashed var(--edge);font:inherit;color:inherit;cursor:pointer;text-align:center}
+.cslot.on{border-style:solid;border-color:var(--gold)}
+.cslot img{width:40px;height:40px;image-rendering:pixelated}
+.cslot b{font-size:13.5px;line-height:1.3}
+.cslot .plus{width:22px;height:22px;position:relative}
+.cslot .plus::before,.cslot .plus::after{content:"";position:absolute;background:var(--dim);left:50%;top:50%;transform:translate(-50%,-50%)}
+.cslot .plus::before{width:22px;height:3px}.cslot .plus::after{width:3px;height:22px}
+.cx{text-align:center;color:var(--dim);font-family:var(--dot);font-size:18px}
+small.gold{color:var(--gold);font-size:11px}
+.cres{margin-top:12px;border-top:2px solid var(--edge-in);padding-top:12px}
+.crh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.crh img{width:40px;height:40px;image-rendering:pixelated}
+.crh b{display:block;font-family:var(--dot);font-size:18px;color:var(--gold)}
+.crh small{display:block;font-size:12px;color:var(--muted)}
+.cq{margin:4px 0 6px}
+.it.cing.sel{border-color:var(--gold)}
+.it.cing small{color:var(--core)}
+.it span.sm{font-size:12px}.it span.xs{font-size:11px;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -355,7 +376,7 @@ button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -409,6 +430,14 @@ button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
   <button class="btn ghost" id="itemMore" hidden>もっと見る</button>
 </section>
 
+<section id="cook" hidden>
+  <h2>料理 <small class="cnt" id="cookN"></small></h2>
+  <div class="pn cookTop" id="cookTop"></div>
+  <div class="itemTools"><input id="cookQ" type="search" placeholder="食材の名前" autocomplete="off" aria-label="食材の名前"><select class="chip sel" id="cookFx" aria-label="効果で探す"></select></div>
+  <div class="chips" id="cookCat"></div>
+  <div class="itemGrid" id="cookList"></div>
+</section>
+
 <section id="ores" hidden>
   <h2>鉱石とインゴット</h2>
   <div class="chain" id="chain"></div>
@@ -435,6 +464,7 @@ button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
 
 <script src="more.js"></script>
 <script src="items.js"></script>
+<script src="cook.js"></script>
 <script>
 const IMG="img/";
 const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
@@ -1029,7 +1059,7 @@ function renderItems(){
   $("#itemCat").innerHTML=Object.entries(ICAT).map(([k,v])=>`<button class="chip" data-ic="${k}" aria-pressed="${k===icat}">${v}</button>`).join("");
   const l=itemList();
   $("#itemN").textContent=l.length===ITEMS.length?ITEMS.length+"種":l.length+" / "+ITEMS.length+"種";
-  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span>${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`).join("")||`<p class="muted">該当なし</p>`;
+  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`).join("")||`<p class="muted">該当なし</p>`;
   $("#itemMore").hidden=l.length<=ishow;
 }
 const icell=(s,n,pct)=>`<button class="drop" data-item="${s}" title="${esc((itemBySlug[s]||{}).e||s)}">${n&&n!==1?`<span class="amt">×${n}</span>`:""}<img src="${IMG}i-${s}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(iname(s))}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</button>`;
@@ -1100,8 +1130,64 @@ const WB=(()=>{
   return {walk};
 })();
 
+// ===== 料理シミュレーター =====
+const cookBy=Object.fromEntries(COOK.map(x=>[x.s,x]));
+const CT={all:"すべて",Plant:"作物",Fish:"魚",Meat:"肉",Cheese:"その他"};
+let cookSel=store.get("cook",[null,null]),cookSlot=cookSel[0]?1:0,cookT="all",cookQ="",cookQual=null,cookFx="";
+const durJ=d=>d<0?"永続":d>=60?`${Math.round(d/60*10)/10}分`:d>0?`${d}秒`:"";
+function cookResult(a,b){
+  if(!a||!b) return null;
+  const q=(a.q?1:0)+(b.q?1:0);
+  let prims;
+  if(a.q!==b.q) prims=[a.q?a:b]; else prims=[a,b];
+  const dishes=[...new Set(prims.map(p=>p.p).filter(Boolean))];
+  const base=cookQual??(q?1:0); // 0通常 1レア 2エピック
+  const mult=[1,1.25,1.5][base]*(q===2&&base>0?1.15:1);
+  const fx={};
+  const add=(id,v,d)=>{if(!fx[id]||v>fx[id][0]) fx[id]=[v,d]};
+  [a,b].forEach(x=>x.cc.forEach(([id,v,d])=>add(id,v,d)));
+  const ingH=fx.HungerAddition?fx.HungerAddition[0]:0; delete fx.HungerAddition;
+  const hs=[...new Set(dishes.map(ds=>Math.round(Math.max(DISH[ds][2],ingH)*mult)))].sort((x,y)=>x-y);
+  const list=Object.entries(fx).map(([id,[v,d]])=>[id,d<0?v:Math.round(v*mult),d]);
+  list.unshift(["HungerAddition",hs.length>1?hs.join("〜"):hs[0],0]);
+  list.sort((x,y)=>(x[0]==="HungerAddition"?-1:0)-(y[0]==="HungerAddition"?-1:0)||(x[2]<0)-(y[2]<0)||y[2]-x[2]);
+  return {dishes,base,q,list};
+}
+function renderCook(){
+  const [sa,sb]=cookSel.map(s=>s&&cookBy[s]);
+  const slot=(x,i)=>`<button class="cslot${cookSlot===i?" on":""}" data-cslot="${i}">${x?`<img src="${IMG}i-${x.s}.png" alt=""><b>${esc(x.j)}</b>${x.q?'<small class="gold">金色</small>':""}`:`<span class="plus"></span><b class="muted">食材${i+1}</b>`}</button>`;
+  const r=cookResult(sa,sb);
+  let res="";
+  if(r){
+    const dn=r.dishes.map(ds=>DISH[ds][0]).join(" か ");
+    res=`<div class="cres">
+      <div class="crh">${r.dishes.map(ds=>`<img src="${IMG}i-${ds}.png" alt="">`).join("")}<div><b>${esc(dn)}</b><small>${esc(sa.j)} × ${esc(sb.j)}</small></div></div>
+      ${r.dishes.length>1?`<p class="small muted">料理の種類はランダム</p>`:""}
+      <div class="chips cq">${["通常","レア","エピック"].map((t,i)=>`<button class="chip" data-cq="${i}" aria-pressed="${r.base===i}">${t}</button>`).join("")}</div>
+      <ul class="list fx">${r.list.map(([id,v,d])=>`<li>${esc(typeof v==="string"?CL[id][0].replace("{v}",v):statTxt([id,v]))}${d?` <span class="muted">${durJ(d)}</span>`:""}</li>`).join("")}</ul>
+      ${r.q===2?`<p class="small muted">金色の食材2つで効果 +15%</p>`:r.q===1?`<p class="small muted">金色の食材でレア確定</p>`:""}
+    </div>`;
+  }
+  $("#cookTop").innerHTML=`<div class="cslots">${slot(sa,0)}<span class="cx">×</span>${slot(sb,1)}</div>${res}`;
+  // 効果で探す
+  const ids=[...new Set(COOK.flatMap(x=>x.cc.map(c=>c[0])))].filter(id=>id!=="HungerAddition"&&CL[id]).sort((a,b)=>statTxt([a,0]).localeCompare(statTxt([b,0]),"ja"));
+  $("#cookFx").innerHTML=`<option value="">効果で探す</option>`+ids.map(id=>`<option value="${id}"${id===cookFx?" selected":""}>${esc(CL[id][0].replace(/ ?[+-]?\{v\}%?/g,"").replace(/\s+$/,""))}</option>`).join("");
+  $("#cookCat").innerHTML=Object.entries(CT).map(([k,v])=>`<button class="chip" data-ct="${k}" aria-pressed="${k===cookT}">${v}</button>`).join("");
+  const q=norm(cookQ.trim());
+  let list=COOK.filter(x=>(cookT==="all"||x.t===cookT||(cookT==="Cheese"&&!["Plant","Fish","Meat"].includes(x.t)))&&(!q||norm(x.j+" "+x.e).includes(q)));
+  if(cookFx){list=list.filter(x=>x.cc.some(c=>c[0]===cookFx)).sort((a,b)=>b.cc.find(c=>c[0]===cookFx)[1]-a.cc.find(c=>c[0]===cookFx)[1]);}
+  else list.sort((a,b)=>a.t.localeCompare(b.t)||a.j.localeCompare(b.j,"ja"));
+  $("#cookList").innerHTML=list.map(x=>{const f=cookFx&&x.cc.find(c=>c[0]===cookFx);
+    return `<button class="it cing${cookSel.includes(x.s)?" sel":""}" data-cing="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${f?`<small>${esc(statTxt([f[0],f[1]]).replace(/^[^+-]*/,""))}</small>`:x.q?'<small class="gold">金</small>':""}</button>`}).join("");
+}
+function pickCook(s){
+  cookSel[cookSlot]=s; if(!cookSel[1-cookSlot]) cookSlot=1-cookSlot;
+  cookQual=null; store.set("cook",cookSel); renderCook();
+  if(cookSel[0]&&cookSel[1]) $("#cookTop").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
 // ===== タブ =====
-const TABS=["guide","bosses","mobs","areas","armor","acc","items","ores","tips"];
+const TABS=["guide","bosses","mobs","areas","armor","acc","items","cook","ores","tips"];
 function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
   TABS.forEach(t=>$("#"+t).hidden=t!==tab);
@@ -1150,6 +1236,10 @@ document.addEventListener("click",e=>{
   if(!t.closest(".search")) $("#results").hidden=true;
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
+  const cs=t.closest("[data-cslot]");if(cs){const i=+cs.dataset.cslot;if(cookSlot===i&&cookSel[i]){cookSel[i]=null;store.set("cook",cookSel)}cookSlot=i;renderCook();return}
+  const ci=t.closest("[data-cing]");if(ci){pickCook(ci.dataset.cing);return}
+  const ct=t.closest("[data-ct]");if(ct){cookT=ct.dataset.ct;renderCook();return}
+  const cq=t.closest("[data-cq]");if(cq){cookQual=+cq.dataset.cq;renderCook();return}
   const it=t.closest("[data-item]");if(it){openItem(it.dataset.item);return}
   const ic=t.closest("[data-ic]");if(ic){icat=ic.dataset.ic;store.set("icat",icat);ishow=120;renderItems();return}
   if(t.closest("#itemMore")){ishow+=240;renderItems();return}
@@ -1171,6 +1261,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="accStat"){accStat=e.target.value;renderAcc();return}
+  if(e.target.id==="cookFx"){cookFx=e.target.value;renderCook();return}
   if(e.target.id==="itemSort"){isort=e.target.value;ishow=120;renderItems();return}
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
   const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);renderNavi();
@@ -1178,6 +1269,7 @@ document.addEventListener("change",e=>{
 $("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc|fr|item)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
 $("#itemQ").addEventListener("input",e=>{iq=e.target.value;ishow=120;renderItems()});
+$("#cookQ").addEventListener("input",e=>{cookQ=e.target.value;renderCook()});
 $("#q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.target.value="";search("")}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%Math.max(hits.length,1);document.querySelectorAll("#results a").forEach((a,i)=>a.classList.toggle("sel",i===hi))}
@@ -1185,7 +1277,7 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderItems();renderOres();renderTips();route();
+renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderOres();renderTips();route();
 WB.walk(document.body);
 
 </script>
