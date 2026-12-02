@@ -300,6 +300,12 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
 .nvmob img{height:44px;max-width:64px;object-fit:contain;image-rendering:pixelated}
 .nvmob b{font-size:13px;line-height:1.3}.nvmob small{font-size:11px;color:var(--muted);line-height:1.3}
 .nv .more{display:inline-block;margin-top:8px;font-size:13px;color:var(--core)}
+
+.cnt{font-family:var(--body,inherit);font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+sup.kari{font-size:11px;color:var(--muted);margin-left:2px;vertical-align:super;border:0;padding:0}
+.mob.bossy{border-color:var(--gold-deep,#6b5420)}
+img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
+#mobKind{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -323,63 +329,55 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
   <div class="pn hero" id="hero"></div>
   <div class="counters" id="counters"></div>
   <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
-  <h2>いまのおすすめ</h2>
-  <p class="lead">ルートとボスの進み具合に合わせて、ここの中身が変わります。</p>
+  <h2>おすすめ</h2>
   <div id="navi"></div>
   <h2>ルート</h2>
-  <p class="lead">アイコンを押すと完了。進み具合はこの端末に残ります。</p>
   <ol class="route" id="route"></ol>
 </section>
 
 <section id="bosses" hidden>
-  <h2>ボス図鑑</h2>
-  <p class="lead">倒したボスに色が付きます。押すと攻略とドロップ。</p>
+  <h2>ボス <small class="cnt">20体</small></h2>
   <div class="chips" id="bossFilter"></div>
   <div class="dex" id="dex"></div>
 </section>
 
 <section id="mobs" hidden>
-  <h2>モンスター図鑑</h2>
-  <p class="lead">ボス以外の敵 <span id="mobN"></span>種。押すとHPとドロップ。</p>
+  <h2>モンスター <small class="cnt" id="mobN"></small></h2>
+  <div class="chips" id="mobKind"></div>
   <div class="chips" id="mobFilter"></div>
   <div class="dex" id="mobDex"></div>
 </section>
 
 <section id="areas" hidden>
   <h2>ワールドマップ</h2>
-  <p class="lead">ピンを押すと詳しく出ます。マップは一例で、エリアの向きはワールドごとに違います。</p>
   <div class="pn mapbox"><div id="map"></div><div class="well areaCard" id="areaCard"></div></div>
 </section>
 
 <section id="armor" hidden>
   <h2>防具セット</h2>
-  <p class="lead">効果はセットをそろえた時のもの。</p>
   <div class="chips" id="armorFilter"></div>
   <div class="armors" id="armors"></div>
 </section>
 
 <section id="acc" hidden>
-  <h2>アクセサリー図鑑</h2>
-  <p class="lead">リング・ネックレス・左手・バッグ・ランタン・ポーチの全<span id="accN"></span>種。効果は手に入れた時の基本の値です。<span id="accCount" class="muted"></span></p>
+  <h2>アクセサリー <small class="cnt" id="accCount"></small></h2>
   <div class="chips" id="accFilter"></div>
   <div class="accs" id="accList"></div>
 </section>
 
 <section id="ores" hidden>
-  <h2>鉱石→インゴット</h2>
+  <h2>鉱石とインゴット</h2>
   <div class="chain" id="chain"></div>
-  <h2>作業台と設備</h2>
-  <p class="lead">銅の作業台から先は、前の段階のレシピも作れます。</p>
+  <h2>作業台</h2>
   <div class="benches" id="benches"></div>
 </section>
 
 <section id="tips" hidden>
   <h2>料理</h2>
   <div class="tips" id="foodTips"></div>
-  <h2>魂(ソウル)</h2>
-  <p class="lead">タイタンが落とす魂の下に立つと手に入ります。5分で消えます。</p>
+  <h2>魂</h2>
   <div class="souls" id="souls"></div>
-  <h2>知っておくと得</h2>
+  <h2>小ネタ</h2>
   <div class="tips" id="miscTips"></div>
 </section>
 </main>
@@ -388,7 +386,7 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
 <div class="toast pn" id="toast" role="status"></div>
 
 <footer>
-  <div class="wrap">データ・画像はバージョン1.3系の<a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(文章はCC BY-SA)より。ゲームの画像の権利はPugstorm / Fireshine Gamesにあります。日本語名は<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>・<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>の表記に合わせています。そこで確認できなかった名前には「仮訳」と付けています。</div>
+  <div class="wrap">まよナビ（非公式）　データ: <a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>（CC BY-SA）／ 和名: ゲーム内表記（<a href="https://core-keeper.run-digital.com/" target="_blank" rel="noopener">Wikidom</a>・<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>・<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>で照合。※は未確認）／ 画像 © Pugstorm・Fireshine Games</div>
 </footer>
 
 <script src="more.js"></script>
@@ -402,7 +400,7 @@ const STAGES = [
 
 // 要: 進行に必須 / 無効: 効かない属性
 const BOSSES = [
- {id:"glurch", jp:"グラーチ", en:"Glurch the Abominous Mass", st:"in", req:true, area:"土の洞窟", dist:"約65",
+ {id:"glurch", jp:"グラーチ", en:"Glurch the Abominous Mass", st:"in", req:true, area:"地下世界", dist:"約65",
   how:"最初からいる。ドスドスという音と画面の揺れが目印。",
   again:"Giant Slime Summoning Idol を元の場所のルーンに置く",
   get:"Glurch Eye(コアの上の像に置く)", drop:"レンジャー防具など",
@@ -506,25 +504,25 @@ const BOSSES = [
   fight:["殻は無敵。前の光る球根3つを壊す","球根を壊すと0.5秒だけ遅くなる","頭が出たら直接ダメージ。頭には燃焼が効かない"]},
  {id:"nimruza", jp:"ニムルザ", en:"Nimruza, Queen of the Burrowed Sands", st:"end", req:true, area:"始まりの砂漠", dist:"—",
   how:"Corrupted Sap をアリーナのルーンに置く。Nimruza Scanner で場所がわかる。古いワールドでアリーナが無い時は、ワールド情報から追加できる。",
-  again:"同じ", get:"Brood Void Neuron(空虚の門の鍵)", drop:"",
+  again:"同じ", get:"Brood Void Neuron(突破者の到達点の門の鍵)", drop:"",
   prep:["遠距離か魔法(Phantom Spark・Sun Caller など)","魔法ならアーケインモンク、汎用ならコスモスの防具"],
   fight:["爪の叩きつけは決まった6か所のどこか。赤い印と爪を見る","HPが減るとセミを呼ぶ。60%を切ると数が増える","虚無の攻撃中は安全地帯に入る"]},
- {id:"sahabar", jp:"S.A.H.A.B.A.R", en:"S.A.H.A.B.A.R.", st:"end", req:true, area:"空虚(工場)", dist:"—",
+ {id:"sahabar", jp:"S.A.H.A.B.A.R", en:"S.A.H.A.B.A.R.", st:"end", req:true, area:"突破者の到達点(工場)", dist:"—",
   how:"Profane Override を中央の部屋のコンソールに差す。S.A.H.A.B.A.R. Scanner で場所がわかる。",
   again:"Profane Override をコンソールがあった場所のルーンに",
   get:"Herald Void Neuron(掘削機の扉を開ける)", drop:"溶接工の防具",
   prep:["工場のワープポイントを起動しておくと戻りやすい","脚を1本ずつ狙える武器"],
   fight:["歩いている間は本体が守られている","脚は壊れて22秒で直る。最初の1本が直る前に4本とも壊すと倒れて本体に当たる","何本か削っておいてから、まとめて壊すと楽"]},
- {id:"oblidra", jp:"オブリドラ", en:"Oblidra the Void Lord", st:"end", req:false, area:"空虚(地中)", dist:"—",
+ {id:"oblidra", jp:"オブリドラ", en:"Oblidra the Void Lord", st:"end", req:false, area:"突破者の到達点(地中)", dist:"—",
   how:"Wind Organ of Void を近くに置く。虚無の水たまりが居場所の目印。Oblidra the Void Lord Scanner で場所がわかる。",
-  again:"倒した後、空虚のどこかに再び出る", imm:["燃焼"],
+  again:"倒した後、突破者の到達点のどこかに再び出る", imm:["燃焼"],
   get:"なし", drop:"シャドウの防具",
   prep:["移動速度・最大HPの料理。火力より生き残ることを優先"],
   fight:["装甲ゲージを削ってから本体。ほかのヒドラの魂は攻撃しても意味がない","エネルギーのビームは狙った相手を追ってくる"]},
 ];
 
 const STEPS = [
- {t:"土の洞窟で準備", d:"<b>銅</b>を掘って作業台・炉・銅の金床を作る。銅の防具をそろえる。", boss:null},
+ {t:"地下世界で準備", d:"<b>銅</b>を掘って作業台・炉・銅の金床を作る。銅の防具をそろえる。", boss:null},
  {t:"グラーチを倒す", d:"コアから約65タイル。爆弾か遠距離で。<b>Glurch Eye</b> を手に入れる。", boss:"glurch"},
  {t:"スズを集める", d:"粘土の洞窟の<b>スズ</b>でスズのツルハシを作る。これで石の壁が掘れる。", boss:null},
  {t:"ゴームを倒す", d:"190〜210タイルを周回。進路に爆弾を置く。<b>Ghorm's Horn</b>。", boss:"ghorm"},
@@ -534,22 +532,22 @@ const STEPS = [
  {t:"アゼオスを倒す", d:"原生地の<b>真紅石</b>で装備を更新。ツルハシで回復の結晶を壊す。", boss:"azeos"},
  {t:"ボートを作ってオモロス", d:"ボート作業台で <b>Boat</b>(板50・真紅石20・機械部品8)。海の<b>オクタリン</b>で釣り竿を作り、渦で釣る。", boss:"omoroth"},
  {t:"ラ・アカールを倒す", d:"砂漠の<b>ガラクサイト</b>で装備を更新。Thumper で呼ぶ。", boss:"raakar"},
- {t:"ヒドラ3体", d:"ドルイドラ→クライドラ→ファイドラの順。オルガンはクリスタル像の祠で作れる。光輝の辺境の<b>ソラライト</b>も集める。", boss:"druidra"},
+ {t:"ヒドラ3体", d:"ドルイドラ→クライドラ→ファイドラの順。オルガンはクリスタル像の祠で作れる。光が誘う辺境の<b>ソラライト</b>も集める。", boss:"druidra"},
  {t:"コア・コマンダー", d:"魂6つでコアと話し、水晶の隕石を調べる。倒すとエンディング。", boss:"commander", gate:true},
- {t:"ニムルザ→空虚", d:"ニムルザの <b>Brood Void Neuron</b> を通路北端の門に差す。", boss:"nimruza"},
+ {t:"ニムルザ→突破者の到達点", d:"ニムルザの <b>Brood Void Neuron</b> を通路北端の門に差す。", boss:"nimruza"},
  {t:"S.A.H.A.B.A.R", d:"工場で倒して <b>Herald Void Neuron</b>。掘削機の扉を開ける。<b>リラサイト</b>で最終装備。", boss:"sahabar"},
 ];
 
 const AREAS = [
- {jp:"土の洞窟", en:"The Undergrounds", ring:"0〜150", ore:"copper", note:"最初のエリア。土は素手でも掘れる。敵が遅いので操作を覚える場所。", boss:"グラーチ"},
- {jp:"粘土の洞窟", en:"The Clay Caves", ring:"土の洞窟の外側", ore:"tin", note:"金も出る。幼虫が置いたたいまつを壊しに来る。中に幼虫の巣。", boss:"ゴーム・ハイヴマザー"},
+ {jp:"地下世界", en:"The Undergrounds", ring:"0〜150", ore:"copper", note:"最初のエリア。土は素手でも掘れる。敵が遅いので操作を覚える場所。", boss:"グラーチ"},
+ {jp:"粘土の洞窟", en:"The Clay Caves", ring:"地下世界の外側", ore:"tin", note:"金も出る。幼虫が置いたたいまつを壊しに来る。中に幼虫の巣。", boss:"ゴーム・ハイヴマザー"},
  {jp:"忘却の遺跡", en:"The Forgotten Ruins", ring:"粘土の洞窟の反対側", ore:"iron", note:"石の壁はスズのツルハシから掘れる。カベリングの集落。中に苔の地帯(オレックスがいる)。", boss:"マルガズ"},
  {jp:"アゼオスの原生地域", en:"Azeos' Wilderness", ring:"壁の外(1つ目)", ore:"scarlet", note:"草ブロックの地形。中にカビのダンジョン(カビの上で止まると1段ごとに7%遅くなる。最大70%)。", boss:"アゼオス・アイヴィー・ドルイドラ"},
  {jp:"沈んだ海", en:"The Sunken Sea", ring:"壁の外(2つ目)", ore:"octarine", note:"ボートが必須。島と浜辺。中に忘れられた都市の廃墟(自販機がある)。", boss:"オモロス・モルファ・クライドラ・ワーム"},
  {jp:"始まりの砂漠", en:"The Desert of Beginnings", ring:"壁の外(3つ目)", ore:"galaxite", note:"中に溶岩採石場(橋を持っていく。マグマのスライムで燃える)とオアシス。", boss:"ラ・アカール・イグニアス・ファイドラ・コマンダー・ニムルザ"},
- {jp:"光輝の辺境", en:"The Shimmering Frontier", ring:"900〜1170(1080で一周)", ore:"solarite", note:"硬いクリスタルのブロックに囲まれている。手前の3エリアにも卵形に点在する。", boss:"—"},
+ {jp:"光が誘う辺境", en:"The Shimmering Frontier", ring:"900〜1170(1080で一周)", ore:"solarite", note:"硬いクリスタルのブロックに囲まれている。手前の3エリアにも卵形に点在する。", boss:"—"},
  {jp:"通路", en:"The Passage", ring:"外周(約1240〜)", ore:null, note:"暗く広い。敵がどんどん湧くので拠点を置きにくい。硫黄の虫が落とす爆弾に注意。", boss:"ウルシュライム"},
- {jp:"空虚", en:"Breaker's Reach", ring:"ワールドの北の端", ore:"relucite", note:"ニムルザを倒すと入れる。油・火・爆発が多い。中に虚無の地帯。", boss:"S.A.H.A.B.A.R・オブリドラ"},
+ {jp:"突破者の到達点", en:"Breaker's Reach", ring:"ワールドの北の端", ore:"relucite", note:"ニムルザを倒すと入れる。油・火・爆発が多い。中に虚無の地帯。", boss:"S.A.H.A.B.A.R・オブリドラ"},
 ];
 
 // build: melee range magic summon boom misc
@@ -608,9 +606,9 @@ const ARMOR = [
 const BUILD = {all:"すべて",melee:"近接",range:"遠距離",magic:"魔法",summon:"召喚",boom:"爆発",misc:"汎用・その他"};
 
 const ORES = [
- ["copper","土ブロック","土の洞窟"],["tin","粘土ブロック","粘土の洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘却の遺跡"],
+ ["copper","土ブロック","地下世界"],["tin","粘土ブロック","粘土の洞窟"],["gold","どこでもまれに","—"],["iron","石ブロック","忘却の遺跡"],
  ["scarlet","草ブロック","アゼオスの原生地域"],["octarine","ビーチブロック","沈んだ海"],["galaxite","砂漠ブロック","始まりの砂漠"],
- ["solarite","クリスタルブロック","光輝の辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","空虚"]];
+ ["solarite","クリスタルブロック","光が誘う辺境"],["pandorium","ブロックには無い。パンドリウムの結晶から","—"],["relucite","凝灰岩ブロック","突破者の到達点"]];
 const SMELT = [
  ["炉","Furnace","銅・スズ・鉄"],["スメルターキルン","Smelter Kiln","金・真紅石・オクタリン"],
  ["フューリーフォージ","Fury Forge","ガラクサイト・ソラライト・パンドリウム・リラサイト"],["ガラスの炉","Glass Smelter","砂→ガラス"]];
@@ -740,10 +738,10 @@ function openBoss(id,tab){
    <div class="pane" data-p="drops" hidden>
      ${D.sure.length?`<div class="sub">確定</div><div class="drops">${D.sure.map(r=>dropCell(r,"sure")).join("")}</div>`:""}
      ${D.chest.length?`<div class="sub">ボスの宝箱</div><div class="drops">${D.chest.map(r=>dropCell(r)).join("")}</div>`:""}
-     ${D.pool.length?`<div class="sub">倒すたび</div><p class="small muted" style="margin-top:-2px">1回倒した時に1個以上出る確率</p><div class="drops">${D.pool.map(r=>dropCell(r)).join("")}</div>`:""}
+     ${D.pool.length?`<div class="sub">倒すたび（1回で出る確率）</div><div class="drops">${D.pool.map(r=>dropCell(r)).join("")}</div>`:""}
    </div>
    <div class="pane" data-p="pack" hidden>
-     <div class="sub">準備</div><p class="small muted" style="margin-top:-2px">済んだものにチェック。</p>
+     <div class="sub">準備</div>
      <div class="packs">${b.prep.map((x,i)=>`<label class="pack"><input type="checkbox" data-pack="${i}" ${my.includes(i)?"checked":""}><span>${esc(x)}</span></label>`).join("")}</div>
      <div class="sub">立ち回り</div><ul class="list">${b.fight.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
    </div>
@@ -754,7 +752,7 @@ function openBoss(id,tab){
   if(location.hash!=="#boss-"+id) history.replaceState(null,"","#boss-"+id);
 }
 function selTab(t){document.querySelectorAll("#sheetIn [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#sheetIn [data-p]").forEach(p=>p.hidden=p.dataset.p!==t)}
-function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
+function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc|fr)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
 
 // ===== 地図 =====
 const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
@@ -776,7 +774,7 @@ function renderArmor(){
   const list=ARMOR.filter(a=>armorFilter==="all"||a.b===armorFilter);
   const tiers=[["壁の内側(Lv9まで)",0,9],["壁の外(Lv10〜16)",10,16],["終盤(Lv17〜)",17,99]];
   $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(a=>a.lv>=lo&&a.lv<=hi);if(!xs.length)return"";
-    return `<div class="tier">${t}</div>`+xs.map(a=>`<div class="pn arm" id="armor-${slug(a.en)}"><div class="well pic"><img src="${aimg(a)}" alt="" loading="lazy"></div><div style="min-width:0"><div class="lv">Lv.${a.lv} ・ ${BUILD[a.b]}</div><h3>${esc(a.jp)}</h3><div class="en">${esc(a.en)} armor</div><div class="bonus">${esc(a.set)}</div><div class="how">${esc(a.how)}</div></div></div>`).join("")}).join("");
+    return `<div class="tier">${t}</div>`+xs.map(a=>`<div class="pn arm" id="armor-${slug(a.en)}"><div class="well pic"><img src="${aimg(a)}" alt="" loading="lazy"></div><div style="min-width:0"><div class="lv">Lv.${a.lv} ・ ${BUILD[a.b]}</div><h3>${esc(a.jp)}</h3><div class="en">${esc(a.en)} armor</div><div class="bonus"><span class="muted">セット効果</span> ${esc(a.set)}</div><div class="how">${esc(a.how)}</div></div></div>`).join("")}).join("");
 }
 
 // ===== 素材 =====
@@ -806,20 +804,45 @@ const JRE=new RegExp("(?<![A-Za-z])("+Object.keys(JPN).filter(k=>k.length>=5).so
 const J=s=>typeof s==="string"?s.replace(JRE,m=>JPN[m]):s;
 function jpAll(o){for(const k in o){if(k==="en")continue;const v=o[k];if(typeof v==="string")o[k]=J(v);else if(Array.isArray(v))o[k]=v.map(x=>typeof x==="string"?J(x):(x&&typeof x==="object"?(jpAll(x),x):x));}}
 [BOSSES,STEPS,FOOD,MISC,AREAS,ARMOR].forEach(a=>a.forEach(jpAll));
-const AREA_SHORT=["土の洞窟","粘土の洞窟","忘却の遺跡","原生地域","沈んだ海","始まりの砂漠","光輝の辺境","通路","空虚"];
+const AREA_SHORT=["地下世界","粘土の洞窟","忘却の遺跡","原生地域","沈んだ海","始まりの砂漠","光が誘う辺境","通路","到達点"];
 const RAR={Common:"ふつう",Uncommon:"アンコモン",Rare:"レア",Epic:"エピック",Legendary:"レジェンダリー"};
-const KARI='<span class="kari" title="日本の攻略サイトで確認できなかった名前です">仮訳</span>';
+const KARI='<sup class="kari" title="ゲーム内の表記を確認できていない名前">※</sup>';
 
 // ===== モンスター図鑑 =====
 const mobById=Object.fromEntries(ENEMIES.map(m=>[m.id,m]));
 const mimg=m=>IMG+"e-"+m.id+(MOB_PNG.has(m.id)?".png":".gif");
 const MOB_PNG=new Set(["cocoon","void-larva-cocoon"]);
 let mobFilter=store.get("mobf",-1);
+const KIND={all:"すべて",enemy:"敵",boss:"ボス",cattle:"家畜",critter:"虫",pet:"ペット",merchant:"商人"};
+const KIND1={cattle:"家畜",critter:"虫",pet:"ペット",merchant:"商人"};
+const frById=Object.fromEntries(FRIENDS.map(f=>[f.id,f]));
+let mobKind=store.get("mobk","all");
 function renderMobs(){
-  const opts=[[-1,"すべて"],...AREA_SHORT.map((a,i)=>[i,a])];
-  $("#mobFilter").innerHTML=opts.map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
-  const list=ENEMIES.filter(m=>mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0));
-  $("#mobDex").innerHTML=list.map(m=>`<button class="mon seen mob" data-mob="${m.id}"><div class="pic"><img src="${mimg(m)}" alt="" loading="lazy"></div><b>${esc(m.jp)}</b><small>HP ${m.hp?m.hp.toLocaleString():"—"} ・ ${AREA_SHORT[m.a]}</small></button>`).join("");
+  $("#mobN").textContent=ENEMIES.length+BOSSES.length+FRIENDS.length+"種";
+  $("#mobKind").innerHTML=Object.entries(KIND).map(([k,v])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===mobKind}">${v}</button>`).join("");
+  const showArea=mobKind==="enemy";
+  $("#mobFilter").hidden=!showArea;
+  if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,a])].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
+  const card=(attr,img,name,sub,cls)=>`<button class="mon seen mob${cls||""}" ${attr}><div class="pic"><img src="${img}" alt="" loading="lazy"></div><b>${name}</b><small>${sub}</small></button>`;
+  let h="";
+  if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
+    .map(m=>card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
+  if(mobKind==="all"||mobKind==="boss") h+=BOSSES.map(b=>card(`data-open="${b.id}"`,bimg(b),esc(b.jp),`ボス ・ ${esc(b.area.split(/[・(]/)[0])}`," bossy")).join("");
+  FRIENDS.filter(f=>mobKind==="all"||mobKind===f.k).forEach(f=>{
+    const sub=f.k==="cattle"?`家畜 ・ ${f.p.map(p=>p[0]).join("")}`:f.k==="pet"?`ペット ・ ${f.pt}`:KIND1[f.k];
+    h+=card(`data-fr="${f.id}"`,IMG+f.img,esc(f.jp),esc(sub));
+  });
+  $("#mobDex").innerHTML=h;
+}
+function openFriend(id){
+  const f=frById[id]; if(!f) return;
+  const cells=rs=>`<div class="drops">${rs.map(([j,en,sl])=>itemCell(j,en,sl,"")).join("")}</div>`;
+  let body="";
+  if(f.k==="cattle") body=`<dl class="kv"><dt>HP</dt><dd>${f.hp}</dd><dt>子ども</dt><dd><img class="baby" src="${IMG+f.baby[1]}" alt=""></dd></dl><div class="sub">取れるもの</div>${cells(f.p)}`;
+  if(f.k==="pet") body=`<dl class="kv"><dt>タイプ</dt><dd>${esc(f.pt)}</dd></dl>`;
+  if(f.k==="merchant") body=`<div class="sub">売っているもの</div>${cells(f.sell)}`;
+  if(f.k==="critter") body=`<dl class="kv"><dt>捕まえ方</dt><dd>虫取り網</dd></dl>`+(f.use.length?`<div class="sub">素材として</div>${cells(f.use)}`:"");
+  openSheet(sheetHead(IMG+f.img,"mobArena",esc(f.jp)+(f.ok?"":KARI),f.en,`<span class="tag">${KIND1[f.k]}</span>`)+`<div class="pane" style="padding-top:12px">${body}</div>`,"fr-"+id);
 }
 function sheetHead(img,cls,title,sub,tags){
   return `<div class="head"><span style="width:34px"></span><div class="grip"></div><button class="x" data-close aria-label="閉じる">×</button></div>
@@ -840,7 +863,7 @@ function openMob(id){
    <div class="pane" style="padding-top:12px">
      <div class="stats"><div><small>HP</small><b>${m.hp?m.hp.toLocaleString():"—"}</b></div><div><small>攻撃</small><b>${m.dmg||"—"}</b></div><div><small>Lv</small><b>${m.lv||"—"}</b></div></div>
      ${acc.length?`<div class="sub">アクセサリー</div><div class="drops">${acc.map(r=>itemCell(r[0],r[1],r[2],r[3])).join("")}</div>`:""}
-     ${rest.length?`<div class="sub">ドロップ</div><p class="small muted" style="margin-top:-2px">1回倒した時に出る確率。イベント限定のものは除いています。</p><div class="drops">${rest.map(r=>itemCell(r[0],r[1],r[2],r[3])).join("")}</div>`:`<p class="small muted">ドロップはありません。</p>`}
+     ${rest.length?`<div class="sub">ドロップ（1体あたり）</div><div class="drops">${rest.map(r=>itemCell(r[0],r[1],r[2],r[3])).join("")}</div>`:`<p class="small muted">ドロップなし</p>`}
      <button class="btn ghost" data-goarea="${m.a}" style="margin-top:4px">${AREA_SHORT[m.a]}を地図で見る</button>
    </div>`,"mob-"+id);
 }
@@ -865,7 +888,7 @@ function renderAcc(){
   $("#accFilter").innerHTML=Object.entries(ACC_T).map(([k,v])=>`<button class="chip" data-at="${k}" aria-pressed="${k===accType}">${v}</button>`).join("")+
     `<select class="chip sel" id="accStat" aria-label="効果で絞る">${Object.entries(STAT_G).map(([k,v])=>`<option value="${k}"${k===accStat?" selected":""}>${v}</option>`).join("")}</select>`;
   const list=ACCS.filter(a=>(accType==="all"||a.t===accType)&&(!accStat||a.st.some(([id])=>STAT_RE[accStat].test(id)))).sort((x,y)=>x.lv-y.lv||x.jp.localeCompare(y.jp,"ja"));
-  $("#accCount").textContent=list.length+"件";
+  $("#accCount").textContent=list.length===ACCS.length?ACCS.length+"種":list.length+" / "+ACCS.length+"種";
   $("#accList").innerHTML=list.map(a=>`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
 }
 function openAcc(s){
@@ -874,12 +897,12 @@ function openAcc(s){
     return `<button class="srcRow" ${k==="b"?`data-open="${id}"`:`data-mob="${id}"`}><img src="${img}" alt=""><span>${esc(who)}</span><b>${esc(pct)}</b></button>`}).join("");
   openSheet(sheetHead(`${IMG}i-${a.s}.png`,"accArena r-"+a.r,esc(a.jp)+(a.ok?"":KARI),a.en,`<span class="tag">${ACC_T[a.t]}</span><span class="tag rar">${RAR[a.r]||a.r}</span><span class="tag">Lv.${a.lv}</span>${a.se?'<span class="tag">イベント</span>':""}`)+`
    <div class="pane" style="padding-top:12px">
-     <div class="sub">効果</div><ul class="list fx">${a.st.map(x=>`<li>${esc(statTxt(x))}</li>`).join("")||"<li>—</li>"}</ul>
-     ${a.pol?`<p class="small">元のアクセサリーを宝飾品作業台で作ると、10〜50%でこちらになります。</p>`:""}
+     <div class="sub">効果（入手時）</div><ul class="list fx">${a.st.map(x=>`<li>${esc(statTxt(x))}</li>`).join("")||"<li>—</li>"}</ul>
+     ${a.pol?`<dl class="kv"><dt>入手</dt><dd>元のアクセサリーを宝飾品作業台で作った時に10〜50%</dd></dl>`:""}
      ${a.m.length?`<div class="sub">クラフト${a.cs?`(${esc(a.cs)})`:""}</div><div class="drops">${a.m.map(([j,en,n])=>`<div class="drop"><span class="amt">×${n}</span><img src="${IMG}i-${slug(en)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(j)}</small></div>`).join("")}</div>`:""}
      ${srcs?`<div class="sub">落とす敵</div><div class="srcs">${srcs}</div>`:""}
-     ${a.ch?`<p class="small">宝箱やダンジョンの箱から出ることがあります。</p>`:""}
-     ${!a.m.length&&!srcs&&!a.ch&&!a.pol?`<p class="small muted">${a.se?"季節イベントの期間に手に入ります。":"宝箱や商人など、特別な方法で手に入ります。"}</p>`:""}
+     ${a.ch?`<dl class="kv"><dt>宝箱</dt><dd>あり</dd></dl>`:""}
+     ${!a.m.length&&!srcs&&!a.ch&&!a.pol?`<p class="small muted">${a.se?"季節イベント":"宝箱・商人"}</p>`:""}
    </div>`,"acc-"+s);
 }
 
@@ -900,11 +923,11 @@ function accReach(a,st){
   const inArea=a.src.find(([,ref])=>{const [k,id]=ref.split(":");
     if(k==="e") return mobById[id]&&mobById[id].a<st.areas;
     return beaten.includes(id)||AREA_BOSS.some((l,ai)=>ai<st.areas&&l.includes(id));});
-  if(inArea) return inArea[0]+"が落とす";
+  if(inArea) return inArea[0]+"がドロップ";
   if(a.lv>st.lv+1) return null;
-  if(a.m.length) return (a.cs||"クラフト")+"で作れる";
-  if(a.pol) return "宝飾品作業台で上質化";
-  if(a.ch) return "宝箱から出る";
+  if(a.m.length) return a.cs||"クラフト";
+  if(a.pol) return "宝飾品作業台(上質)";
+  if(a.ch) return "宝箱";
   return null;
 }
 function accScore(a,st){
@@ -918,21 +941,21 @@ function renderNavi(){
   let prep="";
   if(nb){const my=packs[nb.id]||[],left=nb.prep.map((x,k)=>[x,k]).filter(([,k])=>!my.includes(k));
     prep=`<div class="pn nv"><div class="nvh"><b>${esc(nb.jp)}の準備</b><span class="muted small">${nb.prep.length-left.length}/${nb.prep.length}</span></div>
-      <ul class="nvl">${left.slice(0,3).map(([x])=>`<li>${esc(x)}</li>`).join("")||"<li>準備はすべて済んでいます</li>"}</ul>
-      <button class="btn ghost" data-open="${nb.id}" data-tab="pack">倒し方を開く</button></div>`}
+      <ul class="nvl">${left.slice(0,3).map(([x])=>`<li>${esc(x)}</li>`).join("")||"<li>準備OK</li>"}</ul>
+      <button class="btn ghost" data-open="${nb.id}" data-tab="pack">倒し方</button></div>`}
   // 2. いま狙えるアクセサリー
   const acc=ACCS.map(a=>[a,accReach(a,st)]).filter(([,r])=>r).sort((x,y)=>accScore(y[0],st)-accScore(x[0],st));
   const slot={};const pick=[];
   for(const [a,r] of acc){ if((slot[a.t]||0)>=(a.t==="Ring"?2:1)) continue; slot[a.t]=(slot[a.t]||0)+1; pick.push([a,r]); if(pick.length>=6) break; }
-  const accHtml=`<div class="pn nv"><div class="nvh"><b>いま狙えるアクセサリー</b><span class="muted small">Lv.${st.lv}前後</span></div>
+  const accHtml=`<div class="pn nv"><div class="nvh"><b>狙えるアクセサリー</b><span class="muted small">Lv.${st.lv}</span></div>
     <div class="nvacc">${pick.map(([a,r])=>`<button class="nva r-${a.r}" data-acc="${a.s}"><img src="${IMG}i-${a.s}.png" alt=""><span><b>${esc(a.jp)}</b><small>${esc(a.st.slice(0,2).map(statTxt).join(" ・ "))}</small><small class="src">${esc(r)}</small></span></button>`).join("")}</div>
-    <a class="more" href="#acc">アクセサリー図鑑で探す</a></div>`;
+    <a class="more" href="#acc">一覧へ</a></div>`;
   // 3. おすすめの防具
   const arm=ARMOR.filter(a=>a.lv<=st.lv+1&&(style==="any"||a.b===style||a.b==="misc")).sort((x,y)=>y.lv-x.lv||((y.b===style)-(x.b===style))).slice(0,2);
-  const armHtml=arm.length?`<div class="pn nv"><div class="nvh"><b>防具の目安</b></div>${arm.map(a=>`<div class="nvarm"><img src="${aimg(a)}" alt=""><span><b>${esc(a.jp)}の防具</b><small>Lv.${a.lv} ・ ${esc(a.set)}</small><small class="src">${esc(a.how)}</small></span></div>`).join("")}<a class="more" href="#armor">防具をすべて見る</a></div>`:"";
+  const armHtml=arm.length?`<div class="pn nv"><div class="nvh"><b>防具の目安</b></div>${arm.map(a=>`<div class="nvarm"><img src="${aimg(a)}" alt=""><span><b>${esc(a.jp)}の防具</b><small>Lv.${a.lv} ・ ${esc(a.set)}</small><small class="src">${esc(a.how)}</small></span></div>`).join("")}<a class="more" href="#armor">一覧へ</a></div>`:"";
   // 4. いちばん奥のエリアの敵
   const ai=st.areas-1, ms=ENEMIES.filter(m=>m.a===ai);
-  const mobHtml=ms.length?`<div class="pn nv"><div class="nvh"><b>${AREA_SHORT[ai]}の敵</b><span class="muted small">いちばん新しいエリア</span></div>
+  const mobHtml=ms.length?`<div class="pn nv"><div class="nvh"><b>${AREA_SHORT[ai]}の敵</b></div>
     <div class="nvmob">${ms.map(m=>{const g=m.d.find(r=>accByEn[r[1]]);return `<button data-mob="${m.id}"><img src="${mimg(m)}" alt=""><b>${esc(m.jp)}</b>${g?`<small>${esc(g[0])} ${esc(g[3])}</small>`:`<small>HP ${m.hp?m.hp.toLocaleString():"—"}</small>`}</button>`}).join("")}</div></div>`:"";
   el.innerHTML=`<div class="nvstyle"><span class="small muted">戦い方</span>${Object.entries(STYLE).map(([k,v])=>`<button class="chip" data-style="${k}" aria-pressed="${k===style}">${v}</button>`).join("")}</div>
     <div class="nvgrid">${prep}${accHtml}${armHtml}${mobHtml}</div>`;
@@ -949,8 +972,8 @@ function show(tab,keepScroll){
 function jump(id){const el=document.getElementById(id);if(el){el.scrollIntoView({block:"center"});el.animate?.([{boxShadow:"0 0 0 3px var(--gold)"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400})}}
 function route(){
   const h=location.hash.slice(1);
-  const m=h.match(/^(boss|mob|acc)-(.+)$/);
-  if(m){ const def={boss:"bosses",mob:"mobs",acc:"acc"}[m[1]]; if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab",def)).hidden) show(store.get("tab",def),true); ({boss:openBoss,mob:openMob,acc:openAcc})[m[1]](m[2]); return }
+  const m=h.match(/^(boss|mob|acc|fr)-(.+)$/);
+  if(m){ const def={boss:"bosses",mob:"mobs",acc:"acc",fr:"mobs"}[m[1]]; if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab",def)).hidden) show(store.get("tab",def),true); ({boss:openBoss,mob:openMob,acc:openAcc,fr:openFriend})[m[1]](m[2]); return }
   closeSheet(); show(h||store.get("tab","guide"));
 }
 
@@ -960,6 +983,7 @@ Object.entries(DROPS).forEach(([id,D])=>[...D.sure,...D.chest,...D.pool].forEach
 const INDEX=[
   ...BOSSES.map(b=>({k:"ボス",t:b.jp,sub:b.en,img:bimg(b),s:[b.jp,b.en,b.area,b.how,b.get,...b.prep,...b.fight].join(" "),go:()=>openBoss(b.id)})),
   ...Object.entries(DROP_OF).filter(([n])=>!accByEn[n]).map(([n,o])=>({k:"アイテム",t:jn(n),sub:[...o.b].map(id=>bossById[id].jp).join("・")+"が落とす",img:IMG+"i-"+o.sl+".png",s:n,go:()=>openBoss([...o.b][0],"drops")})),
+  ...FRIENDS.map(f=>({k:KIND1[f.k],t:f.jp,sub:f.en,img:IMG+f.img,s:f.en,go:()=>openFriend(f.id)})),
   ...ENEMIES.map(m=>({k:"モンスター",t:m.jp,sub:m.en+" ・ "+AREA_SHORT[m.a],img:mimg(m),s:m.en,go:()=>openMob(m.id)})),
   ...ACCS.map(a=>({k:"アクセサリー",t:a.jp,sub:a.en+" ・ "+a.st.map(statTxt).join(" "),img:IMG+"i-"+a.s+".png",s:a.en+" "+ACC_T[a.t],go:()=>openAcc(a.s)})),
   ...(()=>{const o={};ENEMIES.forEach(m=>m.d.forEach(([j,en,sl])=>{if(accByEn[en]||DROP_OF[en])return;(o[en]=o[en]||{j,sl,m:[]}).m.push(m)}));
@@ -988,6 +1012,8 @@ document.addEventListener("click",e=>{
   if(!t.closest(".search")) $("#results").hidden=true;
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
+  const fr=t.closest("[data-fr]");if(fr){openFriend(fr.dataset.fr);return}
+  const mk=t.closest("[data-mk]");if(mk){mobKind=mk.dataset.mk;store.set("mobk",mobKind);renderMobs();return}
   const ac=t.closest("[data-acc]");if(ac){openAcc(ac.dataset.acc);return}
   const sy=t.closest("[data-style]");if(sy){style=sy.dataset.style;store.set("style",style);renderNavi();return}
   const mf=t.closest("[data-mf]");if(mf){mobFilter=+mf.dataset.mf;store.set("mobf",mobFilter);renderMobs();return}
@@ -1007,7 +1033,7 @@ document.addEventListener("change",e=>{
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
   const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);renderNavi();
 });
-$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
+$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc|fr)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
 $("#q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.target.value="";search("")}
@@ -1016,7 +1042,6 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-$("#mobN").textContent=ENEMIES.length;$("#accN").textContent=ACCS.length;
 renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderOres();renderTips();route();
 
 </script>
