@@ -440,6 +440,19 @@ img.hid{filter:brightness(0) blur(6px)!important;opacity:.85}
 .tag.story{display:inline-flex;align-items:center;gap:4px}.tag.story img{width:14px;height:14px;image-rendering:pixelated}
 .mon .storyt{position:absolute;right:7px;top:5px;font-family:var(--dot);font-size:10.5px;color:var(--gold);opacity:.85;letter-spacing:.02em}
 #dex .mon{padding-top:22px}
+
+.secret{display:block;width:72px;height:60px;margin:auto;border-radius:6px;background:#060504;box-shadow:inset 0 0 0 2px #1a1410}
+.orb .secret,.mini .secret{width:30px;height:30px}
+.hero .stage .secret{width:80px;height:70px}
+.it .secret,.acc .secret{width:32px;height:32px;flex:none}
+.pcs .secret{width:44px;height:44px;margin:0}
+.arm2.sp{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.acc.sp{font:inherit;color:inherit}
+dialog.spdlg{max-width:320px;width:calc(100% - 48px);padding:18px 16px 14px;border:2px solid var(--edge);border-radius:10px;color:var(--fg);background:var(--panel)}
+dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
+.spdlg p{margin:0 0 14px;font-size:15px;line-height:1.6}
+.spbtns{display:flex;gap:8px;justify-content:flex-end}
+.spbtns .btn{min-width:84px;justify-content:center}
 </style>
 </head>
 <body>
@@ -541,6 +554,7 @@ img.hid{filter:brightness(0) blur(6px)!important;opacity:.85}
 
 <dialog class="sheet" id="sheet" aria-label="ボスの詳細"><div class="inner pn" id="sheetIn"></div></dialog>
 <div class="toast pn" id="toast" role="status"></div>
+<dialog class="spdlg pn" id="spoilDlg"><p>ラスボスとそれ以降の情報が含まれています。開きますか？</p><div class="spbtns"><button class="btn ghost" data-spno>やめる</button><button class="btn" data-spok>開く</button></div></dialog>
 
 <footer>
   <div class="wrap">まよナビ（非公式）　データ: <a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>（CC BY-SA）／ 和名: ゲーム内表記（<a href="https://core-keeper.run-digital.com/" target="_blank" rel="noopener">Wikidom</a>・<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>・<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>で照合。※は未確認）／ 画像 © Pugstorm・Fireshine Games</div>
@@ -845,8 +859,12 @@ const isSpA=a=>(a===7||a===8)&&!revealed.has("a"+a);
 const isSpM=m=>(m.a===7||m.a===8)&&!revealed.has("m:"+m.id);
 const SPOIL_W=[[/コア・コマンダー|Core Commander/,"commander"],[/ウルシュライム|Urschleim/,"urschleim"],[/ニムルザ|Nimruza/,"nimruza"],[/S\.A\.H\.A\.B\.A\.R|SAHABAR/,"sahabar"],[/オブリドラ|Oblidra/,"oblidra"],[/突破者の到達点|Breaker/,"a8"]];
 const isSpT=t=>SPOIL_W.some(([re,k])=>re.test(t)&&!revealed.has(k));
+const spKey=t=>{const f=SPOIL_W.find(([re,k])=>re.test(t)&&!revealed.has(k));return f?f[1]:""};
+const SECRET='<span class="secret"></span>';
+let spoilNext=null;
+function askSpoil(k,then){spoilNext=[k,then];const d=$("#spoilDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
 const RD=n=>`<span class="rd" style="width:${n}em"></span>`;
-function reveal(k){revealed.add(k);store.set("spoilSeen",[...revealed]);renderGuide();renderDex();renderMobs();renderMap();}
+function reveal(k){revealed.add(k);store.set("spoilSeen",[...revealed]);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
 function renderGuide(){
   const i=STEPS.findIndex((_,k)=>!stepDone(k));
   const done=STEPS.filter((_,k)=>stepDone(k)).length;
@@ -854,7 +872,7 @@ function renderGuide(){
     $("#hero").innerHTML=`<div class="stage"><img src="${bimg(bossById.oblidra)}" alt=""></div><div><div class="k">ルート完了</div><h3>残りのボス</h3><p>アイヴィー・モルファ・イグニアス・アトラスワーム${isSp("urschleim")?"":"・ウルシュライム"}${isSp("oblidra")?"":"・オブリドラ"}</p><a class="btn" href="#bosses">ボス</a></div>`;
   }else{
     const s0=STEPS[i],sp=s0.boss&&isSp(s0.boss),s=s0,b=s.boss&&bossById[s.boss];
-    $("#hero").innerHTML=`<div class="stage"><img class="${sp?"hid":""}" src="${stepImg(i)}" alt=""></div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div>${sp?`<button class="rdbox" data-reveal="${s0.boss}"><h3>${RD(7)}</h3><p>${RD(11)}<br>${RD(8)}</p></button>`:`<h3>${esc(s.t)}</h3><p>${s.d}</p>`}${sp?"":b?`<button class="btn" data-open="${b.id}">攻略</button>`:`<button class="btn ghost" data-step="${i}"><i class="cb"></i>完了</button>`}</div>`;
+    $("#hero").innerHTML=`<div class="stage">${sp?SECRET:`<img src="${stepImg(i)}" alt="">`}</div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div>${sp?`<button class="rdbox" data-reveal="${s0.boss}"><h3>${RD(7)}</h3><p>${RD(11)}<br>${RD(8)}</p></button>`:`<h3>${esc(s.t)}</h3><p>${s.d}</p>`}${sp?"":b?`<button class="btn" data-open="${b.id}">攻略</button>`:`<button class="btn ghost" data-step="${i}"><i class="cb"></i>完了</button>`}</div>`;
   }
   const core=["glurch","ghorm","malugaz"].filter(x=>beaten.includes(x)).length;
   const souls=["azeos","omoroth","raakar","druidra","crydra","pyrdra"].filter(x=>beaten.includes(x)).length;
@@ -866,7 +884,7 @@ function renderGuide(){
     const sp=s0.boss&&isSp(s0.boss),s=s0;
     const d=stepDone(k),cur=k===i;
     const link=s.boss?` <a href="#boss-${s.boss}">攻略</a>`:"";
-    return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" data-step="${k}" aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}"><img class="${sp?"hid":""}" src="${stepImg(k)}" alt=""></button>${sp?`<button class="pn txt rdbox" data-reveal="${s0.boss}"><b>${RD(6)}</b><p>${RD(12)}</p></button>`:`<div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div>`}</li>`+
+    return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" data-step="${k}" aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}">${sp?SECRET:`<img src="${stepImg(k)}" alt="">`}</button>${sp?`<button class="pn txt rdbox" data-reveal="${s0.boss}"><b>${RD(6)}</b><p>${RD(12)}</p></button>`:`<div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div>`}</li>`+
       (s.gate?`<li class="gate">${k===6?"大いなる壁の外へ":"エンディングの後"}</li>`:"");
   }).join("");
   if(typeof renderNavi==="function"&&typeof ENEMIES!=="undefined") try{renderNavi()}catch(e){}
@@ -884,7 +902,7 @@ function renderDex(){
   $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
   const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
   $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
-    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic"><img class="hid" src="${bimg(b)}" alt="" loading="lazy"></div><b>${RD(4.5)}</b><small>${RD(6)}</small></button>`;
+    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic">${SECRET}</div><b>${RD(4.5)}</b><small>${RD(6)}</small></button>`;
     return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?`<span class="storyt">ストーリー</span>`:""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b${b.jp.length>7?' class="sm"':""}>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
 }
 
@@ -893,7 +911,7 @@ let sheetBoss=null;
 function dropCell(r,kind){const [name,sl,amt,pct]=r;const acc=accByEn[name],tg="button";
   return `<${tg} class="drop${kind==="sure"?" sure":""}"${acc?` data-acc="${acc.s}"`:` data-item="${sl}"`} title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jn(name))}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></${tg}>`}
 function openBoss(id,tab){
-  if(isSp(id)) reveal(id);
+  if(isSp(id)) return askSpoil(id,()=>openBoss(id,tab));
   const b=bossById[id]; if(!b) return; sheetBoss=id;
   const D=DROPS[id]||{sure:[],chest:[],pool:[]}, d=beaten.includes(id), my=packs[id]||[];
   const imm=(b.imm||[]).map(x=>`<span class="tag imm">${x}無効</span>`).join("");
@@ -950,7 +968,7 @@ function renderMap(){
   $("#map").innerHTML=`<div class="wmap"><img src="${IMG}worldmap.webp" alt="ワールドマップの例" width="900" height="975">${PINS.map((p,i)=>`<button class="pin${areaSel===i?" sel":""}" data-area="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${isSpA(i)?"":AREAS[i].jp}"><img class="${isSpA(i)?"hid":""}" src="${IMG+PIN_ICON[i]}.png" alt=""></button>`).join("")}</div>`;
   const a=AREAS[areaSel];
   if(isSpA(areaSel)){$("#areaCard").innerHTML=`<button class="rdbox" data-reveal="a${areaSel}"><h3>${RD(7)}</h3><p class="small">${RD(14)}<br>${RD(10)}</p></button>`;return}
-  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>isSp(id)?`<button class="mini" data-reveal="${id}"><img class="hid" src="${bimg(bossById[id])}" alt="">${RD(4)}</button>`:`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}${(()=>{const ms=ENEMIES.filter(m=>m.a===areaSel);return ms.length?`<div class="sub" style="margin-top:10px">出てくる敵</div><div class="bosses">${ms.map(m=>`<button class="mini" data-mob="${m.id}"><img src="${mimg(m)}" alt="">${esc(m.jp)}</button>`).join("")}</div>`:""})()}`;
+  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>isSp(id)?`<button class="mini" data-reveal="${id}">${SECRET}${RD(4)}</button>`:`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}${(()=>{const ms=ENEMIES.filter(m=>m.a===areaSel);return ms.length?`<div class="sub" style="margin-top:10px">出てくる敵</div><div class="bosses">${ms.map(m=>`<button class="mini" data-mob="${m.id}"><img src="${mimg(m)}" alt="">${esc(m.jp)}</button>`).join("")}</div>`:""})()}`;
 }
 
 // ===== 防具 =====
@@ -1003,7 +1021,7 @@ function renderMobs(){
   const showArea=mobKind==="enemy";
   $("#mobFilter").hidden=!showArea;
   if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,isSpA(i)?RD(3):a])].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
-  const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic"><img src="${img}" alt="" loading="lazy"></div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
+  const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SECRET:`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
     .map(m=>isSpM(m)?card(`data-reveal="m:${m.id}"`,mimg(m),RD(4.5),RD(6)," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
@@ -1038,7 +1056,7 @@ function openSheet(html,hash){
 }
 function openMob(id){
   const m=mobById[id]; if(!m) return;
-  if(isSpM(m)) reveal("m:"+m.id);
+  if(isSpM(m)) return askSpoil("m:"+m.id,()=>openMob(id));
   const acc=m.d.filter(r=>accByEn[r[1]]),rest=m.d.filter(r=>!accByEn[r[1]]);
   openSheet(sheetHead(mimg(m),"mobArena",esc(m.jp)+(m.ok?"":KARI),m.en,`<span class="tag">${AREA_SHORT[m.a]}</span>${m.passive?'<span class="tag">非敵対</span>':""}`)+`
    <div class="pane" style="padding-top:12px">
@@ -1070,10 +1088,11 @@ function renderAcc(){
     `<select class="chip sel" id="accStat" aria-label="効果で絞る">${Object.entries(STAT_G).map(([k,v])=>`<option value="${k}"${k===accStat?" selected":""}>${v}</option>`).join("")}</select>`;
   const list=ACCS.filter(a=>(accType==="all"||a.t===accType)&&(!accStat||a.st.some(([id])=>STAT_RE[accStat].test(id)))).sort((x,y)=>x.lv-y.lv||x.jp.localeCompare(y.jp,"ja"));
   $("#accCount").textContent=list.length===ACCS.length?ACCS.length+"種":list.length+" / "+ACCS.length+"種";
-  $("#accList").innerHTML=list.map(a=>`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
+  $("#accList").innerHTML=list.map(a=>spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))?`<button class="pn acc sp" data-reveal="${spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))}"><div class="well ico">${SECRET}</div><div class="body"><b>${RD(6)}</b><small>${RD(9)}</small></div></button>`:`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
 }
 function openAcc(s){
   const a=accBySlug[s]; if(!a) return;
+  {const k=spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "));if(k) return askSpoil(k,()=>openAcc(s));}
   const srcs=a.src.map(([who,ref,pct])=>{const [k,id]=ref.split(":");const img=k==="b"?bimg(bossById[id]):mimg(mobById[id]);
     return `<button class="srcRow" ${k==="b"?`data-open="${id}"`:`data-mob="${id}"`}><img src="${img}" alt=""><span>${esc(who)}</span><b>${esc(pct)}</b></button>`}).join("");
   openSheet(sheetHead(`${IMG}i-${a.s}.png`,"accArena r-"+a.r,esc(a.jp)+(a.ok?"":KARI),a.en,`<span class="tag">${ACC_T[a.t]}</span><span class="tag rar">${RAR[a.r]||a.r}</span><span class="tag">Lv.${a.lv}</span>${a.se?'<span class="tag">イベント</span>':""}`)+`
@@ -1154,7 +1173,7 @@ const USED_IN={};ITEMS.forEach(x=>(x.m||[]).forEach(([s])=>{(USED_IN[s]=USED_IN[
 let icat=store.get("icat","all"),iq="",isort="name",ishow=120;
 function itemList(){
   const q=norm(iq.trim());
-  let l=ITEMS.filter(x=>!isSpT(x.j+" "+x.e)&&(icat==="all"||x.c===icat)&&(!q||norm(x.j+" "+x.e).includes(q)));
+  let l=ITEMS.filter(x=>(icat==="all"||x.c===icat)&&(!q||norm(x.j+" "+x.e).includes(q)));
   if(isort==="lv") l=l.slice().sort((a,b)=>(b.l||0)-(a.l||0));
   else if(isort==="sell") l=l.slice().sort((a,b)=>(b.v||0)-(a.v||0));
   else l=l.slice().sort((a,b)=>a.j.localeCompare(b.j,"ja"));
@@ -1164,13 +1183,14 @@ function renderItems(){
   $("#itemCat").innerHTML=Object.entries(ICAT).map(([k,v])=>`<button class="chip" data-ic="${k}" aria-pressed="${k===icat}">${v}</button>`).join("");
   const l=itemList();
   $("#itemN").textContent=l.length===ITEMS.length?ITEMS.length+"種":l.length+" / "+ITEMS.length+"種";
-  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`).join("")||`<p class="muted">該当なし</p>`;
+  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>{const k=spKey(x.j+" "+x.e);return k?`<button class="it sp" data-reveal="${k}">${SECRET}<span>${RD(5)}</span></button>`:`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`}).join("")||`<p class="muted">該当なし</p>`;
   $("#itemMore").hidden=l.length<=ishow;
 }
 const icell=(s,n,pct)=>`<button class="drop" data-item="${s}" title="${esc((itemBySlug[s]||{}).e||s)}">${n&&n!==1?`<span class="amt">×${n}</span>`:""}<img src="${IMG}i-${s}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(iname(s))}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</button>`;
 const durTxt=d=>!d?"":d>=60?`（${Math.round(d/60*10)/10}分）`:`（${d}秒）`;
 function openItem(s){
   const x=itemBySlug[s]; if(!x) return;
+  {const k=spKey(x.j+" "+x.e);if(k) return askSpoil(k,()=>openItem(s));}
   if(x.c==="acc"&&accBySlug[s]) return openAcc(s);
   const fr=FRIENDS.find(f=>f.en===x.e); if(fr) return openFriend(fr.id);
   const kv=[];
@@ -1263,7 +1283,7 @@ function renderArmor(){
   const list=SETS.filter(S=>armorFilter==="all"||(armorFilter==="arm"?S.arm:armorFilter==="acc"?!S.arm:S.st===armorFilter)).sort((a,b)=>(a.lv||0)-(b.lv||0)||a.n.localeCompare(b.n,"ja"));
   const tiers=[["Lv.1〜9",0,9],["Lv.10〜16",10,16],["Lv.17〜",17,99]];
   $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(S=>(S.lv||0)>=lo&&(S.lv||0)<=hi);if(!xs.length)return"";
-    return `<div class="tier">${t}</div>`+xs.map(S=>`<div class="pn arm2" id="set-${S.id}">
+    return `<div class="tier">${t}</div>`+xs.map(S=>spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))?`<button class="pn arm2 sp" data-reveal="${spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))}"><div class="ah"><b>${RD(6)}</b></div><div class="pcs">${S.p.map(()=>SECRET).join("")}</div><ul class="bon"><li>${RD(12)}</li></ul></button>`:`<div class="pn arm2" id="set-${S.id}">
       <div class="ah"><b>${esc(S.nm)}</b><span class="lv">Lv.${S.lv||"-"}${S.st!=="misc"?" ・ "+SETK[S.st]:""}</span></div>
       <div class="pcs">${S.p.map(([s])=>`<button data-item="${s}" title="${esc(iname(s))}"><img src="${IMG}i-${s}.png" alt="" loading="lazy"></button>`).join("")}${S.ar||S.hp?`<span class="tot">${S.ar?`防具 +${S.ar}`:""}${S.ar&&S.hp?" ・ ":""}${S.hp?`体力 +${S.hp}`:""}</span>`:""}</div>
       <ul class="bon">${S.b.map(([n,id,v])=>`<li><span class="pn2">${n}部位</span>${esc(setStat([id,v]))}</li>`).join("")}</ul>
@@ -1411,7 +1431,9 @@ document.addEventListener("click",e=>{
   const t=e.target;
   const h=t.closest("[data-hit]");if(h){e.preventDefault();pick(+h.dataset.hit);return}
   if(!t.closest(".search")) $("#results").hidden=true;
-  const rv=t.closest("[data-reveal]");if(rv){reveal(rv.dataset.reveal);return}
+  if(t.closest("[data-spok]")){$("#spoilDlg").close();const [k,then]=spoilNext||[];if(k){reveal(k);if(then)then()}spoilNext=null;return}
+  if(t.closest("[data-spno]")||t===$("#spoilDlg")){$("#spoilDlg").close();spoilNext=null;return}
+  const rv=t.closest("[data-reveal]");if(rv){askSpoil(rv.dataset.reveal);return}
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
   const sk=t.closest("[data-sk]");if(sk){skillSel=+sk.dataset.sk;store.set("skSel",skillSel);renderSkills();return}
