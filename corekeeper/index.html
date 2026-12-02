@@ -902,7 +902,7 @@ function renderDex(){
   $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
   const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
   $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
-    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic">${SECRET}</div><b>${RD(4.5)}</b><small>${RD(6)}</small></button>`;
+    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic">${SECRET}</div><b>？？？</b><small>${esc(b.area)}</small></button>`;
     return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?`<span class="storyt">ストーリー</span>`:""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b${b.jp.length>7?' class="sm"':""}>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
 }
 
@@ -1024,8 +1024,8 @@ function renderMobs(){
   const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SECRET:`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
-    .map(m=>isSpM(m)?card(`data-reveal="mobs"`,mimg(m),RD(4.5),RD(6)," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
-  if(mobKind==="all"||mobKind==="boss") h+=BOSSES.map(b=>isSp(b.id)?card(`data-reveal="${b.id}"`,bimg(b),RD(4.5),RD(6)," bossy sp"):card(`data-open="${b.id}"`,bimg(b),esc(b.jp),`ボス ・ ${esc(b.area.split(/[・(]/)[0])}`," bossy")).join("");
+    .map(m=>isSpM(m)?card(`data-reveal="mobs"`,mimg(m),"？？？",`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
+  if(mobKind==="all"||mobKind==="boss") h+=BOSSES.map(b=>isSp(b.id)?card(`data-reveal="${b.id}"`,bimg(b),"？？？",`ボス ・ ${esc(b.area.split(/[・(]/)[0])}`," bossy sp"):card(`data-open="${b.id}"`,bimg(b),esc(b.jp),`ボス ・ ${esc(b.area.split(/[・(]/)[0])}`," bossy")).join("");
   FRIENDS.filter(f=>mobKind==="all"||mobKind===f.k).forEach(f=>{
     const sub=f.k==="cattle"?`家畜 ・ ${f.p.map(p=>p[0]).join("")}`:f.k==="pet"?`ペット ・ ${f.pt}`:KIND1[f.k];
     h+=card(`data-fr="${f.id}"`,IMG+f.img,esc(f.jp),esc(sub));
