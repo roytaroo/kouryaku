@@ -306,6 +306,17 @@ sup.kari{font-size:11px;color:var(--muted);margin-left:2px;vertical-align:super;
 .mob.bossy{border-color:var(--gold-deep,#6b5420)}
 img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
 #mobKind{margin-bottom:6px}
+
+.itemTools{display:flex;gap:6px;margin:0 0 10px}
+.itemTools input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--fg);background:var(--well);border:2px solid var(--edge);border-radius:5px;padding:5px 10px}
+.itemGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.it{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;background:var(--panel);border:2px solid var(--edge);font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0}
+.it:hover{border-color:var(--core)}
+.it img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}
+.it span{font-size:13px;line-height:1.3;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.it small{margin-left:auto;font-family:var(--dot);font-size:11px;color:var(--muted);flex:none}
+.it.r-Uncommon span{color:#7fd67a}.it.r-Rare span{color:#6fb6ff}.it.r-Epic span{color:#c48bff}.it.r-Legendary span{color:#ffb347}.it.r-Poor span{color:var(--muted)}
+#itemMore{margin-top:10px;width:100%}
 </style>
 </head>
 <body>
@@ -319,7 +330,7 @@ img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
       </div>
     </div>
     <nav id="tabs">
-      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -365,6 +376,14 @@ img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
   <div class="accs" id="accList"></div>
 </section>
 
+<section id="items" hidden>
+  <h2>アイテム <small class="cnt" id="itemN"></small></h2>
+  <div class="chips" id="itemCat"></div>
+  <div class="itemTools"><input id="itemQ" type="search" placeholder="名前で絞る" autocomplete="off" aria-label="名前で絞る"><select class="chip sel" id="itemSort" aria-label="並び順"><option value="name">名前順</option><option value="lv">Lvが高い順</option><option value="sell">売値が高い順</option></select></div>
+  <div class="itemGrid" id="itemGrid"></div>
+  <button class="btn ghost" id="itemMore" hidden>もっと見る</button>
+</section>
+
 <section id="ores" hidden>
   <h2>鉱石とインゴット</h2>
   <div class="chain" id="chain"></div>
@@ -390,6 +409,7 @@ img.baby{height:40px;image-rendering:pixelated;vertical-align:middle}
 </footer>
 
 <script src="more.js"></script>
+<script src="items.js"></script>
 <script>
 const IMG="img/";
 const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
@@ -717,8 +737,8 @@ function renderDex(){
 
 // ===== ボスのシート =====
 let sheetBoss=null;
-function dropCell(r,kind){const [name,sl,amt,pct]=r;const acc=accByEn[name],tg=acc?"button":"div";
-  return `<${tg} class="drop${kind==="sure"?" sure":""}"${acc?` data-acc="${acc.s}"`:""} title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jn(name))}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></${tg}>`}
+function dropCell(r,kind){const [name,sl,amt,pct]=r;const acc=accByEn[name],tg="button";
+  return `<${tg} class="drop${kind==="sure"?" sure":""}"${acc?` data-acc="${acc.s}"`:` data-item="${sl}"`} title="${esc(name)}">${amt&&amt!=="1"?`<span class="amt">×${esc(amt)}</span>`:""}<img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jn(name))}</small><span class="pct">${kind==="sure"?"確定":esc(pct)}</span></${tg}>`}
 function openBoss(id,tab){
   const b=bossById[id]; if(!b) return; sheetBoss=id;
   const D=DROPS[id]||{sure:[],chest:[],pool:[]}, d=beaten.includes(id), my=packs[id]||[];
@@ -752,7 +772,7 @@ function openBoss(id,tab){
   if(location.hash!=="#boss-"+id) history.replaceState(null,"","#boss-"+id);
 }
 function selTab(t){document.querySelectorAll("#sheetIn [data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));document.querySelectorAll("#sheetIn [data-p]").forEach(p=>p.hidden=p.dataset.p!==t)}
-function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc|fr)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
+function closeSheet(){const d=$("#sheet");if(d.open){d.close?d.close():d.removeAttribute("open")} sheetBoss=null; if(/^#(boss|mob|acc|fr|item)-/.test(location.hash)) history.replaceState(null,"","#"+(store.get("tab","bosses")))}
 
 // ===== 地図 =====
 const AREA_BOSS=[["glurch","king"],["ghorm","hive"],["malugaz"],["azeos","ivy","druidra"],["omoroth","morpha","crydra","worm"],["raakar","igneous","pyrdra","commander","nimruza"],[],["urschleim"],["sahabar","oblidra"]];
@@ -780,7 +800,7 @@ function renderArmor(){
 // ===== 素材 =====
 function renderOres(){
   const sm={copper:"Furnace",tin:"Furnace",iron:"Furnace",gold:"Smelter Kiln",scarlet:"Smelter Kiln",octarine:"Smelter Kiln",galaxite:"Fury Forge",solarite:"Fury Forge",pandorium:"Fury Forge",relucite:"Fury Forge"};
-  const smJ={"Furnace":"炉","Smelter Kiln":"スメルターキルン","Fury Forge":"フューリーフォージ"};
+  const smJ=new Proxy({},{get:(_,k)=>iname(slug(k))});
   $("#chain").innerHTML=ORES.map(([k,block,area])=>`<div class="pn link"><div class="cell"><img src="${oreImg(k)}" alt=""><b>${ORE[k][0]}の鉱石</b><small>${esc(block)}${area!=="—"?" ・ "+esc(area):""}</small></div><div class="arr">▶</div><div class="cell"><img src="${iimg(sm[k])}" alt=""><b>${smJ[sm[k]]}</b><small>${sm[k]}</small></div><div class="arr">▶</div><div class="cell"><img src="${IMG}i-${k}-bar.png" alt=""><b>${ORE[k][0]}のインゴット</b></div></div>`).join("");
   $("#benches").innerHTML=BENCH.map(([jp,en,what])=>{const nm=BENCH_IMG[en];return `<div class="pn bench">${nm?`<img src="${iimg(nm)}" alt="" loading="lazy">`:""}<div><b>${esc(jp)}</b><small>${esc(what)}</small></div></div>`}).join("");
 }
@@ -849,7 +869,7 @@ function sheetHead(img,cls,title,sub,tags){
    <div class="bossTop"><div class="arena ${cls}"><img src="${img}" alt=""></div><div class="bossName"><div><h3>${title}</h3><div class="en">${esc(sub)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${tags}</div></div></div>`}
 function itemCell(jpName,en,sl,pct,extra){
   const acc=accByEn[en];
-  return `<${acc?`button data-acc="${acc.s}"`:"div"} class="drop${extra||""}" title="${esc(en)}"><img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jpName)}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</${acc?"button":"div"}>`}
+  return `<button ${acc?`data-acc="${acc.s}"`:`data-item="${sl}"`} class="drop${extra||""}" title="${esc(en)}"><img src="${IMG}i-${sl}.png" alt="" loading="lazy"><small>${esc(jpName)}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</button>`}
 function openSheet(html,hash){
   $("#sheetIn").innerHTML=html;
   const dlg=$("#sheet"); if(!dlg.open){ if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","") }
@@ -899,7 +919,7 @@ function openAcc(s){
    <div class="pane" style="padding-top:12px">
      <div class="sub">効果（入手時）</div><ul class="list fx">${a.st.map(x=>`<li>${esc(statTxt(x))}</li>`).join("")||"<li>—</li>"}</ul>
      ${a.pol?`<dl class="kv"><dt>入手</dt><dd>元のアクセサリーを宝飾品作業台で作った時に10〜50%</dd></dl>`:""}
-     ${a.m.length?`<div class="sub">クラフト${a.cs?`(${esc(a.cs)})`:""}</div><div class="drops">${a.m.map(([j,en,n])=>`<div class="drop"><span class="amt">×${n}</span><img src="${IMG}i-${slug(en)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(j)}</small></div>`).join("")}</div>`:""}
+     ${a.m.length?`<div class="sub">クラフト${a.cs?`(${esc(a.cs)})`:""}</div><div class="drops">${a.m.map(([j,en,n])=>icell(slug(en),n)).join("")}</div>`:""}
      ${srcs?`<div class="sub">落とす敵</div><div class="srcs">${srcs}</div>`:""}
      ${a.ch?`<dl class="kv"><dt>宝箱</dt><dd>あり</dd></dl>`:""}
      ${!a.m.length&&!srcs&&!a.ch&&!a.pol?`<p class="small muted">${a.se?"季節イベント":"宝箱・商人"}</p>`:""}
@@ -961,8 +981,63 @@ function renderNavi(){
     <div class="nvgrid">${prep}${accHtml}${armHtml}${mobHtml}</div>`;
 }
 
+// ===== アイテム図鑑 =====
+const itemBySlug=Object.fromEntries(ITEMS.map(x=>[x.s,x]));
+const ICAT={all:"すべて",weapon:"武器",armor:"防具",acc:"アクセサリー",tool:"道具",food:"食べ物",potion:"ポーション",mat:"素材",val:"貴重品",place:"設置物",special:"特殊",life:"ペット・虫"};
+const RARJ=["粗悪","ふつう","アンコモン","レア","エピック","レジェンダリー"];
+const RARC=["Poor","Common","Uncommon","Rare","Epic","Legendary"];
+const iname=s=>(itemBySlug[s]&&itemBySlug[s].j)||ITEMNAME[s]||s;
+const USED_IN={};ITEMS.forEach(x=>(x.m||[]).forEach(([s])=>{(USED_IN[s]=USED_IN[s]||[]).push(x.s)}));
+let icat=store.get("icat","all"),iq="",isort="name",ishow=120;
+function itemList(){
+  const q=norm(iq.trim());
+  let l=ITEMS.filter(x=>(icat==="all"||x.c===icat)&&(!q||norm(x.j+" "+x.e).includes(q)));
+  if(isort==="lv") l=l.slice().sort((a,b)=>(b.l||0)-(a.l||0));
+  else if(isort==="sell") l=l.slice().sort((a,b)=>(b.v||0)-(a.v||0));
+  else l=l.slice().sort((a,b)=>a.j.localeCompare(b.j,"ja"));
+  return l;
+}
+function renderItems(){
+  $("#itemCat").innerHTML=Object.entries(ICAT).map(([k,v])=>`<button class="chip" data-ic="${k}" aria-pressed="${k===icat}">${v}</button>`).join("");
+  const l=itemList();
+  $("#itemN").textContent=l.length===ITEMS.length?ITEMS.length+"種":l.length+" / "+ITEMS.length+"種";
+  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span>${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`).join("")||`<p class="muted">該当なし</p>`;
+  $("#itemMore").hidden=l.length<=ishow;
+}
+const icell=(s,n,pct)=>`<button class="drop" data-item="${s}" title="${esc((itemBySlug[s]||{}).e||s)}">${n&&n!==1?`<span class="amt">×${n}</span>`:""}<img src="${IMG}i-${s}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(iname(s))}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</button>`;
+const durTxt=d=>!d?"":d>=60?`（${Math.round(d/60*10)/10}分）`:`（${d}秒）`;
+function openItem(s){
+  const x=itemBySlug[s]; if(!x) return;
+  if(x.c==="acc"&&accBySlug[s]) return openAcc(s);
+  const fr=FRIENDS.find(f=>f.en===x.e); if(fr) return openFriend(fr.id);
+  const kv=[];
+  (x.dm||[]).forEach(([k,v])=>kv.push([k,typeof v==="number"?v.toLocaleString():v]));
+  if(x.v) kv.push(["売値",x.v.toLocaleString()]);
+  const get=[];
+  if(x.at) get.push(["作る",x.at.join("・")]);
+  if(x.mer) get.push(["商人",[...new Set(x.mer)].join("・")]);
+  if(x.ch) get.push(["宝箱","あり"]);
+  if(x.pl) get.push(["壺・木箱など","あり"]);
+  if(x.farm) get.push(["畑","育てて収穫"]);
+  if(x.cattle) get.push(["家畜","家畜から取れる"]);
+  if(x.nat) get.push(["採集","ワールドに自然にある"]);
+  const srcs=(x.src||[]).map(([who,ref,pct])=>{const [k,id]=ref.split(":");const img=k==="b"?bimg(bossById[id]):mimg(mobById[id]);
+    return `<button class="srcRow" ${k==="b"?`data-open="${id}"`:`data-mob="${id}"`}><img src="${img}" alt=""><span>${esc(who)}</span><b>${esc(pct)}</b></button>`}).join("");
+  const used=USED_IN[s]||[];
+  openSheet(sheetHead(`${IMG}i-${s}.png`,"accArena r-"+RARC[x.r??1],esc(x.j)+(x.u?KARI:""),x.e,`<span class="tag">${ICAT[x.c]}</span>${x.r!==undefined&&x.r!==1?`<span class="tag rar">${RARJ[x.r]}</span>`:""}${x.l?`<span class="tag">Lv.${x.l}</span>`:""}${x.se?'<span class="tag">イベント</span>':""}`)+`
+   <div class="pane" style="padding-top:12px">
+     ${kv.length?`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+     ${x.st?`<div class="sub">効果（入手時）</div><ul class="list fx">${x.st.map(c=>`<li>${esc(statTxt(c))}</li>`).join("")}</ul>`:""}
+     ${x.fx?`<div class="sub">使った時</div><ul class="list fx">${x.fx.map(([id,v,d])=>`<li>${esc(statTxt([id,v]))}${durTxt(d)}</li>`).join("")}</ul>`:""}
+     ${x.m?`<div class="sub">材料</div><div class="drops">${x.m.map(([m,n])=>icell(m,n)).join("")}</div>`:""}
+     ${get.length?`<div class="sub">入手</div><dl class="kv">${get.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}
+     ${srcs?`<div class="sub">ドロップ</div><div class="srcs">${srcs}</div>`:""}
+     ${used.length?`<div class="sub">これを使って作るもの <small class="cnt">${used.length}</small></div><div class="drops">${used.slice(0,40).map(u=>icell(u)).join("")}</div>`:""}
+   </div>`,"item-"+s);
+}
+
 // ===== タブ =====
-const TABS=["guide","bosses","mobs","areas","armor","acc","ores","tips"];
+const TABS=["guide","bosses","mobs","areas","armor","acc","items","ores","tips"];
 function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
   TABS.forEach(t=>$("#"+t).hidden=t!==tab);
@@ -972,8 +1047,8 @@ function show(tab,keepScroll){
 function jump(id){const el=document.getElementById(id);if(el){el.scrollIntoView({block:"center"});el.animate?.([{boxShadow:"0 0 0 3px var(--gold)"},{boxShadow:"0 0 0 0 transparent"}],{duration:1400})}}
 function route(){
   const h=location.hash.slice(1);
-  const m=h.match(/^(boss|mob|acc|fr)-(.+)$/);
-  if(m){ const def={boss:"bosses",mob:"mobs",acc:"acc",fr:"mobs"}[m[1]]; if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab",def)).hidden) show(store.get("tab",def),true); ({boss:openBoss,mob:openMob,acc:openAcc,fr:openFriend})[m[1]](m[2]); return }
+  const m=h.match(/^(boss|mob|acc|fr|item)-(.+)$/);
+  if(m){ const def={boss:"bosses",mob:"mobs",acc:"acc",fr:"mobs",item:"items"}[m[1]]; if(!TABS.includes(store.get("tab"))||$("#"+store.get("tab",def)).hidden) show(store.get("tab",def),true); ({boss:openBoss,mob:openMob,acc:openAcc,fr:openFriend,item:openItem})[m[1]](m[2]); return }
   closeSheet(); show(h||store.get("tab","guide"));
 }
 
@@ -982,12 +1057,11 @@ const DROP_OF={};
 Object.entries(DROPS).forEach(([id,D])=>[...D.sure,...D.chest,...D.pool].forEach(([n,sl])=>{(DROP_OF[n]=DROP_OF[n]||{sl,b:new Set()}).b.add(id)}));
 const INDEX=[
   ...BOSSES.map(b=>({k:"ボス",t:b.jp,sub:b.en,img:bimg(b),s:[b.jp,b.en,b.area,b.how,b.get,...b.prep,...b.fight].join(" "),go:()=>openBoss(b.id)})),
-  ...Object.entries(DROP_OF).filter(([n])=>!accByEn[n]).map(([n,o])=>({k:"アイテム",t:jn(n),sub:[...o.b].map(id=>bossById[id].jp).join("・")+"が落とす",img:IMG+"i-"+o.sl+".png",s:n,go:()=>openBoss([...o.b][0],"drops")})),
+  ...ITEMS.filter(x=>x.c!=="acc").map(x=>({k:ICAT[x.c],t:x.j,sub:x.e,img:IMG+"i-"+x.s+".png",s:x.e,go:()=>openItem(x.s)})),
   ...FRIENDS.map(f=>({k:KIND1[f.k],t:f.jp,sub:f.en,img:IMG+f.img,s:f.en,go:()=>openFriend(f.id)})),
   ...ENEMIES.map(m=>({k:"モンスター",t:m.jp,sub:m.en+" ・ "+AREA_SHORT[m.a],img:mimg(m),s:m.en,go:()=>openMob(m.id)})),
   ...ACCS.map(a=>({k:"アクセサリー",t:a.jp,sub:a.en+" ・ "+a.st.map(statTxt).join(" "),img:IMG+"i-"+a.s+".png",s:a.en+" "+ACC_T[a.t],go:()=>openAcc(a.s)})),
-  ...(()=>{const o={};ENEMIES.forEach(m=>m.d.forEach(([j,en,sl])=>{if(accByEn[en]||DROP_OF[en])return;(o[en]=o[en]||{j,sl,m:[]}).m.push(m)}));
-    return Object.entries(o).map(([en,x])=>({k:"アイテム",t:x.j,sub:x.m.slice(0,3).map(m=>m.jp).join("・")+(x.m.length>3?" ほか":"")+"が落とす",img:IMG+"i-"+x.sl+".png",s:en,go:()=>openMob(x.m[0].id)}))})(),
+
   ...AREAS.map((a,i)=>({k:"エリア",t:a.jp,sub:a.en,img:a.ore?oreImg(a.ore):IMG+"i-ancient-waypoint.png",s:[a.jp,a.en,a.note,a.boss].join(" "),go:()=>{areaSel=i;renderMap();location.hash="areas"}})),
   ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",sub:a.en+" armor",img:aimg(a),s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),go:()=>{armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("armor-"+slug(a.en)),50)}})),
   ...FOOD.map(x=>({k:"料理",t:x.t,sub:"",img:IMG+"i-cooking-pot.png",s:x.t+" "+x.d.replace(/<[^>]+>/g,""),go:()=>{location.hash="tips"}})),
@@ -1012,6 +1086,9 @@ document.addEventListener("click",e=>{
   if(!t.closest(".search")) $("#results").hidden=true;
   const o=t.closest("[data-open]");if(o){openBoss(o.dataset.open,o.dataset.tab);return}
   const mb=t.closest("[data-mob]");if(mb){openMob(mb.dataset.mob);return}
+  const it=t.closest("[data-item]");if(it){openItem(it.dataset.item);return}
+  const ic=t.closest("[data-ic]");if(ic){icat=ic.dataset.ic;store.set("icat",icat);ishow=120;renderItems();return}
+  if(t.closest("#itemMore")){ishow+=240;renderItems();return}
   const fr=t.closest("[data-fr]");if(fr){openFriend(fr.dataset.fr);return}
   const mk=t.closest("[data-mk]");if(mk){mobKind=mk.dataset.mk;store.set("mobk",mobKind);renderMobs();return}
   const ac=t.closest("[data-acc]");if(ac){openAcc(ac.dataset.acc);return}
@@ -1030,11 +1107,13 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
   if(e.target.id==="accStat"){accStat=e.target.value;renderAcc();return}
+  if(e.target.id==="itemSort"){isort=e.target.value;ishow=120;renderItems();return}
   const p=e.target.dataset&&e.target.dataset.pack;if(p===undefined||!sheetBoss)return;
   const cur=new Set(packs[sheetBoss]||[]);e.target.checked?cur.add(+p):cur.delete(+p);packs[sheetBoss]=[...cur];store.set("packs",packs);renderNavi();
 });
-$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc|fr)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
+$("#sheet").addEventListener("close",()=>{sheetBoss=null;if(/^#(boss|mob|acc|fr|item)-/.test(location.hash))history.replaceState(null,"","#"+store.get("tab","bosses"))});
 $("#q").addEventListener("input",e=>search(e.target.value));
+$("#itemQ").addEventListener("input",e=>{iq=e.target.value;ishow=120;renderItems()});
 $("#q").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.target.value="";search("")}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();hi=(hi+(e.key==="ArrowDown"?1:-1)+hits.length)%Math.max(hits.length,1);document.querySelectorAll("#results a").forEach((a,i)=>a.classList.toggle("sel",i===hi))}
@@ -1042,7 +1121,7 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderOres();renderTips();route();
+renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderItems();renderOres();renderTips();route();
 
 </script>
 </body>
