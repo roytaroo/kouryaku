@@ -434,6 +434,10 @@ img.hid{filter:brightness(0) blur(6px)!important;opacity:.85}
 .pn.txt.rdbox{padding:10px 12px}
 .mon.sp b,.mon.sp small{display:flex;justify-content:center;margin:3px 0}
 .mon .pic img{transition:filter .35s}
+
+.mon img.story{position:absolute;right:6px;top:6px;width:16px;height:16px;image-rendering:pixelated;filter:none!important;z-index:1}
+.storyc{width:14px;height:14px;vertical-align:-2px;margin-right:4px;image-rendering:pixelated}
+.tag.story{display:inline-flex;align-items:center;gap:4px}.tag.story img{width:14px;height:14px;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -875,11 +879,11 @@ function toggleStep(k){
 let bossFilter="all";
 function renderDex(){
   const opts={all:"すべて",req:"ストーリー",in:"壁の内側",out:"壁の外",end:"終盤",left:"未討伐"};
-  $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
+  $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${k==="req"?`<img class="storyc" src="${IMG}i-the-core.png" alt="">`:""}${v}</button>`).join("");
   const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
   $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
     if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic"><img class="hid" src="${bimg(b)}" alt="" loading="lazy"></div><b>${RD(4.5)}</b><small>${RD(6)}</small></button>`;
-    return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b${b.jp.length>7?' class="sm"':""}>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
+    return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?`<img class="story" src="${IMG}i-the-core.png" alt="ストーリー" title="ストーリー">`:""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b${b.jp.length>7?' class="sm"':""}>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
 }
 
 // ===== ボスのシート =====
@@ -895,7 +899,7 @@ function openBoss(id,tab){
    <div class="head"><span style="width:34px"></span><div class="grip"></div><button class="x" data-close aria-label="閉じる">×</button></div>
    <div class="bossTop">
      <div class="arena"><img src="${bimg(b)}" alt="${esc(b.jp)}"></div>
-     <div class="bossName"><div><h3>${esc(b.jp)}</h3><div class="en">No.${NO[id]} ${esc(b.en)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${imm}</div></div>
+     <div class="bossName"><div><h3>${esc(b.jp)}</h3><div class="en">No.${NO[id]} ${esc(b.en)}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${b.req?`<span class="tag story"><img src="${IMG}i-the-core.png" alt="">ストーリー</span>`:""}${imm}</div></div>
    </div>
    <div class="tabs" role="tablist">
      <button role="tab" data-t="guide">攻略</button><button role="tab" data-t="pack">倒し方</button><button role="tab" data-t="drops">ドロップ</button>
