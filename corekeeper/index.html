@@ -339,6 +339,9 @@ button.bench{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .sheet .pane .kv{margin-top:4px}
 .mon b.sm{font-size:12.5px}.mon b.xs{font-size:11px}
 .mon small{white-space:nowrap}
+.sheet .kv{grid-template-columns:max-content minmax(0,1fr)}
+.sheet .kv dt{white-space:nowrap}
+.arena.accArena{height:150px}
 </style>
 </head>
 <body>
@@ -463,13 +466,13 @@ const BOSSES = [
  {id:"hive", jp:"ハイヴマザー", en:"The Hive Mother", st:"in", req:false, area:"幼虫の巣(粘土の洞窟の中)", dist:"約330",
   how:"大きな幼虫の巣の中央にいる。Hive Mother Scanner で場所がわかる。",
   again:"Hive Mother Summoning Idol をルーンに",
-  get:"なし(コアの起動には不要になった)", drop:"ハイブボーン防具(3部位で酸無効)・幼虫の防具",
+  get:"なし(コアの起動には不要になった)", drop:"ハイヴボーン防具(3部位で酸無効)・幼虫の防具",
   prep:["周りの幼虫と障害物を先に片付けて、動ける場所を作る","くわ(鉄があると良い)で酸のスライムの床を消す","Green Blister Head の料理で酸のダメージが無効"],
   fight:["赤い着弾の印から離れる。当たると酸のスライムが残る","15タイル以内なら壁越しでも狙ってくる","卵と幼虫を放っておかない"]},
  {id:"king", jp:"キングスライム", en:"King Slime", st:"in", req:false, area:"スライムボスのルーンならどこでも", dist:"—",
   how:"Crown Summoning Idol をスライムボスのルーンに置く。『テラリア』とのコラボ。",
   again:"同じ", get:"なし", drop:"キングスライムの王冠",
-  prep:["鉄の防具など。近接ならカベリング・ハイブボーン、魔法ならソアリング、召喚ならチーフテン","Yellow Blister Head の料理でスライム減速を無効化"],
+  prep:["鉄の防具など。近接ならカベリング・ハイヴボーン、魔法ならソアリング、召喚ならチーフテン","Yellow Blister Head の料理でスライム減速を無効化"],
   fight:["跳び方はグラーチと同じ。跳んだ瞬間の位置に落ちる","HPが700減るごとにロイヤルスライムを1体呼ぶ(標準難易度)","近くにロイヤルスライムが12体以上いると呼ばなくなる"]},
 
  {id:"azeos", jp:"アゼオス", en:"Azeos the Sky Titan", st:"out", req:true, area:"アゼオスの原生地域", dist:"約550",
@@ -607,7 +610,7 @@ const ARMOR = [
  {lv:7,jp:"カベリング",en:"Caveling",b:"melee",how:"カベリング",set:"—(近接ダメージと回避)"},
  {lv:7,jp:"ソアリング",en:"Soaring",b:"magic",how:"鍵付きの鉄の箱",set:"2部位で移動速度+6.4%、3部位で会心時に魔法+23%"},
  {lv:7,jp:"ブラスト",en:"Blast",b:"boom",how:"鍵付きの銅・鉄の箱",set:"爆発範囲+31%"},
- {lv:9,jp:"ハイブボーン",en:"Hivebone",b:"melee",how:"ハイヴマザー",set:"酸のダメージ無効"},
+ {lv:9,jp:"ハイヴボーン",en:"Hivebone",b:"melee",how:"ハイヴマザー",set:"酸のダメージ無効"},
  {lv:10,jp:"真紅石",en:"Scarlet",b:"misc",how:"真紅石47・鉄9・羊毛12(真紅石の金床)",set:"敵を倒すごとに会心率+3%(5回まで)",ore:"scarlet"},
  {lv:10,jp:"ハンター",en:"Hunter",b:"range",how:"鍵付きの真紅石の箱・カベリングのハンター",set:"3秒止まると会心率+15%"},
  {lv:10,jp:"モールドウェブ",en:"Moldweb",b:"melee",how:"カビに覆われた箱",set:"カビの感染を無効"},
@@ -1006,6 +1009,8 @@ function renderNavi(){
 
 // ===== アイテム図鑑 =====
 const itemBySlug=Object.fromEntries(ITEMS.map(x=>[x.s,x]));
+// アクセサリーの作り方はwikiの入手方法の表を正とする
+ACCS.forEach(a=>{const it=itemBySlug[a.s];if(!it)return;a.m=(it.m||[]).map(([s,n])=>[s,s,n]);a.cs=it.at?it.at[0]:"";a.ch=!!(it.lo||it.sx||it.ch);a.pol=!!it.pol;if(it.mer)a.mer=it.mer});
 const ICAT={all:"すべて",weapon:"武器",armor:"防具",acc:"アクセサリー",tool:"道具",food:"食べ物",potion:"ポーション",mat:"素材",val:"貴重品",place:"設置物",special:"特殊",life:"ペット・虫"};
 const RARJ=["粗悪","ふつう","アンコモン","レア","エピック","レジェンダリー"];
 const RARC=["Poor","Common","Uncommon","Rare","Epic","Legendary"];
@@ -1040,8 +1045,8 @@ function openItem(s){
   const lst=l=>l.map(v=>Array.isArray(v)?`${v[0]}${v[1]?` ${v[1]}`:""}`:v);
   if(x.mer) get.push(["商人",[...new Set(x.mer)].join("、")]);
   if(x.lo) get.push(["宝箱",lst(x.lo).join("、")]);
-  if(x.dr) get.push(["壊して出る",lst(x.dr).join("、")]);
-  if(x.sx) get.push(["置いてある場所",x.sx.join("、")]);
+  if(x.dr) get.push(["出どころ",lst(x.dr).join("、")]);
+  if(x.sx) get.push(["場所",x.sx.join("、")]);
   if(x.fi) get.push(["釣り",x.fi.join("、")]);
   if(x.ch&&!x.lo) get.push(["宝箱","あり"]);
   if(x.pl&&!x.dr) get.push(["壺・木箱など","あり"]);
