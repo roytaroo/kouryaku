@@ -992,7 +992,11 @@ const SECRET='<span class="secret"></span>';
 let spoilNext=null;
 function askSpoil(k,then){spoilNext=[k,then];const d=$("#spoilDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
 const RD=n=>`<span class="rd" style="width:${n}em"></span>`;
-function reveal(k){revealed.add(k);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
+function reveal(k){if(k)revealed.add(k);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
+// ページが再読み込みされずに戻ってきた時(アプリの切り替え・戻る)も伏せ直す
+function rehide(){if(!revealed.size)return;revealed.clear();reveal();}
+addEventListener("pageshow",e=>{if(e.persisted)rehide()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rehide()});
 function renderGuide(){
   const i=STEPS.findIndex((_,k)=>!stepDone(k));
   const done=STEPS.filter((_,k)=>stepDone(k)).length;
