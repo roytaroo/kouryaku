@@ -1010,7 +1010,7 @@ const KARI='<sup class="kari" title="ゲーム内の表記を確認できてい�
 const mobById=Object.fromEntries(ENEMIES.map(m=>[m.id,m]));
 const mimg=m=>IMG+"e-"+m.id+(MOB_PNG.has(m.id)?".png":".gif");
 const MOB_PNG=new Set(["cocoon","void-larva-cocoon"]);
-let mobFilter=store.get("mobf",-1);if(mobFilter>=7) mobFilter=-1;
+let mobFilter=store.get("mobf",-1);
 const KIND={all:"すべて",enemy:"敵",boss:"ボス",cattle:"家畜",critter:"虫",pet:"ペット",merchant:"商人"};
 const KIND1={cattle:"家畜",critter:"虫",pet:"ペット",merchant:"商人"};
 const frById=Object.fromEntries(FRIENDS.map(f=>[f.id,f]));
@@ -1020,7 +1020,7 @@ function renderMobs(){
   $("#mobKind").innerHTML=Object.entries(KIND).map(([k,v])=>`<button class="chip" data-mk="${k}" aria-pressed="${k===mobKind}">${v}</button>`).join("");
   const showArea=mobKind==="enemy";
   $("#mobFilter").hidden=!showArea;
-  if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,a]).filter(([i])=>!isSpA(i))].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
+  if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,a])].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
   const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SECRET:`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
