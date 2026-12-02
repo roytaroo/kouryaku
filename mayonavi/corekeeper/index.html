@@ -12,21 +12,21 @@
 /* ゲーム内の木と石のUI。茶色のパネルに二重の縁、ドット文字の見出し、コアの青を差し色に。
    上: ロゴ+検索 / タブ / 中身。ボスは図鑑のマス目→下から出るシートで詳細 */
 :root{
-  --bg:#120e0b; --panel:#221a14; --panel2:#2c231b; --well:#18120e;
-  --edge:#5b4633; --edge-hi:#7a5f44; --edge-in:#110c09;
-  --fg:#f1e7d6; --muted:#ab9c86; --dim:#6f604f;
-  --core:#63d3ff; --core-deep:#0f3546; --gold:#f2c14e; --gold-deep:#4a3712;
-  --ok:#8fdc7a; --bad:#ff7a66;
-  --copper:#d9824a; --tin:#c3ccd2; --iron:#98a3ab; --gold-ore:#e6c24c; --scarlet:#e0524f;
-  --octarine:#9584ff; --galaxite:#cf93ff; --solarite:#f2c94c; --pandorium:#ff8ad8; --relucite:#5fe0c0;
+  --bg:#ffffff; --panel:#ffffff; --panel2:#f5f6f8; --well:#f7f7f7;
+  --edge:#d7d7d7; --edge-hi:#b9b9b9; --edge-in:#e6e6e6;
+  --fg:#333333; --muted:#6e6e6e; --dim:#a0a0a0;
+  --core:#2a6bc4; --core-deep:#eaf2fc; --gold:#c98600; --gold-deep:#fff4d1;
+  --ok:#1d8a4b; --bad:#d23a2e;
+  --head:#333333; --yel:#f5c400; --link:#2a6bc4;
+  --copper:#c4682c; --tin:#7d8a93; --iron:#6c7880; --gold-ore:#c99a12; --scarlet:#c8322f;
+  --octarine:#6b58e0; --galaxite:#a35ad6; --solarite:#c99a12; --pandorium:#d0479f; --relucite:#1ba887;
   --dot:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif; --pix:"DotGothic16","Zen Kaku Gothic New",monospace;
   --font:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7;
-  background-image:radial-gradient(circle at 50% -20%,#1d2a30 0,transparent 55%),repeating-linear-gradient(0deg,transparent 0 31px,rgba(255,255,255,.012) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,rgba(255,255,255,.012) 31px 32px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.7}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 img{image-rendering:pixelated;image-rendering:crisp-edges}
 a{color:var(--core)}
@@ -36,10 +36,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* パネル(ゲームの枠) */
 .pn{background:var(--panel);border:1px solid var(--edge);border-radius:8px}
-.well{background:var(--well);border:2px solid var(--edge-in);border-radius:5px;box-shadow:inset 0 2px 0 rgba(0,0,0,.4)}
+.well{background:var(--well);border:2px solid var(--edge-in);border-radius:5px;box-shadow:none}
 
 /* ヘッダー */
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(18,14,11,.96);border-bottom:2px solid var(--edge)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:2px solid var(--edge)}
 .top{display:flex;align-items:center;gap:10px;padding-block:10px 8px}
 .logo{color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;font-family:var(--pix);font-weight:400;font-size:18px;white-space:nowrap;letter-spacing:.02em}
 .logo .core{width:30px;height:30px;margin:-4px 0}
@@ -120,17 +120,17 @@ p{margin:0 0 10px}
 
 /* ボス図鑑 */
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
-.mon{position:relative;padding:8px 6px 8px;text-align:center;border:2px solid var(--edge);background:var(--panel);border-radius:6px;box-shadow:inset 0 0 0 2px var(--edge-in),0 3px 0 rgba(0,0,0,.45);transition:transform .1s}
+.mon{position:relative;padding:8px 6px 8px;text-align:center;border:2px solid var(--edge);background:var(--panel);border-radius:6px;box-shadow:inset 0 0 0 2px var(--edge-in);transition:transform .1s}
 .mon:active{transform:scale(.97)}
 .mon .pic{height:84px;display:grid;place-items:center;background:radial-gradient(circle at 50% 75%,#2a2119 0,var(--well) 70%);border-radius:4px;margin-bottom:6px}
-.mon .pic img{max-width:96px;max-height:78px;filter:brightness(.18) saturate(0);transition:filter .3s}
+.mon .pic img{max-width:96px;max-height:78px;filter:none;transition:filter .3s}
 .mon.seen .pic img,.mon:hover .pic img{filter:none}
 .mon b{display:block;font-size:14px;line-height:1.3}
 .mon small{display:block;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mon .no{position:absolute;left:8px;top:6px;font-family:var(--dot);font-weight:700;font-size:11px;color:var(--dim)}
 .mon .req{position:absolute;right:5px;top:5px;font-size:10px;font-weight:900;line-height:1.5;padding:0 4px;border-radius:3px;background:var(--gold);color:#241a06}
 .mon.beat{border-color:var(--core)}
-.mon.beat::after{content:none;position:absolute;right:6px;bottom:40px;font-family:var(--dot);font-weight:700;font-size:12px;color:var(--core);border:2px solid var(--core);border-radius:4px;padding:0 4px;transform:rotate(-12deg);background:rgba(15,53,70,.85)}
+.mon.beat::after{content:none;position:absolute;right:6px;bottom:40px;font-family:var(--dot);font-weight:700;font-size:12px;color:var(--core);border:2px solid var(--core);border-radius:4px;padding:0 4px;transform:rotate(-12deg);background:rgba(42,107,196,.9)}
 
 /* シート */
 dialog.sheet{padding:0;border:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%;margin:0}
@@ -180,7 +180,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.6)}
 .mapbox{padding:10px;display:grid;gap:10px}
 .wmap{position:relative;max-width:520px;width:100%;margin:0 auto;border-radius:6px;overflow:hidden;border:2px solid var(--edge-in);background:#000}
 .wmap>img{display:block;width:100%;height:auto;image-rendering:auto}
-.pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;display:grid;place-items:center;border-radius:6px;background:rgba(18,14,11,.85);border:2px solid var(--edge-hi);box-shadow:0 2px 0 rgba(0,0,0,.6);transition:transform .12s}
+.pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.9);border:2px solid var(--edge-hi);box-shadow:0 2px 0 rgba(0,0,0,.6);transition:transform .12s}
 .pin img{width:24px;height:24px}
 .pin:hover{transform:scale(1.12)}
 .pin.sel{border-color:var(--gold);background:var(--gold-deep);transform:scale(1.18);z-index:2;animation:bob 1.2s ease-in-out infinite}
@@ -459,13 +459,13 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .cookTop{padding:0;overflow:hidden}
 .kitchen{position:relative;display:grid;grid-template-columns:1fr 92px 1fr;align-items:end;gap:6px;padding:18px 12px 14px;
   background:radial-gradient(120px 70px at 50% 85%,#ff8a3d33,transparent 70%),
-  repeating-linear-gradient(0deg,#0000 0 15px,#00000040 15px 16px),repeating-linear-gradient(90deg,#0000 0 31px,#00000040 31px 32px),#1b140f;
+  repeating-linear-gradient(0deg,#0000 0 15px,#0000000d 15px 16px),repeating-linear-gradient(90deg,#0000 0 31px,#0000000d 31px 32px),var(--panel2);
   border-bottom:2px solid var(--edge-in)}
-.kitchen.lit{background:radial-gradient(130px 80px at 50% 85%,#ff8a3d66,transparent 70%),
-  repeating-linear-gradient(0deg,#0000 0 15px,#00000040 15px 16px),repeating-linear-gradient(90deg,#0000 0 31px,#00000040 31px 32px),#1b140f}
+.kitchen.lit{background:radial-gradient(130px 80px at 50% 85%,#ff8a3d33,transparent 70%),
+  repeating-linear-gradient(0deg,#0000 0 15px,#0000000d 15px 16px),repeating-linear-gradient(90deg,#0000 0 31px,#0000000d 31px 32px),var(--panel2)}
 .cslot{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;min-height:0;font:inherit;color:inherit;cursor:pointer;position:relative}
-.cbox{width:64px;height:64px;display:grid;place-items:center;background:#0d0907;border:2px solid #000;box-shadow:inset 2px 2px 0 #00000080,inset -2px -2px 0 #3a2c20,0 0 0 2px var(--edge);border-radius:4px;position:relative}
-.cslot.on .cbox{box-shadow:inset 2px 2px 0 #00000080,inset -2px -2px 0 #3a2c20,0 0 0 2px var(--gold)}
+.cbox{width:64px;height:64px;display:grid;place-items:center;background:var(--well);border:1px solid var(--edge);box-shadow:0 0 0 2px var(--edge);border-radius:4px;position:relative}
+.cslot.on .cbox{box-shadow:0 0 0 2px var(--gold)}
 .cslot.gq .cbox::after{content:"";position:absolute;top:3px;right:3px;width:6px;height:6px;background:var(--gold);box-shadow:none;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
 .cbox img{width:44px;height:44px;image-rendering:pixelated}
 .cslot b{font-size:12.5px;line-height:1.3;min-height:2.6em;display:flex;align-items:flex-start;justify-content:center;text-align:center}
@@ -477,7 +477,7 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .cslot.s1 .cbox::before{left:-17px;clip-path:polygon(100% 0,0 50%,100% 100%)}
 .kitchen.lit .cbox::before{background:var(--gold)}
 .pot{position:relative;display:grid;place-items:center;align-self:center;padding-bottom:18px}
-.pot img{width:80px;height:80px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0008)}
+.pot img{width:80px;height:80px;image-rendering:pixelated;}
 .kitchen.lit .pot img{animation:potb .9s steps(2) infinite}
 @keyframes potb{50%{transform:translateY(-2px)}}
 .steam{position:absolute;left:50%;top:-6px;width:40px;height:30px;margin-left:-20px;pointer-events:none}
@@ -485,33 +485,33 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .kitchen.lit .steam i{animation:steam 1.8s steps(6) infinite}
 .steam i:nth-child(1){left:6px}.steam i:nth-child(2){left:17px;animation-delay:.6s!important}.steam i:nth-child(3){left:28px;animation-delay:1.2s!important}
 @keyframes steam{0%{opacity:.7;transform:translate(0,0)}50%{opacity:.4;transform:translate(3px,-14px)}100%{opacity:0;transform:translate(-2px,-28px)}}
-.dish{--rc:#cfc4b3;margin:12px;border:2px solid var(--rc);border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,transparent),transparent 60%),var(--well);padding:10px;box-shadow:0 0 0 2px #000;animation:dishin .25s steps(3)}
-.dish.q1{--rc:#4fa8ff}.dish.q2{--rc:#c27bff}
+.dish{--rc:#8c8c8c;margin:12px;border:2px solid var(--rc);border-radius:6px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 14%,transparent),transparent 60%),var(--well);padding:10px;box-shadow:0 0 0 2px #000;animation:dishin .25s steps(3)}
+.dish.q1{--rc:#2f86e0}.dish.q2{--rc:#9447d1}
 @keyframes dishin{from{transform:scale(.94);opacity:0}}
 .dtop{display:flex;align-items:center;gap:10px}
-.dimg{display:flex;gap:2px;padding:6px;background:#0008;border:2px solid #000;border-radius:4px;box-shadow:inset 0 0 12px color-mix(in srgb,var(--rc) 40%,transparent)}
+.dimg{display:flex;gap:2px;padding:6px;background:var(--well);border:1px solid var(--edge);border-radius:4px;box-shadow:inset 0 0 12px color-mix(in srgb,var(--rc) 40%,transparent)}
 .dimg img{width:40px;height:40px;image-rendering:pixelated;animation:dbob 1.4s steps(2) infinite}
 @keyframes dbob{50%{transform:translateY(-2px)}}
 .dname small{display:block;font-family:var(--dot);font-weight:700;font-size:11px;color:var(--rc);letter-spacing:.1em}
 .dname b{display:block;font-family:var(--dot);font-weight:700;font-size:18px;line-height:1.3;color:var(--rc)}
 .dnote{margin:6px 0 0}
-.dq{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 8px;border:2px solid #000;border-radius:4px;overflow:hidden}
-.dq button{font:inherit;font-family:var(--dot);font-weight:700;font-size:12.5px;padding:6px 0;background:#0006;color:var(--muted);border:0;border-right:2px solid #000;cursor:pointer}
+.dq{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 8px;border:1px solid var(--edge);border-radius:4px;overflow:hidden}
+.dq button{font:inherit;font-family:var(--dot);font-weight:700;font-size:12.5px;padding:6px 0;background:var(--well);color:var(--muted);border:0;border-right:1px solid var(--edge);cursor:pointer}
 .dq button:last-child{border-right:0}
-.dq .q0[aria-pressed=true]{background:#cfc4b3;color:#1a1410}.dq .q1[aria-pressed=true]{background:#4fa8ff;color:#06182c}.dq .q2[aria-pressed=true]{background:#c27bff;color:#1d0a2b}
+.dq .q0[aria-pressed=true]{background:#8c8c8c;color:#fff}.dq .q1[aria-pressed=true]{background:#2f86e0;color:#fff}.dq .q2[aria-pressed=true]{background:#9447d1;color:#fff}
 .dfx{list-style:none;margin:0;padding:0;display:grid;gap:3px}
-.dfx li{display:flex;align-items:baseline;gap:8px;padding:5px 8px;background:#0005;border-left:4px solid var(--rc);font-size:13.5px}
+.dfx li{display:flex;align-items:baseline;gap:8px;padding:5px 8px;background:var(--well);border-left:4px solid var(--rc);font-size:13.5px}
 .dfx li span{flex:1;min-width:0}
 .dfx em{font-style:normal;font-family:var(--dot);font-weight:700;color:var(--ok)}
-.dfx small{flex:none;font-family:var(--dot);font-weight:700;font-size:11px;color:var(--muted);background:#0007;padding:1px 6px;border-radius:3px}
+.dfx small{flex:none;font-family:var(--dot);font-weight:700;font-size:11px;color:var(--muted);background:var(--panel);border:1px solid var(--edge-in);padding:1px 6px;border-radius:3px}
 .dfx small.perm{color:var(--gold)}
 #cookList{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-#cookList .it.cing{flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 4px 6px;text-align:center;background:#0d0907;border:2px solid #000;box-shadow:inset 2px 2px 0 #00000080,inset -2px -2px 0 #3a2c20,0 0 0 1px var(--edge);border-radius:4px;position:relative}
+#cookList .it.cing{flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 4px 6px;text-align:center;background:var(--well);border:1px solid var(--edge);box-shadow:0 0 0 1px var(--edge);border-radius:4px;position:relative}
 #cookList .it.cing img{width:36px;height:36px}
 #cookList .it.cing span{font-size:11.5px;-webkit-line-clamp:2}
 #cookList .it.cing small{margin:0;color:var(--ok)}
 #cookList .it.cing.gq::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;background:var(--gold);box-shadow:none;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%)}
-#cookList .it.cing.sel{box-shadow:inset 2px 2px 0 #00000080,0 0 0 2px var(--gold)}
+#cookList .it.cing.sel{box-shadow:0 0 0 2px var(--gold)}
 #cookList .it.cing[data-n]::before{content:attr(data-n);position:absolute;top:-2px;left:-2px;min-width:16px;height:16px;line-height:16px;font-family:var(--dot);font-weight:700;font-size:11px;background:var(--gold);color:#1a1410;border-radius:3px 0 4px 0}
 
 /* ===== スキル ===== */
@@ -528,8 +528,8 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .skp{padding:14px 12px;border-color:color-mix(in srgb,var(--sc) 55%,var(--edge))}
 .skhero{display:flex;align-items:center;gap:14px}
 .skring{--p:0;flex:none;width:84px;height:84px;border-radius:50%;display:grid;place-items:center;position:relative;
-  background:conic-gradient(var(--sc) calc(var(--p)*1%),#0008 0);box-shadow:none}
-.skring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--sc) 25%,#120e0b),#0d0907 70%);border:2px solid #000}
+  background:conic-gradient(var(--sc) calc(var(--p)*1%),var(--edge-in) 0);box-shadow:none}
+.skring::before{content:"";position:absolute;inset:7px;border-radius:50%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--sc) 25%,var(--panel2)),var(--well) 70%);border:1px solid var(--edge)}
 .skring img{position:relative;width:40px;height:40px;image-rendering:pixelated}
 .skinfo{min-width:0}
 .skinfo h3{margin:0;font-family:var(--dot);font-weight:700;font-size:22px;color:var(--sc);line-height:1.2}
@@ -540,10 +540,10 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .skstep{flex:none;width:32px;height:32px;font:inherit;font-size:18px;line-height:1;background:var(--well);border:2px solid var(--edge);border-radius:4px;color:var(--fg);cursor:pointer}
 .skstep:active{transform:translateY(1px)}
 #skLvR{--p:0;flex:1;min-width:0;margin:0;height:28px;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
-#skLvR::-webkit-slider-runnable-track{height:10px;border:2px solid #000;border-radius:3px;background:linear-gradient(90deg,var(--sc) calc(var(--p)*1%),#0d0907 0)}
-#skLvR::-moz-range-track{height:6px;border:2px solid #000;border-radius:3px;background:linear-gradient(90deg,var(--sc) calc(var(--p)*1%),#0d0907 0)}
-#skLvR::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-8px;background:var(--fg);border:2px solid #000;border-radius:2px;box-shadow:inset -3px -3px 0 #0004}
-#skLvR::-moz-range-thumb{width:12px;height:18px;background:var(--fg);border:2px solid #000;border-radius:2px}
+#skLvR::-webkit-slider-runnable-track{height:10px;border:1px solid var(--edge);border-radius:3px;background:linear-gradient(90deg,var(--sc) calc(var(--p)*1%),var(--well) 0)}
+#skLvR::-moz-range-track{height:6px;border:1px solid var(--edge);border-radius:3px;background:linear-gradient(90deg,var(--sc) calc(var(--p)*1%),var(--well) 0)}
+#skLvR::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-8px;background:var(--fg);border:1px solid var(--edge);border-radius:2px;}
+#skLvR::-moz-range-thumb{width:12px;height:18px;background:var(--fg);border:1px solid var(--edge);border-radius:2px}
 #skLv{flex:none;width:52px;font:inherit;font-family:var(--dot);font-weight:700;font-size:15px;text-align:center;color:var(--fg);background:var(--well);border:2px solid var(--edge);border-radius:4px;padding:4px 2px}
 .skpt{display:flex;align-items:baseline;gap:6px;padding:8px 0 6px;border-top:2px solid var(--edge-in);margin:0}
 .skpt span{font-size:13px;color:var(--muted)}
@@ -551,26 +551,26 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .skpt small{color:var(--muted)}
 .skpt .btn{margin-left:auto}
 .pips{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:12px}
-.pips i{width:10px;height:10px;background:var(--sc);border:2px solid #000;box-shadow:none}
-.pips i.u{background:#0d0907;box-shadow:none}
+.pips i{width:10px;height:10px;background:var(--sc);border:1px solid var(--edge);box-shadow:none}
+.pips i.u{background:var(--well);box-shadow:none}
 .tree{position:relative;display:grid;gap:44px}
 .tlines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-.tlines path{fill:none;stroke:#3a2c20;stroke-width:4;stroke-dasharray:4 4}
+.tlines path{fill:none;stroke:var(--edge);stroke-width:4;stroke-dasharray:4 4}
 .tlines path.lit{stroke:var(--sc);stroke-dasharray:none;filter:)}
 .trow{display:grid;gap:14px;position:relative}
-.tn{position:relative;background:#0d0907;border:2px solid #000;box-shadow:0 0 0 2px var(--edge-in);border-radius:5px;padding:8px 7px 7px;display:flex;flex-direction:column;gap:5px;min-width:0}
-.tn.on{box-shadow:0 0 0 2px color-mix(in srgb,var(--sc) 60%,#000)}
-.tn.max{box-shadow:0 0 0 2px var(--sc);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 18%,#0d0907),#0d0907)}
+.tn{position:relative;background:var(--well);border:1px solid var(--edge);box-shadow:0 0 0 2px var(--edge-in);border-radius:5px;padding:8px 7px 7px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.tn.on{box-shadow:0 0 0 2px var(--sc)}
+.tn.max{box-shadow:0 0 0 2px var(--sc);background:linear-gradient(180deg,color-mix(in srgb,var(--sc) 18%,var(--well)),var(--well))}
 .tn.lock{opacity:.4;filter:grayscale(.7)}
 .tt b{font-size:12.5px;line-height:1.3}
 .tn.on .tt b{color:var(--sc)}
 .tpips{display:flex;gap:3px}
-.tpips i{flex:1;height:5px;background:#2a2019;border-radius:1px}
+.tpips i{flex:1;height:5px;background:var(--edge-in);border-radius:1px}
 .tpips i.f{background:var(--sc);box-shadow:none}
 .tn p{margin:0;font-size:11.5px;line-height:1.45;color:var(--fg);flex:1}
 .tn:not(.on) p{color:var(--muted)}
 .tb{display:flex;gap:4px}
-.tb button{flex:1;font:inherit;font-size:16px;line-height:1;padding:5px 0;border-radius:3px;background:var(--panel);border:2px solid #000;box-shadow:inset -2px -2px 0 #0006;color:var(--fg);cursor:pointer}
+.tb button{flex:1;font:inherit;font-size:16px;line-height:1;padding:5px 0;border-radius:3px;background:var(--panel);border:1px solid var(--edge);color:var(--fg);cursor:pointer}
 .tb button[data-tp]:not(:disabled){background:color-mix(in srgb,var(--sc) 35%,var(--panel))}
 .tb button:disabled{opacity:.3;cursor:default}
 
@@ -582,32 +582,120 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .tt{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
 .tt .tier{flex:none;font-family:var(--dot);font-weight:700;font-size:10px;color:var(--dim)}
 .tn small.t1{font-size:11px;color:var(--muted);line-height:1.4}
+
+/* ===== 攻略wikiの型(白地・黒帯+黄線・青いリンク) ===== */
+body{background:#fff}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:#fff;border-bottom:1px solid #ddd;box-shadow:0 1px 4px #0000000f}
+.gh{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+.gicon{flex:none;width:42px;height:42px;border-radius:9px;background:#1c2a33;display:grid;place-items:center;overflow:hidden}
+.gicon img{width:34px;height:34px}
+.gh .search{flex:1;min-width:0;position:relative}
+.gh .search input{width:100%;height:40px;border:0;border-radius:6px;background:#eee;padding:0 10px 0 36px;font:inherit;font-size:14px;font-weight:700;color:var(--fg)}
+.gh .search input::placeholder{color:#8a8a8a}
+.gh .sic{position:absolute;left:10px;top:11px;width:18px;height:18px;color:#555;pointer-events:none}
+.menuBtn{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:2px 2px;color:#333}
+.hb3{display:grid;gap:4px;width:22px}.hb3 i{display:block;height:2px;background:#333;border-radius:1px}
+.menuBtn small{font-size:10px;line-height:1;letter-spacing:.04em}
+.tabsbar{background:#f0f0f0;border-top:1px solid #e2e2e2;overflow-x:auto;scrollbar-width:none}
+.tabsbar::-webkit-scrollbar{display:none}
+.tabsbar .wrap{display:flex;padding-top:0;padding-bottom:0}
+nav.tabsbar a{flex:none;position:relative;font-family:var(--font);font-weight:700;font-size:14px;color:#333;text-decoration:none;padding:10px 12px 11px;border:0;border-radius:0;background:none;box-shadow:none}
+nav.tabsbar a+a::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:#c9c9c9}
+nav.tabsbar a[aria-current="page"]{color:#333;background:none;box-shadow:inset 0 -4px 0 var(--yel)}
+main h2,h2.hb{display:flex;align-items:baseline;gap:8px;margin:30px 0 14px;padding:7px 10px 6px;border-left:6px solid var(--head);border-bottom:2px solid var(--head);font-family:var(--font);font-size:18px;font-weight:700;line-height:1.4;color:var(--fg);background:none}
+main h2 .cnt{font-size:13px;color:var(--muted);font-weight:700}
+.gtitle{margin:14px 0 0;padding:13px 16px 12px;background:var(--head);color:#fff;font-size:19px;font-weight:700;line-height:1.45;border-bottom:6px solid var(--yel)}
+.gbanner{position:relative;margin-top:14px;height:118px;overflow:hidden;background:#222}
+.gbanner img{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.8)}
+.gbanner b{position:absolute;right:14px;bottom:8px;font-size:clamp(30px,9vw,44px);font-weight:900;font-style:italic;letter-spacing:.02em;color:var(--yel);
+  text-shadow:3px 0 0 #2a2116,-3px 0 0 #2a2116,0 3px 0 #2a2116,0 -3px 0 #2a2116,2px 2px 0 #2a2116,-2px -2px 0 #2a2116,2px -2px 0 #2a2116,-2px 2px 0 #2a2116,5px 5px 0 #0007}
+.igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ddd;border-left:1px solid #ddd}
+.igrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.icell{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:14px 4px 12px;border:0;border-right:1px solid #ddd;border-bottom:1px solid #ddd;background:#fff;text-decoration:none;color:var(--link);font:inherit;font-weight:700;font-size:13.5px;line-height:1.35;text-align:center;cursor:pointer}
+.icell:hover{background:#f7fafe}
+.icell img{width:48px;height:48px;object-fit:contain}
+.icell .secret{width:48px;height:48px}
+.icell span{min-width:0}
+.ltable{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ddd;border-left:1px solid #ddd}
+.ltable>*{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 6px;border-right:1px solid #ddd;border-bottom:1px solid #ddd;text-align:center;font-weight:700;font-size:14.5px;line-height:1.4;color:var(--link);text-decoration:none}
+.ltable span{color:var(--muted);font-weight:400}
+.ltable a:hover{background:#f7fafe}
+footer{margin-top:48px;padding:0;border:0;background:none;color:var(--muted)}
+.ftitle{padding:13px 16px 12px;background:var(--head);color:#fff;font-weight:700;font-size:17px;border-bottom:6px solid var(--yel)}
+.fnote{padding-top:16px;padding-bottom:18px;font-size:13.5px;line-height:1.85;color:#777}
+.fnote p{margin:0 0 14px}.fnote p:last-child{margin:0}
+.fbot{background:#f3f3f3;border-top:1px solid #e3e3e3;padding:28px 16px 0;text-align:center}
+.flogo{display:inline-flex;align-items:center;gap:8px;font-family:var(--pix);font-size:26px;color:#333;text-decoration:none;line-height:1}
+.flinks{display:flex;flex-wrap:wrap;justify-content:center;margin:20px auto 0;max-width:520px;font-size:15px;line-height:1.5}
+.flinks a{color:var(--link);text-decoration:none;padding:4px 12px;position:relative}
+.flinks a+a::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:#aaa}
+.fcopy{margin:22px -16px 0;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));background:#fff;color:#999;font-size:14px}
+.mpin{display:inline-block;width:18px;height:22px;flex:none;background:var(--yel);position:relative;
+  clip-path:polygon(25% 0,75% 0,75% 7%,88% 7%,88% 14%,100% 14%,100% 57%,88% 57%,88% 71%,75% 71%,75% 79%,63% 79%,63% 93%,50% 93%,50% 100%,37% 93%,37% 79%,25% 79%,25% 71%,12% 71%,12% 57%,0 57%,0 14%,12% 14%,12% 7%,25% 7%)}
+.mpin::after{content:"";position:absolute;left:32%;top:21%;width:36%;height:29%;background:#333}
+.drawer{position:fixed;inset:0;z-index:60}
+.drawer[hidden]{display:none}
+.dback{position:absolute;inset:0;background:#0008}
+.dpanel{position:absolute;top:0;right:0;bottom:0;width:min(80vw,340px);background:#3a3a3a;color:#fff;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 0 24px;animation:din .18s ease-out}
+@keyframes din{from{transform:translateX(30px);opacity:0}}
+.dlogo{display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--pix);font-size:26px;color:#fff;text-decoration:none;padding:4px 0 16px}
+.dlogo .mpin::after{background:#3a3a3a}
+#dlist a{display:flex;align-items:center;gap:14px;padding:13px 20px;border-top:1px solid #555;color:#fff;text-decoration:none;font-weight:700;font-size:16px}
+#dlist a:last-child{border-bottom:1px solid #555}
+#dlist img{width:30px;height:30px;object-fit:contain}
+body.noscroll{overflow:hidden}
+.pn.hero{border-radius:0}
+@media (max-width:420px){.icell{font-size:12.5px;padding:12px 2px 10px}.icell img{width:42px;height:42px}.ltable>*{font-size:13.5px}}
+
+.skinfo h3,.skb b,.skdl dt,.tn.on .tt b,.skpt b{color:color-mix(in srgb,var(--sc) 62%,#000)}
+.sktile.on{color:var(--fg)}
+.dish{box-shadow:none}
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <div class="top">
-      <a class="logo" href="../" aria-label="まよナビのトップへ"><img class="core" src="img/i-the-core.png" alt=""><span>まよナビ<small>コアキーパー</small></span></a>
-      <div class="search">
-        <input id="q" type="search" placeholder="ボス・アイテム・防具" autocomplete="off" aria-label="サイト内検索">
-        <div class="results pn" id="results" hidden></div>
-      </div>
+  <div class="wrap gh">
+    <a class="gicon" href="#guide" aria-label="コアキーパー攻略トップ"><img src="img/i-the-core.png" alt=""></a>
+    <div class="search">
+      <svg class="sic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="攻略情報を探そう" autocomplete="off" aria-label="サイト内検索">
+      <div class="results pn" id="results" hidden></div>
     </div>
-    <nav id="tabs">
-      <a href="#guide">ナビ</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#skills">スキル</a><a href="#ores">素材</a><a href="#tips">小技</a>
-    </nav>
+    <button class="menuBtn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false"><span class="hb3"><i></i><i></i><i></i></span><small>MENU</small></button>
   </div>
+  <nav id="tabs" class="tabsbar">
+    <div class="wrap"><a href="#guide">TOP</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#skills">スキル</a><a href="#ores">素材</a><a href="#tips">小技</a></div>
+  </nav>
 </header>
+<div class="drawer" id="drawer" hidden>
+  <div class="dback" data-dclose></div>
+  <aside class="dpanel" aria-label="メニュー">
+    <a class="dlogo" href="../"><span class="mpin" aria-hidden="true"></span>まよナビ</a>
+    <div id="dlist"></div>
+  </aside>
+</div>
 
 <main class="wrap">
 <section id="guide">
+  <h1 class="gtitle">コアキーパー攻略Wiki</h1>
+  <div class="gbanner"><img src="img/b-banner-the-undergrounds.png" alt=""><b>攻略トップ</b></div>
+  <h2 class="hb">次にやること</h2>
   <div class="pn hero" id="hero"></div>
   <div class="counters" id="counters"></div>
   <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
-  <h2>おすすめ</h2>
+  <h2 class="hb">攻略メニュー</h2>
+  <div class="igrid c4" id="topMenu"></div>
+  <h2 class="hb">ボス一覧</h2>
+  <div class="igrid c4" id="topBoss"></div>
+  <h2 class="hb">エリア一覧</h2>
+  <div class="ltable" id="topArea"></div>
+  <h2 class="hb">アイテムの種類</h2>
+  <div class="ltable" id="topItem"></div>
+  <h2 class="hb">スキル一覧</h2>
+  <div class="igrid c4" id="topSkill"></div>
+  <h2 class="hb" id="naviHead">いまのおすすめ</h2>
   <div id="navi"></div>
-  <h2>ルート</h2>
+  <h2 class="hb" id="routeHead">ストーリーの進め方</h2>
   <ol class="route" id="route"></ol>
 </section>
 
@@ -686,7 +774,17 @@ dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
 <dialog class="spdlg pn" id="spoilDlg"><p>ラスボスとそれ以降の情報が含まれています。開きますか？</p><div class="spbtns"><button class="btn ghost" data-spno>やめる</button><button class="btn" data-spok>開く</button></div></dialog>
 
 <footer>
-  <div class="wrap">まよナビ（非公式）　データ: <a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>（CC BY-SA）／ 和名: ゲーム内表記（<a href="https://core-keeper.run-digital.com/" target="_blank" rel="noopener">Wikidom</a>・<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>・<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>で照合。※は未確認）／ 画像 © Pugstorm・Fireshine Games</div>
+  <div class="ftitle">権利表記</div>
+  <div class="wrap fnote">
+    <p>&copy;Pugstorm &copy;Fireshine Games</p>
+    <p>当サイトのコンテンツ内で使用しているゲーム画像の著作権その他の知的財産権は、当該ゲームの提供元に帰属しています。<br>当サイトは個人が運営する非公式の攻略サイトで、ゲームの開発元・販売元とは関係ありません。</p>
+    <p>データの出典: <a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(CC BY-SA)<br>和名の照合: ゲーム内表記、<a href="https://core-keeper.run-digital.com/" target="_blank" rel="noopener">Wikidom</a>、<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>、<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>。※は未確認の名前</p>
+  </div>
+  <div class="fbot">
+    <a class="flogo" href="../"><span class="mpin" aria-hidden="true"></span>まよナビ</a>
+    <div class="flinks"><a href="../">まよナビ</a><a href="#guide">攻略トップ</a><a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">データの出典</a></div>
+    <div class="fcopy">&copy; 2026 まよナビ</div>
+  </div>
 </footer>
 
 <script src="more.js"></script>
@@ -1001,7 +1099,7 @@ const SECRET='<span class="secret"></span>';
 let spoilNext=null;
 function askSpoil(k,then){spoilNext=[k,then];const d=$("#spoilDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
 const RD=n=>`<span class="rd" style="width:${n}em"></span>`;
-function reveal(k){if(k)revealed.add(k);renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
+function reveal(k){if(k)revealed.add(k);renderTop();renderGuide();renderDex();renderMobs();renderMap();renderItems();renderAcc();renderArmor();}
 // ページが再読み込みされずに戻ってきた時(アプリの切り替え・戻る)も伏せ直す
 function rehide(){if(!revealed.size)return;revealed.clear();reveal();}
 addEventListener("pageshow",e=>{if(e.persisted)rehide()});
@@ -1365,6 +1463,25 @@ function openItem(s){
    </div>`,"item-"+s);
 }
 
+
+// ===== 攻略トップの一覧(下にスクロールすると全部の項目が選べる) =====
+const TOP_MENU=[["ストーリーの進め方","i-the-core","#guide","route"],["ボス一覧","i-glurch-figurine","#bosses"],["モンスター","i-slime","#mobs"],["エリア・マップ","worldmap.webp","#areas"],
+  ["防具・セット","i-iron-helm","#armor"],["アクセサリー","i-heart-berry-necklace","#acc"],["アイテム図鑑","i-copper-sword","#items"],["料理","i-cooking-pot","#cook"],
+  ["スキル","i-copper-pickaxe","#skills"],["鉱石・作業台","i-copper-ore","#ores"],["タイタンの魂","i-soul-of-azeos","#tips"],["小技","i-glow-tulip","#tips"]];
+function renderTop(){
+  const ic=f=>IMG+(f.includes(".")?f:f+".png");
+  $("#topMenu").innerHTML=TOP_MENU.map(([n,f,h,sc])=>`<a class="icell" href="${h}"${sc?` data-scroll="${sc}"`:""}><img src="${ic(f)}" alt=""><span>${n}</span></a>`).join("");
+  $("#topBoss").innerHTML=BOSSES.map(b=>isSp(b.id)?`<button class="icell" data-reveal="${b.id}">${SECRET}<span>？？？</span></button>`:`<a class="icell" href="#boss-${b.id}"><img src="${bimg(b)}" alt="" loading="lazy"><span>${esc(b.jp)}</span></a>`).join("");
+  $("#topArea").innerHTML=AREAS.map((a,i)=>`<a href="#areas" data-goarea="${i}">${esc(a.jp)}</a>`).join("")+(AREAS.length%3?"<span>-</span>".repeat(3-AREAS.length%3):"");
+  const ik=Object.entries(ICAT).filter(([k])=>k!=="all");
+  $("#topItem").innerHTML=ik.map(([k,v])=>`<a href="#items" data-ic="${k}">${v}</a>`).join("")+(ik.length%3?"<span>-</span>".repeat(3-ik.length%3):"");
+  $("#topSkill").innerHTML=SKILLS.map((s,i)=>`<a class="icell" href="#skills" data-sk="${i}"><img src="${IMG}i-${SK_IC[s.k]}.png" alt=""><span>${s.j}</span></a>`).join("");
+  $("#dlist").innerHTML=`<a href="#guide">攻略トップ</a>`+TOP_MENU.map(([n,f,h,sc])=>`<a href="${h}"${sc?` data-scroll="${sc}"`:""}><img src="${ic(f)}" alt="">${n}</a>`).join("");
+}
+function setDrawer(on){const d=$("#drawer");d.hidden=!on;document.body.classList.toggle("noscroll",on);$("#menuBtn").setAttribute("aria-expanded",on)}
+$("#menuBtn").addEventListener("click",()=>setDrawer(true));
+$("#drawer").addEventListener("click",e=>{if(e.target.closest("[data-dclose]")||e.target.closest("a"))setDrawer(false)});
+document.addEventListener("click",e=>{const s=e.target.closest("[data-scroll]");if(s){const id=s.dataset.scroll==="route"?"routeHead":s.dataset.scroll;setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth"})},60)}});
 // ===== 日本語の改行位置 =====
 // 文節の切れ目にだけ<wbr>を入れ、CSSのkeep-allで単語の途中では折り返さない
 const WB=(()=>{
@@ -1644,7 +1761,7 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMobs();renderMap();$("#setN").textContent=SETS.length+"種";renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderSkills();renderOres();renderTips();route();
+renderTop();renderGuide();renderDex();renderMobs();renderMap();$("#setN").textContent=SETS.length+"種";renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderSkills();renderOres();renderTips();route();
 WB.walk(document.body);
 
 </script>
