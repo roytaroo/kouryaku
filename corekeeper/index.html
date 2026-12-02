@@ -363,6 +363,21 @@ small.gold{color:var(--gold);font-size:11px}
 .it.cing.sel{border-color:var(--gold)}
 .it.cing small{color:var(--core)}
 .it span.sm{font-size:12px}.it span.xs{font-size:11px;letter-spacing:-.02em}
+
+.arm2{padding:10px 12px;min-width:0}
+.arm2 .ah{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.arm2 .ah b{font-size:15px}
+.arm2 .lv{font-family:var(--dot);font-size:11px;color:var(--muted);white-space:nowrap}
+.pcs{display:flex;align-items:center;gap:6px;margin:8px 0 6px;flex-wrap:wrap}
+.pcs button{width:44px;height:44px;display:grid;place-items:center;border-radius:5px;background:var(--well);border:2px solid var(--edge-in);cursor:pointer;padding:0}
+.pcs button:hover{border-color:var(--core)}
+.pcs img{width:32px;height:32px;image-rendering:pixelated;object-fit:contain}
+.pcs .tot{font-size:12px;color:var(--muted);margin-left:4px}
+.bon{list-style:none;margin:0;padding:0;font-size:13.5px;line-height:1.5}
+.bon li{display:flex;gap:8px;align-items:baseline}
+.pn2{flex:none;font-family:var(--dot);font-size:11px;color:var(--gold);border:1px solid var(--gold-deep,#6b5420);border-radius:4px;padding:0 5px}
+.arm2 .how{font-size:12px;color:var(--muted);margin-top:6px}
+a.nvarm{text-decoration:none}
 </style>
 </head>
 <body>
@@ -411,7 +426,7 @@ small.gold{color:var(--gold);font-size:11px}
 </section>
 
 <section id="armor" hidden>
-  <h2>防具セット</h2>
+  <h2>防具・セット <small class="cnt" id="setN"></small></h2>
   <div class="chips" id="armorFilter"></div>
   <div class="armors" id="armors"></div>
 </section>
@@ -465,6 +480,7 @@ small.gold{color:var(--gold);font-size:11px}
 <script src="more.js"></script>
 <script src="items.js"></script>
 <script src="cook.js"></script>
+<script src="sets.js"></script>
 <script>
 const IMG="img/";
 const ORE = {copper:["銅","--copper"],tin:["スズ","--tin"],iron:["鉄","--iron"],gold:["金","--gold-ore"],scarlet:["真紅石","--scarlet"],octarine:["オクタリン","--octarine"],galaxite:["ガラクサイト","--galaxite"],solarite:["ソラライト","--solarite"],pandorium:["パンドリウム","--pandorium"],relucite:["リラサイト","--relucite"]};
@@ -844,13 +860,6 @@ function renderMap(){
 
 // ===== 防具 =====
 let armorFilter="all";
-function renderArmor(){
-  $("#armorFilter").innerHTML=Object.entries(BUILD).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="${k===armorFilter}">${v}</button>`).join("");
-  const list=ARMOR.filter(a=>armorFilter==="all"||a.b===armorFilter);
-  const tiers=[["壁の内側(Lv9まで)",0,9],["壁の外(Lv10〜16)",10,16],["終盤(Lv17〜)",17,99]];
-  $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(a=>a.lv>=lo&&a.lv<=hi);if(!xs.length)return"";
-    return `<div class="tier">${t}</div>`+xs.map(a=>`<div class="pn arm" id="armor-${slug(a.en)}"><div class="well pic"><img src="${aimg(a)}" alt="" loading="lazy"></div><div style="min-width:0"><div class="lv">Lv.${a.lv} ・ ${BUILD[a.b]}</div><h3>${esc(a.jp)}</h3><div class="en">${esc(a.en)} armor</div><div class="bonus"><span class="muted">セット効果</span> ${esc(a.set)}</div><div class="how">${esc(a.how)}</div></div></div>`).join("")}).join("");
-}
 
 // ===== 素材 =====
 function renderOres(){
@@ -879,7 +888,7 @@ const jn=n=>JPN[n]||n;
 const JRE=new RegExp("(?<![A-Za-z])("+Object.keys(JPN).filter(k=>k.length>=5).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-z])","g");
 const J=s=>typeof s==="string"?s.replace(JRE,m=>JPN[m]):s;
 function jpAll(o){for(const k in o){if(k==="en")continue;const v=o[k];if(typeof v==="string")o[k]=J(v);else if(Array.isArray(v))o[k]=v.map(x=>typeof x==="string"?J(x):(x&&typeof x==="object"?(jpAll(x),x):x));}}
-[BOSSES,STEPS,FOOD,MISC,AREAS,ARMOR].forEach(a=>a.forEach(jpAll));
+[BOSSES,STEPS,FOOD,MISC,AREAS].forEach(a=>a.forEach(jpAll));
 const AREA_SHORT=["地下世界","粘土の洞窟","忘却の遺跡","原生地域","沈んだ海","始まりの砂漠","光が誘う辺境","通路","到達点"];
 const RAR={Common:"ふつう",Uncommon:"アンコモン",Rare:"レア",Epic:"エピック",Legendary:"レジェンダリー"};
 const KARI='<sup class="kari" title="ゲーム内の表記を確認できていない名前">※</sup>';
@@ -1027,8 +1036,8 @@ function renderNavi(){
     <div class="nvacc">${pick.map(([a,r])=>`<button class="nva r-${a.r}" data-acc="${a.s}"><img src="${IMG}i-${a.s}.png" alt=""><span><b>${esc(a.jp)}</b><small>${esc(a.st.slice(0,2).map(statTxt).join(" ・ "))}</small><small class="src">${esc(r)}</small></span></button>`).join("")}</div>
     <a class="more" href="#acc">一覧へ</a></div>`;
   // 3. おすすめの防具
-  const arm=ARMOR.filter(a=>a.lv<=st.lv+1&&(style==="any"||a.b===style||a.b==="misc")).sort((x,y)=>y.lv-x.lv||((y.b===style)-(x.b===style))).slice(0,2);
-  const armHtml=arm.length?`<div class="pn nv"><div class="nvh"><b>防具の目安</b></div>${arm.map(a=>`<div class="nvarm"><img src="${aimg(a)}" alt=""><span><b>${esc(a.jp)}の防具</b><small>Lv.${a.lv} ・ ${esc(a.set)}</small><small class="src">${esc(a.how)}</small></span></div>`).join("")}<a class="more" href="#armor">一覧へ</a></div>`:"";
+  const arm=SETS.filter(S=>S.arm&&(S.lv||0)<=st.lv+1&&(style==="any"||S.st===style||S.st==="misc")).sort((x,y)=>(y.lv||0)-(x.lv||0)||((y.st===style)-(x.st===style))||(y.ar+y.hp/2)-(x.ar+x.hp/2)).slice(0,2);
+  const armHtml=arm.length?`<div class="pn nv"><div class="nvh"><b>防具の目安</b></div>${arm.map(S=>`<a class="nvarm" href="#armor" data-set="${S.id}"><img src="${IMG}i-${S.p[0][0]}.png" alt=""><span><b>${esc(S.nm)}</b><small>Lv.${S.lv} ・ ${esc(setStat([S.b[0][1],S.b[0][2]]))}</small><small class="src">${esc(S.src)}</small></span></a>`).join("")}<a class="more" href="#armor">一覧へ</a></div>`:"";
   // 4. いちばん奥のエリアの敵
   const ai=st.areas-1, ms=ENEMIES.filter(m=>m.a===ai);
   const mobHtml=ms.length?`<div class="pn nv"><div class="nvh"><b>${AREA_SHORT[ai]}の敵</b></div>
@@ -1130,6 +1139,41 @@ const WB=(()=>{
   return {walk};
 })();
 
+// ===== 防具・セット =====
+const setStat=([id,v])=>{const c=CL2[id]||CL[id];if(!c)return id;const n=c[1]?(v/10).toFixed(1).replace(/\.0$/,""):v;return c[0].replace("{v}",n)};
+const SET_BOOM=/Explos|Napalm|Oil/;
+function setStyle(S){
+  const ids=[...S.b.map(b=>b[1]),...S.p.flatMap(([s])=>((itemBySlug[s]||{}).st||[]).map(c=>c[0]))];
+  let best="misc",bn=0;
+  for(const k of ["melee","range","magic","summon"]){const n=ids.filter(i=>STYLE_RE[k].test(i)).length;if(n>bn){bn=n;best=k}}
+  if(ids.some(i=>SET_BOOM.test(i))&&bn<2) best="boom";
+  return best;
+}
+const pieceSrc=s=>{const x=itemBySlug[s];if(!x)return"";
+  if(x.at) return x.at[0];
+  if(x.src&&x.src.length) return x.src[0][0];
+  if(x.dr&&x.dr.length) return x.dr[0][0];
+  if(x.lo&&x.lo.length) return x.lo[0][0];
+  if(x.fi&&x.fi.length) return "釣り（"+x.fi[0]+"）";
+  if(x.mer&&x.mer.length) return x.mer[0];
+  if(x.sx&&x.sx.length) return x.sx[0];
+  return "";};
+const setName=S=>S.n+(/[なただい]$/.test(S.n)?"":"の")+(S.arm?"防具":"セット");
+SETS.forEach(S=>{S.st=setStyle(S);S.nm=setName(S);S.src=[...new Set(S.p.map(([s])=>pieceSrc(s)).filter(Boolean))].slice(0,2).join("・");
+  let ar=0,hp=0;S.p.forEach(([s])=>((itemBySlug[s]||{}).st||[]).forEach(([i,v])=>{if(i==="ArmorIncrease")ar+=v;if(i==="IncreasedMaxHealth")hp+=v}));S.ar=ar;S.hp=hp;});
+const SETK={all:"すべて",arm:"防具",acc:"アクセサリー",melee:"近接",range:"遠距離",magic:"魔法",summon:"召喚",boom:"爆発"};
+function renderArmor(){
+  $("#armorFilter").innerHTML=Object.entries(SETK).map(([k,v])=>`<button class="chip" data-a="${k}" aria-pressed="${k===armorFilter}">${v}</button>`).join("");
+  const list=SETS.filter(S=>armorFilter==="all"||(armorFilter==="arm"?S.arm:armorFilter==="acc"?!S.arm:S.st===armorFilter)).sort((a,b)=>(a.lv||0)-(b.lv||0)||a.n.localeCompare(b.n,"ja"));
+  const tiers=[["Lv.1〜9",0,9],["Lv.10〜16",10,16],["Lv.17〜",17,99]];
+  $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(S=>(S.lv||0)>=lo&&(S.lv||0)<=hi);if(!xs.length)return"";
+    return `<div class="tier">${t}</div>`+xs.map(S=>`<div class="pn arm2" id="set-${S.id}">
+      <div class="ah"><b>${esc(S.nm)}</b><span class="lv">Lv.${S.lv||"-"}${S.st!=="misc"?" ・ "+SETK[S.st]:""}</span></div>
+      <div class="pcs">${S.p.map(([s])=>`<button data-item="${s}" title="${esc(iname(s))}"><img src="${IMG}i-${s}.png" alt="" loading="lazy"></button>`).join("")}${S.ar||S.hp?`<span class="tot">${S.ar?`防具 +${S.ar}`:""}${S.ar&&S.hp?" ・ ":""}${S.hp?`体力 +${S.hp}`:""}</span>`:""}</div>
+      <ul class="bon">${S.b.map(([n,id,v])=>`<li><span class="pn2">${n}部位</span>${esc(setStat([id,v]))}</li>`).join("")}</ul>
+      ${S.src?`<div class="how">${esc(S.src)}</div>`:""}</div>`).join("")}).join("");
+}
+
 // ===== 料理シミュレーター =====
 const cookBy=Object.fromEntries(COOK.map(x=>[x.s,x]));
 const CT={all:"すべて",Plant:"作物",Fish:"魚",Meat:"肉",Cheese:"その他"};
@@ -1213,7 +1257,7 @@ const INDEX=[
   ...ACCS.map(a=>({k:"アクセサリー",t:a.jp,sub:a.en+" ・ "+a.st.map(statTxt).join(" "),img:IMG+"i-"+a.s+".png",s:a.en+" "+ACC_T[a.t],go:()=>openAcc(a.s)})),
 
   ...AREAS.map((a,i)=>({k:"エリア",t:a.jp,sub:a.en,img:a.ore?oreImg(a.ore):IMG+"i-ancient-waypoint.png",s:[a.jp,a.en,a.note,a.boss].join(" "),go:()=>{areaSel=i;renderMap();location.hash="areas"}})),
-  ...ARMOR.map(a=>({k:"防具",t:a.jp+"の防具",sub:a.en+" armor",img:aimg(a),s:[a.jp,a.en,a.set,a.how,BUILD[a.b]].join(" "),go:()=>{armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("armor-"+slug(a.en)),50)}})),
+  ...SETS.map(S=>({k:"セット",t:S.nm,sub:S.b.map(b=>setStat([b[1],b[2]])).join(" "),img:IMG+"i-"+S.p[0][0]+".png",s:S.id+" "+S.p.map(([p])=>iname(p)).join(" "),go:()=>{armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("set-"+S.id),80)}})),
   ...FOOD.map(x=>({k:"料理",t:x.t,sub:"",img:IMG+"i-cooking-pot.png",s:x.t+" "+x.d.replace(/<[^>]+>/g,""),go:()=>{location.hash="tips"}})),
   ...MISC.map(x=>({k:"小技",t:x.t,sub:"",img:IMG+"i-ancient-coin.png",s:x.t+" "+x.d,go:()=>{location.hash="tips";setTimeout(()=>jump("tip-"+encodeURIComponent(x.t)),50)}})),
 ];
@@ -1252,6 +1296,7 @@ document.addEventListener("click",e=>{
   const ga=t.closest("[data-goarea]");if(ga){areaSel=+ga.dataset.goarea;store.set("area",areaSel);renderMap();closeSheet();location.hash="areas";return}
   const st=t.closest("[data-step]");if(st){toggleStep(+st.dataset.step);return}
   const f=t.closest("[data-f]");if(f){bossFilter=f.dataset.f;renderDex();return}
+  const ns=t.closest("[data-set]");if(ns){e.preventDefault();armorFilter="all";renderArmor();location.hash="armor";setTimeout(()=>jump("set-"+ns.dataset.set),80);return}
   const a=t.closest("[data-a]");if(a){armorFilter=a.dataset.a;renderArmor();return}
   const ar=t.closest("[data-area]");if(ar){areaSel=+ar.dataset.area;store.set("area",areaSel);renderMap();return}
   const tb=t.closest("#sheetIn [data-t]");if(tb){selTab(tb.dataset.t);return}
@@ -1277,7 +1322,7 @@ $("#q").addEventListener("keydown",e=>{
 });
 window.addEventListener("hashchange",route);
 
-renderGuide();renderDex();renderMobs();renderMap();renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderOres();renderTips();route();
+renderGuide();renderDex();renderMobs();renderMap();$("#setN").textContent=SETS.length+"種";renderArmor();renderAcc();renderItems();$("#cookN").textContent="食材"+COOK.length+"種";renderCook();renderOres();renderTips();route();
 WB.walk(document.body);
 
 </script>
