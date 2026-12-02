@@ -84,18 +84,18 @@ function missionKoban() { if (misBusy) return 0; const d = misState().done; retu
 
 /* ---- 達成ポップ（右上・右からニョキっと） ---- */
 const MIS_SEEN = "kr-mis-seen";
-let misQueue = [], misShowing = false, misSaving = false;
+let misQueue = [], misShowing = false, misSaving = false; const misPopped = new Set();
 function missionCheck() {
   if (typeof allLoaded === "function" && !allLoaded()) return;
-  const d = misState().done; let seen;
+  const d = misState().done;
   const kept = new Set((S.game && S.game.mis) || []), add = [...d].filter(id => !kept.has(id));
   if (add.length && backend && !misSaving) { misSaving = true; patchDoc("game", v => { v.mis = [...new Set([...(v.mis || []), ...add])]; }).catch(() => {}).finally(() => { misSaving = false; }); }
-  try { seen = JSON.parse(localStorage.getItem(MIS_SEEN) || "null"); } catch (e) { seen = null; }
-  if (!Array.isArray(seen)) { try { localStorage.setItem(MIS_SEEN, JSON.stringify([...d])); } catch (e) {} return; } // 初回は今までの分を黙って記録
-  const s = new Set(seen), fresh = MISSIONS.filter(m => d.has(m.id) && !s.has(m.id));
-  if (!fresh.length) return;
-  for (const m of fresh) s.add(m.id);
-  try { localStorage.setItem(MIS_SEEN, JSON.stringify([...s])); } catch (e) {}
+  // 出すのは「クラウドの達成記録（S.game.mis）にまだ無いもの」だけ。端末の記録は消えることがあるので使わない
+  let seen = []; try { seen = JSON.parse(localStorage.getItem(MIS_SEEN) || "[]") || []; } catch (e) {}
+  const sn = new Set(seen), fresh = MISSIONS.filter(m => d.has(m.id) && !kept.has(m.id) && !sn.has(m.id) && !misPopped.has(m.id));
+  for (const id of d) { misPopped.add(id); sn.add(id); }
+  try { localStorage.setItem(MIS_SEEN, JSON.stringify([...sn])); } catch (e) {}
+  if (!fresh.length || !kept.size) return; // 記録がまだ空のときは、今までの分を黙って記録するだけ
   misQueue.push(...fresh.slice(-5)); misNext();
 }
 function misNext() {

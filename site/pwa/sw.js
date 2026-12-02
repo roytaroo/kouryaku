@@ -8,6 +8,7 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  if (u.pathname.includes("/mayonavi/")) return; // まよナビは別サイト。保存も横取りもしない
   if (/\/audio-[0-9a-f]+\.enc$/.test(u.pathname)) return; // 聞き流しの音声はアプリが自分で保存する（版が変わっても消さない）
   const page = e.request.mode === "navigate" || u.pathname.endsWith("/") || u.pathname.endsWith("index.html");
   if (page) {
