@@ -19,6 +19,7 @@
 - 詳しい機能一覧と仕組み：`site/NEXT.md`
 - アーティファクト版：`python3 site/build.py`（約2分。バックグラウンドで）→ `minecraft/private/site_out/index.html` を Artifact https://claude.ai/artifact/UndiPqqYjQRPYinaVgjxNs に公開。
 - アプリ版（PWA）：`KR_VER=$(date +%s) python3 site/build_pwa.py --migrate <作業用フォルダ>` → `minecraft/private/pwa_out` を gh-pages ブランチにコピーして push。URL：https://roytaroo.github.io/kouryaku/
+- gh-pages には別サイト「まよナビ」（`mayonavi/`）も入っている。デプロイ前に `git fetch` して origin/gh-pages に合わせ、`mayonavi/` は触らない。sw.js の mayonavi 除外行は消さない。
 - JS の順番は `site/build.py` の一覧。最後の方：missions, autotime, listen, extras, main。
 - 聞き流し音声：`minecraft/private/audio_pack.bin`（だいきの PC で `site/tools/make_audio_win.py` で作成。英語 Piper、日本語 VOICEVOX きりたん）。build_pwa.py が暗号化して `audio-<hash>.enc` にする。
 
@@ -33,4 +34,5 @@
 - 聞き流しモード：本番音声入り。消音モードでも鳴るように `navigator.audioSession.type="playback"` を追加済み。**実機で、消音モードで鳴るか／裏で流れ続けるかは未確認**。
 - データ読み込み失敗（3回に1回）：3回リトライ＋「もう一度読み込む」ボタンを追加済み。原因は未確定（エラー文待ち）。
 - 画面の文章：説明は短く、命令口調（〜しろ・稼げ）なし、AI・Muse の名前を画面に出さない（だいきの希望「AIっぽさゼロ」）。
+- ミッションのポップアップ：クラウドの S.game.mis に無いものだけ出す形に直した（毎回全部出る不具合）。**実機で確認待ち**。
 - 頼まれたら：裏で止まる場合の長い mp3 方式、偉人の写真が足りない4人（野口英世、ヘレン・ケラー、フランクリン、上杉鷹山）。
