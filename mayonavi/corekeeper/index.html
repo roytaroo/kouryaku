@@ -640,7 +640,7 @@ body.noscroll{overflow:hidden}
       <button class="menuBtn" id="menuBtn" aria-label="メニューを開く" aria-expanded="false"><span class="hb3"><i></i><i></i><i></i></span><small>MENU</small></button>
     </div>
     <nav id="tabs">
-      <a href="#guide">TOP</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#skills">スキル</a><a href="#ores">素材</a><a href="#tips">小技</a>
+      <a href="#guide">TOP</a><a href="#story">ストーリー</a><a href="#bosses">ボス</a><a href="#mobs">モンスター</a><a href="#areas">エリア</a><a href="#armor">防具</a><a href="#acc">アクセサリー</a><a href="#items">アイテム</a><a href="#cook">料理</a><a href="#skills">スキル</a><a href="#ores">素材</a><a href="#tips">小技</a>
     </nav>
   </div>
 </header>
@@ -656,10 +656,6 @@ body.noscroll{overflow:hidden}
 <section id="guide">
   <h1 class="gtitle">コアキーパー攻略Wiki</h1>
   <div class="gbanner"><img src="img/b-banner-the-undergrounds.png" alt=""><b>攻略トップ</b></div>
-  <h2>次にやること</h2>
-  <div class="pn hero" id="hero"></div>
-  <div class="counters" id="counters"></div>
-  <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
   <h2>攻略メニュー</h2>
   <div class="igrid c4" id="topMenu"></div>
   <h2>ボス一覧</h2>
@@ -670,6 +666,13 @@ body.noscroll{overflow:hidden}
   <div class="ltable" id="topItem"></div>
   <h2>スキル一覧</h2>
   <div class="igrid c4" id="topSkill"></div>
+</section>
+
+<section id="story" hidden>
+  <h2>次にやること</h2>
+  <div class="pn hero" id="hero"></div>
+  <div class="counters" id="counters"></div>
+  <div class="well meter" aria-hidden="true"><b id="meter"></b></div>
   <h2 id="naviHead">いまのおすすめ</h2>
   <div id="navi"></div>
   <h2 id="routeHead">ストーリーの進め方</h2>
@@ -1442,7 +1445,7 @@ function openItem(s){
 
 
 // ===== 攻略トップの一覧(下にスクロールすると全部の項目が選べる) =====
-const TOP_MENU=[["ストーリーの進め方","i-the-core","#guide","route"],["ボス一覧","i-glurch-figurine","#bosses"],["モンスター","i-slime","#mobs"],["エリア・マップ","worldmap.webp","#areas"],
+const TOP_MENU=[["ストーリーの進め方","i-the-core","#story"],["ボス一覧","i-glurch-figurine","#bosses"],["モンスター","i-slime","#mobs"],["エリア・マップ","worldmap.webp","#areas"],
   ["防具・セット","i-iron-helm","#armor"],["アクセサリー","i-heart-berry-necklace","#acc"],["アイテム図鑑","i-copper-sword","#items"],["料理","i-cooking-pot","#cook"],
   ["スキル","i-copper-pickaxe","#skills"],["鉱石・作業台","i-copper-ore","#ores"],["タイタンの魂","i-soul-of-azeos","#tips"],["小技","i-glow-tulip","#tips"]];
 function renderTop(){
@@ -1636,7 +1639,7 @@ function pickCook(s){
 }
 
 // ===== タブ =====
-const TABS=["guide","bosses","mobs","areas","armor","acc","items","cook","skills","ores","tips"];
+const TABS=["guide","story","bosses","mobs","areas","armor","acc","items","cook","skills","ores","tips"];
 function show(tab,keepScroll){
   if(!TABS.includes(tab)) tab="guide";
   TABS.forEach(t=>$("#"+t).hidden=t!==tab);
