@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>まよナビ</title>
 <meta name="description" content="迷わないゲーム攻略。">
-<link rel="icon" href="corekeeper/img/i-the-core.png">
+<link rel="icon" href="img/mayo-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
@@ -32,6 +33,7 @@ a{color:inherit}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:#0a0c10b0}
 .brand{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px}
 .logo{display:flex;align-items:center;gap:14px}
+.logo .mark{width:clamp(64px,17vw,112px);height:auto;flex:none;filter:drop-shadow(4px 4px 0 #000)}
 .pin{width:46px;height:56px;flex:none;position:relative}
 .pin::before{content:"";position:absolute;inset:0;background:var(--gold);
   clip-path:polygon(25% 0,75% 0,75% 7%,88% 7%,88% 14%,100% 14%,100% 57%,88% 57%,88% 71%,75% 71%,75% 79%,63% 79%,63% 93%,50% 93%,50% 100%,50% 100%,37% 93%,37% 79%,25% 79%,25% 71%,12% 71%,12% 57%,0 57%,0 14%,12% 14%,12% 7%,25% 7%)}
@@ -79,7 +81,7 @@ footer p{margin:0 0 12px}
 <section class="hero">
   <svg id="maze" aria-hidden="true"></svg>
   <div class="brand">
-    <div class="logo"><h1>まよナビ</h1></div>
+    <div class="logo"><img class="mark" src="img/mayo-256.png" alt=""><h1>まよナビ</h1></div>
     <p class="catch"><b>迷わない</b>ゲーム攻略</p>
   </div>
   </section>
