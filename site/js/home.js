@@ -40,7 +40,7 @@ function renderBuddy() {
     $("bEvo").textContent = YOKAI.length ? "図鑑から選ぶ" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
     if (!$("bubble").textContent) pickLine(); return;
   }
-  const outfit = (S.game.outfits && S.game.outfits.equipped) || {};
+  const outfit = {}; // 着せ替えはやめた
   $("bName").textContent = y.name; $("bRar").hidden = false; $("bRar").textContent = RARITY[y.rarity].name; $("bRar").className = "rar " + RARITY[y.rarity].cls;
   const ex = expOf(id), lv = lvOf(ex), nf = nextForm(id), ready = canEvolve(id);
   $("bLv").textContent = "Lv." + lv;

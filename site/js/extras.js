@@ -42,10 +42,10 @@ function renderIjin() {
 function renderHomeMis() {
   const box = $("homeMis"); if (!box || typeof misState !== "function") return;
   const { st, done } = misState();
-  const keys = [...new Set(MISSIONS.map(m => m.key))];
-  const cand = keys.map(k => MISSIONS.find(m => m.key === k && !done.has(m.id))).filter(Boolean)
+  const keys = [...new Set(MIS_SHOWN.map(m => m.key))];
+  const cand = keys.map(k => MIS_SHOWN.find(m => m.key === k && !done.has(m.id))).filter(Boolean)
     .map(m => ({ m, r: Math.min(1, (st[m.key] || 0) / m.n) })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 2);
-  const list = cand.length ? cand : keys.map(k => MISSIONS.find(m => m.key === k && !done.has(m.id))).filter(Boolean).slice(0, 2).map(m => ({ m, r: 0 }));
+  const list = cand.length ? cand : keys.map(k => MIS_SHOWN.find(m => m.key === k && !done.has(m.id))).filter(Boolean).slice(0, 2).map(m => ({ m, r: 0 }));
   const h = `<div class="head"><div class="eyebrow">あと少しのミッション</div><button type="button" class="linkbtn" data-goto-mis="1">全部見る</button></div>` +
     list.map(({ m, r }) => `<div class="hm-row"><span class="sic sm c-gold"><svg><use href="#i-star"/></svg></span><div><b>${esc(m.name)}</b><div class="bar-p"><i style="width:${Math.round(r * 100)}%"></i></div></div><span class="mis-rw"><i class="koban"></i>${m.koban}</span></div>`).join("");
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
@@ -207,7 +207,7 @@ function museData() {
     scores: (S.scores || []).map(s => ({ date: s.date, kind: s.kind, name: s.name, score: s.score, max: s.max })),
     fitness: { workouts_total: Object.keys(S.days).filter(fitOk).length, cardio_minutes_total: Object.keys(S.days).reduce((a, d) => a + cardioMin(d), 0), today_workout_done: fitOk(k),
       latest_weight_kg: lastW ? lastW.weight : null, latest_body_fat_pct: lastW && lastW.bf ? lastW.bf : null, body_fat_device: lastW ? lastW.bfSrc || null : null },
-    missions_almost: MISSIONS.filter(m => !done.has(m.id)).map(m => ({ m, r: (st[m.key] || 0) / m.n })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 5).map(x => ({ mission: x.m.name, progress: Math.round(x.r * 100) + "%" }))
+    missions_almost: MIS_SHOWN.filter(m => !done.has(m.id)).map(m => ({ m, r: (st[m.key] || 0) / m.n })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 5).map(x => ({ mission: x.m.name, progress: Math.round(x.r * 100) + "%" }))
   };
 }
 function museText() {

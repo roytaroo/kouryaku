@@ -9,12 +9,12 @@ const canEvolve = id => { const nf = nextForm(id); return !!nf && !owned(nf.id) 
 
 /** 報酬の並び。yokai は進化前の子だけ（進化形は育てないと手に入らない） */
 const PASS = [
-  { k: "koban", n: 100 }, { k: "ticket", n: 30 }, { k: "yokai", id: "kogitsune" }, { k: "outfit", id: "hachimaki" }, { k: "roll", n: 1 },
-  { k: "koban", n: 150 }, { k: "ticket", n: 60 }, { k: "yokai", id: "mizuchi" }, { k: "outfit", id: "tango" }, { k: "roll", n: 2 },
-  { k: "koban", n: 200 }, { k: "ticket", n: 60 }, { k: "yokai", id: "tabineko" }, { k: "outfit", id: "gakubo" }, { k: "roll", n: 1 },
-  { k: "koban", n: 250 }, { k: "ticket", n: 90 }, { k: "yokai", id: "kooni" }, { k: "outfit", id: "omamori" }, { k: "roll", n: 2 },
-  { k: "koban", n: 300 }, { k: "ticket", n: 90 }, { k: "outfit", id: "kitsunemen" }, { k: "yokai", id: "karasu" }, { k: "roll", n: 2 },
-  { k: "koban", n: 400 }, { k: "ticket", n: 120 }, { k: "outfit", id: "crown" }, { k: "roll", n: 3 }, { k: "yokai", id: "gasha" }
+  { k: "koban", n: 100 }, { k: "ticket", n: 30 }, { k: "yokai", id: "kogitsune" }, { k: "koban", n: 100 }, { k: "roll", n: 1 },
+  { k: "koban", n: 150 }, { k: "ticket", n: 60 }, { k: "yokai", id: "mizuchi" }, { k: "koban", n: 100 }, { k: "roll", n: 2 },
+  { k: "koban", n: 200 }, { k: "ticket", n: 60 }, { k: "yokai", id: "tabineko" }, { k: "koban", n: 100 }, { k: "roll", n: 1 },
+  { k: "koban", n: 250 }, { k: "ticket", n: 90 }, { k: "yokai", id: "kooni" }, { k: "koban", n: 100 }, { k: "roll", n: 2 },
+  { k: "koban", n: 300 }, { k: "ticket", n: 90 }, { k: "koban", n: 100 }, { k: "yokai", id: "karasu" }, { k: "roll", n: 2 },
+  { k: "koban", n: 400 }, { k: "ticket", n: 120 }, { k: "koban", n: 100 }, { k: "roll", n: 3 }, { k: "yokai", id: "gasha" }
 ];
 /** 30段のあとは、20時間ごとに小判300 */
 const tierHours = t => t <= PASS.length ? t * PASS_STEP : PASS.length * PASS_STEP + (t - PASS.length) * 20;

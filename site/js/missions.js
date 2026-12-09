@@ -72,6 +72,8 @@ const MISSIONS = MIS_DEF.flatMap(([cat, key, steps, name, unit, mul]) => steps.m
   id: key + "_" + n, cat, key, n, name: name(n), unit, koban: Math.round((10 + i * 15) * mul / 5) * 5
 })));
 const MIS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+// 着せ替えはやめたので、小物のミッションは画面に出さない（もらった小判は減らさない）
+const MIS_SHOWN = MISSIONS.filter(m => m.key !== "outfits");
 function misState() {
   if (misCache && Date.now() - misAt < 1500) return misCache;
   let st; misBusy = true; try { st = misStats(); } catch (e) { st = {}; } finally { misBusy = false; }
@@ -114,9 +116,9 @@ let misTab = "time", misOpen = false;
 function renderMissions() {
   const box = $("misList"); if (!box) return;
   const { st, done } = misState();
-  $("misSum").textContent = done.size + " / " + MISSIONS.length;
-  const chips = MIS_CAT.map(([id, nm]) => { const all = MISSIONS.filter(m => m.cat === id), n = all.filter(m => done.has(m.id)).length; return `<button type="button" data-mc="${id}" aria-pressed="${id === misTab}">${nm}<small>${n}/${all.length}</small></button>`; }).join("");
-  const list = MISSIONS.filter(m => m.cat === misTab);
+  $("misSum").textContent = done.size + " / " + MIS_SHOWN.length;
+  const chips = MIS_CAT.map(([id, nm]) => { const all = MIS_SHOWN.filter(m => m.cat === id), n = all.filter(m => done.has(m.id)).length; return `<button type="button" data-mc="${id}" aria-pressed="${id === misTab}">${nm}<small>${n}/${all.length}</small></button>`; }).join("");
+  const list = MIS_SHOWN.filter(m => m.cat === misTab);
   const keys = [...new Set(list.map(m => m.key))];
   const next = keys.map(k => list.find(m => m.key === k && !done.has(m.id))).filter(Boolean), got = list.filter(m => done.has(m.id));
   const row = m => { const v = st[m.key] || 0, ok = done.has(m.id), pct = clamp(100 * v / m.n, 0, 100);
