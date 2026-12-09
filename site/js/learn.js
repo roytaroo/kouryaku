@@ -3,7 +3,9 @@ const FAST_MS = 2000;
 const TW = (typeof TARGET_WORDS !== "undefined" ? TARGET_WORDS : []);
 const TWI = new Map(TW.map((w, i) => [w[2], i]));
 const KO = (typeof KOBUN !== "undefined" ? KOBUN : []);
-const SQA = (typeof SEIKEI_QA !== "undefined" ? SEIKEI_QA : []), SQZ = (typeof SEIKEI_QUIZ !== "undefined" ? SEIKEI_QUIZ : []);
+// 図や表が無いと解けない政経の問題（データに図・表が入っていない）
+const SQZ_NOFIG = new Set(["17-05", "18-01", "18-02", "18-03", "18-04", "18-05", "18-06", "18-07", "20-07", "21-06", "22-01", "23-01", "26-02", "26-06", "27-01", "27-05", "29-02", "31-06", "32-04", "35-02", "35-05", "35-07", "36-01", "41-09", "42-04", "43-01", "43-05", "43-07", "44-03", "44-04", "45-06", "47-07", "48-04", "49-01"]);
+const SQA = (typeof SEIKEI_QA !== "undefined" ? SEIKEI_QA : []), SQZ = (typeof SEIKEI_QUIZ !== "undefined" ? SEIKEI_QUIZ : []).filter(q => !SQZ_NOFIG.has(q.id));
 const lines = m => String(m).split(/[；;]/).map(s => s.trim()).filter(Boolean).map((s, i) => "①②③④⑤⑥⑦⑧"[i] + s).join("　");
 const circled = i => "①②③④⑤⑥⑦⑧⑨"[i] || "・";
 /** 単語帳：英単語（ターゲット1900）と古文単語（重要古文単語315）を同じ仕組みで回す。
