@@ -113,39 +113,119 @@ const dkSnd = (() => {
   };
 })();
 
-/* ---------- 演出（メガポケの fxFloat / fxImpact / fxAnim / fxRibbon） ---------- */
+/* ---------- 絵（カードごとの紋章・敵の行動・地図の記号。すべて SVG で作る） ---------- */
+const dkSw = t => `<g transform="${t}"><path d="M32 6l4 30-4 6-4-6z" fill="currentColor" fill-opacity=".28"/><path d="M32 6l4 30-4 6-4-6zM23 38h18M32 42v11"/><circle cx="32" cy="56" r="2.6" fill="currentColor"/></g>`;
+const dkSh = t => `<g transform="${t}"><path d="M32 8l18 6v14c0 13-8 21-18 26-10-5-18-13-18-26V14z" fill="currentColor" fill-opacity=".22"/><path d="M32 8l18 6v14c0 13-8 21-18 26-10-5-18-13-18-26V14z"/><path d="M32 14v34" stroke-opacity=".45"/></g>`;
+const dkDrop = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-7c3 5 5 8 5 10a5 5 0 01-10 0c0-2 2-5 5-10z" fill="currentColor"/>`;
+const dkStar = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-6l1.8 4.2 4.2.4-3.2 2.8 1 4.4L0 3.4-3.8 5.8l1-4.4-3.2-2.8 4.2-.4z" fill="currentColor"/>`;
+const DK_GLYPH = {
+  utsu: dkSw("rotate(45 32 32)"),
+  mamoru: dkSh(""),
+  fumikomi: dkSw("rotate(90 32 32) translate(0 -4)") + '<path d="M6 18h12M3 30h11M6 42h12" stroke-opacity=".6"/>',
+  nidan: dkSw("rotate(40 32 32)") + dkSw("rotate(-40 32 32)"),
+  teppeki: dkSh("") + '<path d="M19 22h26M17 32h30M21 42h22M32 22v10M26 32v10M38 32v10" stroke-opacity=".7"/>',
+  ukenagashi: dkSh("translate(-5 3) scale(.88)") + '<path d="M42 8c12 6 15 20 8 31"/><path d="M45 40l5-1 1 6"/>',
+  ashibarai: '<path d="M8 44c12 12 38 12 48-4" stroke-width="4"/><path d="M50 34l6 6-8 2"/>' + dkStar(22, 16, 1.4) + dkStar(38, 12, 1) + dkStar(46, 22, .8),
+  dokuha: dkSw("translate(4 0) rotate(30 32 32) scale(.86)") + dkDrop(15, 44, 1.3) + dkDrop(24, 55, .9) + dkDrop(10, 56, .7),
+  nagi: '<path d="M6 42C14 20 44 12 58 26" stroke-width="5"/><path d="M10 52c10-14 32-18 44-8" stroke-opacity=".6"/><path d="M14 32c6-8 16-12 26-12" stroke-opacity=".4"/>' + dkStar(54, 14, 1.1),
+  taiatari: dkSh("translate(-6 0) scale(.92)") + '<path d="M48 20h12M51 32h10M48 44h12" stroke-opacity=".7"/>',
+  teate: '<path d="M26 10h12v16h16v12H38v16H26V38H10V26h16z" fill="currentColor" fill-opacity=".25"/><path d="M26 10h12v16h16v12H38v16H26V38H10V26h16z"/>',
+  hitoiki: '<path d="M8 24h26c8 0 10-10 3-12s-9 6-5 8"/><path d="M6 34h40c8 0 10 10 3 12s-9-6-5-8"/><path d="M12 44h16" stroke-opacity=".6"/>',
+  kiai: '<path d="M32 4c4 11 17 16 17 31a17 17 0 01-34 0c0-9 5-13 9-17 0 7 3 10 6 11-2-11 2-19 2-25z" fill="currentColor" fill-opacity=".28"/><path d="M32 4c4 11 17 16 17 31a17 17 0 01-34 0c0-9 5-13 9-17 0 7 3 10 6 11-2-11 2-19 2-25z"/><path d="M32 40c3 3 5 6 5 9a5 5 0 01-10 0c0-3 2-6 5-9z" fill="currentColor"/>',
+  renda: '<path d="M12 50L28 12M24 54L40 16M36 56L52 18" stroke-width="4"/>' + dkStar(52, 50, 1.2),
+  shuchu: '<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="14" stroke-opacity=".7"/><circle cx="32" cy="32" r="5" fill="currentColor"/><path d="M32 2v10M32 52v10M2 32h10M52 32h10"/>',
+  zenryoku: dkSw("translate(-7 -10) scale(1.22)") + '<path d="M8 10l6 6M56 10l-6 6M4 30h7M53 30h7M10 50l5-4M54 50l-5-4" stroke-opacity=".7"/>',
+  dokugiri: '<path d="M16 36a10 10 0 010-20 14 14 0 0126-4 10 10 0 016 24z" fill="currentColor" fill-opacity=".22"/><path d="M16 36a10 10 0 010-20 14 14 0 0126-4 10 10 0 016 24z"/>' + dkDrop(18, 48, 1) + dkDrop(32, 54, 1.2) + dkDrop(46, 48, 1),
+  tate: dkSh("translate(10 12) scale(.68)") + '<path d="M6 22l7-9 7 9M13 13v24M44 22l7-9 7 9M51 13v24"/>',
+  mikiri: '<path d="M4 32c8-12 18-19 28-19s20 7 28 19c-8 12-18 19-28 19S12 44 4 32z" fill="currentColor" fill-opacity=".16"/><path d="M4 32c8-12 18-19 28-19s20 7 28 19c-8 12-18 19-28 19S12 44 4 32z"/><circle cx="32" cy="32" r="9" fill="currentColor"/><circle cx="35" cy="29" r="2.5" fill="#fff" stroke="none"/>',
+  yomi: '<rect x="12" y="16" width="22" height="32" rx="3" transform="rotate(-14 23 32)" fill="currentColor" fill-opacity=".12"/><rect x="21" y="14" width="22" height="32" rx="3" fill="currentColor" fill-opacity=".18"/><rect x="30" y="16" width="22" height="32" rx="3" transform="rotate(14 41 32)" fill="currentColor" fill-opacity=".25"/><path d="M26 56h14m-4-4l4 4-4 4"/>',
+  hangeki: dkSh("translate(-4 6) scale(.8)") + dkSw("translate(12 -6) rotate(40 32 32) scale(.78)"),
+  dotou: '<path d="M4 20c6-7 12-7 18 0s12 7 18 0 12-7 18 0"/><path d="M4 33c6-7 12-7 18 0s12 7 18 0 12-7 18 0" stroke-width="4"/><path d="M4 46c6-7 12-7 18 0s12 7 18 0 12-7 18 0" stroke-width="5"/>',
+  fukutsu: '<circle cx="32" cy="32" r="25" stroke-opacity=".6"/><path d="M36 8L18 35h13l-4 21 18-28H32z" fill="currentColor" fill-opacity=".35"/><path d="M36 8L18 35h13l-4 21 18-28H32z"/>',
+  moudoku: '<path d="M25 6h14M28 6v15L15 46a6 6 0 005 9h24a6 6 0 005-9L36 21V6" fill="currentColor" fill-opacity=".18"/><path d="M25 6h14M28 6v15L15 46a6 6 0 005 9h24a6 6 0 005-9L36 21V6"/><circle cx="27" cy="40" r="2.6" fill="currentColor"/><circle cx="37" cy="40" r="2.6" fill="currentColor"/><path d="M28 48h8"/>',
+  kongo: '<path d="M18 12h28l11 14-25 30L7 26z" fill="currentColor" fill-opacity=".25"/><path d="M18 12h28l11 14-25 30L7 26zM7 26h50M25 12l7 14 7-14M20 26l12 30 12-30" />',
+  suitori: '<path d="M32 6c10 14 17 24 17 33a17 17 0 01-34 0c0-9 7-19 17-33z" fill="currentColor" fill-opacity=".25"/><path d="M32 6c10 14 17 24 17 33a17 17 0 01-34 0c0-9 7-19 17-33z"/><path d="M23 34l4 9 5-9 5 9 4-9"/>',
+  senken: '<circle cx="32" cy="27" r="18" fill="currentColor" fill-opacity=".2"/><circle cx="32" cy="27" r="18"/><path d="M18 56h28l-4-9H22z"/>' + dkStar(26, 22, 1.2) + dkStar(38, 30, .8),
+  kakusei: '<circle cx="32" cy="32" r="11" fill="currentColor" fill-opacity=".35"/><circle cx="32" cy="32" r="11"/><path d="M32 4v10M32 50v10M4 32h10M50 32h10M12 12l7 7M45 45l7 7M52 12l-7 7M19 45l-7 7"/>',
+  toge: dkSh("") + '<path d="M32 0v7M56 8l-5 5M8 8l5 5M63 28h-8M1 28h8M53 46l-6-3M11 46l6-3M32 63v-6" stroke-width="3.5"/>'
+};
+const dkSvg = (inner, cls) => `<svg class="${cls || ""}" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const DK_NODE_ICON = {
+  fight: dkSw("rotate(45 32 32)") + dkSw("rotate(-45 32 32)"),
+  elite: '<path d="M12 10c2 10 6 14 10 16M52 10c-2 10-6 14-10 16"/><path d="M32 16c11 0 18 8 18 18 0 7-4 11-8 13v8H22v-8c-4-2-8-6-8-13 0-10 7-18 18-18z" fill="currentColor" fill-opacity=".25"/><path d="M32 16c11 0 18 8 18 18 0 7-4 11-8 13v8H22v-8c-4-2-8-6-8-13 0-10 7-18 18-18z"/><circle cx="25" cy="34" r="4" fill="currentColor"/><circle cx="39" cy="34" r="4" fill="currentColor"/>',
+  rest: '<path d="M32 8c3 8 12 12 12 22a12 12 0 01-24 0c0-6 3-9 6-12 0 5 2 7 4 8-1-8 2-13 2-18z" fill="currentColor" fill-opacity=".3"/><path d="M32 8c3 8 12 12 12 22a12 12 0 01-24 0c0-6 3-9 6-12 0 5 2 7 4 8-1-8 2-13 2-18z"/><path d="M12 54l40-10M12 44l40 10" stroke-width="4"/>',
+  shrine: '<path d="M6 14c14 3 38 3 52 0M12 24h40M18 14v42M46 14v42" stroke-width="4"/><path d="M28 24v8h8v-8"/>',
+  boss: '<path d="M8 48l4-28 12 12 8-18 8 18 12-12 4 28z" fill="currentColor" fill-opacity=".3"/><path d="M8 48l4-28 12 12 8-18 8 18 12-12 4 28zM8 56h48"/><circle cx="32" cy="38" r="3" fill="currentColor"/>'
+};
+const DK_INT_ICON = {
+  a: dkSw("rotate(45 32 32)"), b: dkSh(""),
+  s: '<path d="M14 30l18-18 18 18M32 12v42" stroke-width="5"/>',
+  w: '<path d="M32 32c0-4 4-6 7-4s3 8-2 11-12 1-13-6 5-14 13-14 16 7 15 17-10 17-20 15" stroke-width="4"/>',
+  p: dkDrop(32, 34, 3)
+};
+// 階ごとの背景（冒険の背景画像。無ければ色だけ）
+const DK_BG = [[4, ["ruins", "village", "forest"]], [8, ["cave", "cellar"]], [12, ["canal", "harbor", "gate"]], [14, ["storm", "sea", "gate"]], [99, ["throne", "castle", "night_hall", "hall"]]];
+function dkBgSrc(f) {
+  if (typeof RPG_BG === "undefined") return "";
+  for (const [mx, ks] of DK_BG) if (f <= mx) { for (const k of ks) if (RPG_BG[k]) return RPG_BG[k]; return ""; }
+  return "";
+}
+const DK_KW = { "ひるみ": "与えるダメージが25%へる。ターンごとに1へる", "すき": "受けるダメージが50%ふえる。ターンごとに1へる", "毒": "ターンのはじめに、その数だけダメージ。そのあと1へる", "力": "攻撃のダメージがその数だけふえる", "ブロック": "次の自分の番まで、ダメージをその数だけ防ぐ", "使うと消える": "この戦いのあいだ、もう使えない", "エネルギー": "カードを使うのに必要。毎ターン3もどる" };
+
+/* ---------- 演出（メガポケの fxFloat / fxImpact / fxAnim / fxRibbon をもとに強化） ---------- */
 const dkLayer = () => $("dkFx");
-const dkEl = t => t === "me" ? document.querySelector("#dk .dk-me") : document.querySelector(`#dk .dk-foe[data-i="${t}"]`);
+const dkEl = t => t === "me" ? document.querySelector("#dk .dk-me") : document.querySelector(`#dk .dk-foe[data-i="${t}"] .dk-art`);
 function dkFloat(el, text, cls) {
   if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
   const d = document.createElement("div"); d.className = "dk-float " + cls; d.textContent = text;
-  d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height * 0.42) + "px";
+  d.style.left = (r.left + r.width / 2 + (Math.random() * 30 - 15)) + "px"; d.style.top = (r.top + r.height * 0.42) + "px";
   dkLayer().appendChild(d); setTimeout(() => d.remove(), 1350);
 }
-function dkImpact(el, big) {
+function dkImpact(el, big, color) {
   if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
-  const d = document.createElement("div"); d.className = "dk-impact" + (big ? " big" : "");
-  d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height * 0.45) + "px"; d.innerHTML = "<i></i><b></b>";
+  const d = document.createElement("div"); d.className = "dk-impact" + (big ? " big" : ""); if (color) d.style.setProperty("--c", color);
+  d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height * 0.45) + "px"; d.innerHTML = "<i></i><b></b><s></s>";
   dkLayer().appendChild(d); setTimeout(() => d.remove(), 700);
+}
+function dkBurst(el, color, n) {
+  if (!el) return; const r = el.getBoundingClientRect(); if (!r.width) return;
+  const d = document.createElement("div"); d.className = "dk-burst"; d.style.left = (r.left + r.width / 2) + "px"; d.style.top = (r.top + r.height / 2) + "px"; d.style.setProperty("--c", color || "#ffcf6b");
+  for (let k = 0; k < (n || 18); k++) { const s = document.createElement("i"), a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 90; s.style.setProperty("--dx", Math.cos(a) * v + "px"); s.style.setProperty("--dy", Math.sin(a) * v + "px"); s.style.animationDelay = Math.random() * 80 + "ms"; d.appendChild(s); }
+  dkLayer().appendChild(d); setTimeout(() => d.remove(), 1100);
 }
 function dkAnim(el, cls, ms) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 700); }
 function dkRibbon(text, cls) {
-  const d = document.createElement("div"); d.className = "dk-ribbon " + (cls || ""); d.innerHTML = `<span>${esc(text)}</span>`;
+  const d = document.createElement("div"); d.className = "dk-ribbon " + (cls || ""); d.innerHTML = `<span><b>${esc(text)}</b></span>`;
   dkSnd(cls === "start" ? "start" : cls === "theirs" ? "theirTurn" : "turn");
   dkLayer().appendChild(d); setTimeout(() => d.remove(), 1550);
+}
+// 使ったカードが相手（技は自分）へ飛んでいく
+function dkFly(hi, ti) {
+  const src = document.querySelector(`#dkHand .dk-hc[data-h="${hi}"]`), to = ti != null ? dkEl(ti) : document.querySelector("#dk .dk-me");
+  if (!src || !to) return;
+  const a = src.getBoundingClientRect(), b = to.getBoundingClientRect(), c = src.firstElementChild.cloneNode(true);
+  c.classList.add("dk-flying"); Object.assign(c.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+  dkLayer().appendChild(c);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  if (c.animate) c.animate([{ transform: "translate(0,-40px) scale(1.15)", opacity: 1 }, { transform: `translate(${dx * .55}px,${dy * .55 - 30}px) scale(.9) rotate(${dx > 0 ? 8 : -8}deg)`, opacity: 1, offset: .55 }, { transform: `translate(${dx}px,${dy}px) scale(.35)`, opacity: 0, filter: "brightness(2.5)" }], { duration: 380, easing: "cubic-bezier(.3,.7,.4,1)" });
+  setTimeout(() => c.remove(), 400);
 }
 const dkFx = (...a) => dkFxQ.push(a);
 function dkFlush() {
   const q = dkFxQ; dkFxQ = [];
   for (const [k, t, n] of q) {
     const el = dkEl(t);
-    if (k === "dmg") { dkFloat(el, n > 0 ? "-" + n : "ブロック", n > 0 ? "dmg" : "info"); dkSnd(n > 0 ? "hit" : "block"); if (n > 0) { dkImpact(el, n >= 15); dkAnim(el, "dk-hit", 450); if (n >= 15 || t === "me") dkAnim($("dkMain"), "dk-shake", 400); } }
-    else if (k === "psn") { dkFloat(el, "-" + n, "psn"); dkSnd("status"); dkAnim(el, "dk-hit", 450); }
-    else if (k === "blk") { dkFloat(el, "+" + n, "blk sm"); dkSnd("block"); }
-    else if (k === "heal") { dkFloat(el, "+" + n, "heal"); dkSnd("heal"); }
+    if (k === "dmg") {
+      dkFloat(el, n > 0 ? String(n) : "防いだ", n > 0 ? "dmg" + (n >= 15 ? " crit" : "") : "blk sm"); dkSnd(n > 0 ? "hit" : "block");
+      if (n > 0) { dkImpact(el, n >= 15, t === "me" ? "#ff4d5e" : "#ff9a5c"); dkAnim(el, "dk-hit", 450); if (n >= 15 || t === "me") dkAnim($("dkMain"), "dk-shake", 400); if (t === "me") dkAnim($("dk"), "dk-hurt", 600); }
+      else dkImpact(el, false, "#7fb0ff");
+    }
+    else if (k === "psn") { dkFloat(el, String(n), "psn"); dkSnd("status"); dkAnim(el, "dk-hit", 450); dkBurst(el, "#7ee08a", 10); }
+    else if (k === "blk") { dkFloat(el, "+" + n, "blk sm"); dkSnd("block"); const s = t === "me" ? document.querySelector("#dk .dk-me .dk-shield") : document.querySelector(`#dk .dk-foe[data-i="${t}"] .dk-shield`); dkAnim(s, "dk-pop", 500); }
+    else if (k === "heal") { dkFloat(el, "+" + n, "heal"); dkSnd("heal"); dkBurst(el, "#7ee08a", 12); }
     else if (k === "info") { dkFloat(el, n, "info sm"); dkSnd("status"); }
-    else if (k === "ko") { dkFloat(el, "たおした", "ko"); dkSnd("ko"); }
-    else if (k === "lunge") { dkAnim(el, "dk-lunge", 500); dkSnd("swoosh"); }
+    else if (k === "ko") { dkSnd("ko"); dkBurst(el, "#ffcf6b", 26); dkImpact(el, true, "#fff1c2"); }
+    else if (k === "lunge") { dkAnim(document.querySelector(`#dk .dk-foe[data-i="${t}"]`), "dk-lunge", 500); dkSnd("swoosh"); }
     else if (k === "ribbon") dkRibbon(t, n);
   }
 }
@@ -154,7 +234,7 @@ function dkFlush() {
 function dkStart() {
   if (!ready()) return;
   const m = dkMeta(), max = DK_HP0 + m.hp * DK_HP_STEP;
-  dk = { floor: 0, hp: max, max, deck: [...Array(5).fill("utsu"), ...Array(4).fill("mamoru"), "fumikomi"], seen: [], scr: "map", opts: dkOpts(1) };
+  dk = { floor: 0, hp: max, max, deck: [...Array(5).fill("utsu"), ...Array(4).fill("mamoru"), "fumikomi"], seen: [], path: [], scr: "map", opts: dkOpts(1) };
   patchDoc("game", v => { v.dk = v.dk || {}; v.dk.runs = (v.dk.runs || 0) + 1; });
   dkSave(); dkOpen(); dkFx("ribbon", "1階から", "start"); dkDraw();
 }
@@ -169,7 +249,7 @@ function dkOpts(f) {
 const DK_NODE = { fight: ["戦い", "ふつうの敵"], elite: ["強敵", "勝つと最大HP+5"], rest: ["休む", "HPを3割回復"], shrine: ["祠", "カードを1枚外せる"], boss: ["塔の主", "最後の戦い"] };
 function dkGo(i) {
   const k = dk.opts[i]; if (!k) return;
-  dk.floor++;
+  dk.floor++; (dk.path = dk.path || []).push(k);
   if (k === "rest") dk.scr = "rest";
   else if (k === "shrine") dk.scr = "shrine";
   else dkBattle(k);
@@ -224,7 +304,7 @@ function dkDrawN(n) {
   for (let k = 0; k < n; k++) {
     if (B.hand.length >= 10) break;
     if (!B.draw.length) { if (!B.disc.length) break; B.draw = dkShuffle(B.disc); B.disc = []; }
-    B.hand.push(B.draw.pop());
+    B.hand.push(B.draw.pop()); dkNew++;
   }
 }
 function dkTurnStart() {
@@ -257,6 +337,7 @@ function dkPlay(hi, ti) {
   const alive = dkAlive();
   if (dkNeedsTgt(c) && ti == null) { if (alive.length === 1) ti = alive[0]; else { dkPend = hi; dkSnd("card"); dkDraw(); return; } }
   dkPend = null;
+  dkFly(hi, c.t === "atk" || dkNeedsTgt(c) ? (c.all ? null : ti) : null);
   B.en -= c.c; B.hand.splice(hi, 1);
   const tg = c.all ? alive : ti != null ? [ti] : [];
   dkSnd(c.t === "pow" ? "power" : "card");
@@ -283,7 +364,7 @@ function dkPlay(hi, ti) {
   if (!dkAlive().length) dkVictory(); else dkSave();
 }
 async function dkVictory() {
-  dkBusy = true; dkDraw(); await dkWait(900); dkBusy = false;
+  dkBusy = true; dkDraw(); await dkWait(1100); dkBusy = false;
   if (!dk || !dk.b) return;
   const kind = dk.b.kind; dk.b = null; dkPend = null;
   dkSnd("win");
@@ -334,95 +415,130 @@ async function dkEndTurn() {
 /* ---------- 画面 ---------- */
 function dkCardHtml(id, cls) {
   const c = DK_CARDS[id]; if (!c) return "";
-  return `<div class="dkc t-${c.t} r${c.r}${cls ? " " + cls : ""}"><i class="dkc-cost">${c.c}</i><b class="dkc-n">${esc(c.n)}</b><div class="dkc-art">${DK_ICON[c.t]}</div><small class="dkc-t">${DK_TYPE[c.t]}</small><p class="dkc-d">${esc(c.d)}</p></div>`;
+  return `<div class="dkc t-${c.t} r${c.r}${cls ? " " + cls : ""}"><div class="dkc-in">
+    <div class="dkc-name"><span>${esc(c.n)}</span></div>
+    <div class="dkc-art">${dkSvg(DK_GLYPH[id] || "")}</div>
+    <div class="dkc-type">${DK_TYPE[c.t]}</div>
+    <div class="dkc-text"><span>${esc(c.d)}</span></div></div>
+    <i class="dkc-cost">${c.c}</i>${c.r === 3 ? '<i class="dkc-foil"></i>' : ""}</div>`;
 }
-function dkBar(hp, max, blk) {
-  return `<div class="dk-hp${blk ? " guard" : ""}"><i style="width:${max ? Math.max(0, hp / max * 100) : 0}%"></i><span>${blk ? `<em>${blk}</em>` : ""}${hp}/${max}</span></div>`;
+function dkBar(hp, max, blk, big) {
+  return `<div class="dk-hpw${big ? " me" : ""}">${blk ? `<span class="dk-shield">${dkSvg(dkSh(""))}<b>${blk}</b></span>` : ""}<div class="dk-hp${blk ? " guard" : ""}"><i class="lag" style="width:${max ? Math.max(0, hp / max * 100) : 0}%"></i><i style="width:${max ? Math.max(0, hp / max * 100) : 0}%"></i><span>${hp}<small>/${max}</small></span></div></div>`;
 }
 function dkStat(o) {
   const a = []; if (o.str) a.push(["力", o.str, "up"]); if (o.weak) a.push(["ひるみ", o.weak, "dn"]); if (o.vuln) a.push(["すき", o.vuln, "dn"]); if (o.psn) a.push(["毒", o.psn, "psn"]);
-  return `<div class="dk-st">${a.map(([k, n, c]) => `<span class="${c}">${k}${n}</span>`).join("")}</div>`;
+  return `<div class="dk-st">${a.map(([k, n, c]) => `<span class="${c}">${k}<b>${n}</b></span>`).join("")}</div>`;
 }
-function dkIntentHtml(f) {
-  const it = f.it; if (!it || f.hp <= 0) return "";
+function dkIntentParts(f) {
+  const it = f.it; if (!it || f.hp <= 0) return [];
   const B = dk.b, p = [];
-  if (it.a) p.push(`<span class="ia">${DK_ICON.atk}${dkCalc(it.a + f.str, f.weak, B.vuln)}${(it.h || 1) > 1 ? "×" + it.h : ""}</span>`);
-  if (it.b) p.push(`<span class="ib">${DK_ICON.skl}${it.b}</span>`);
-  if (it.s) p.push(`<span class="is">強化</span>`);
-  if (it.w || it.v) p.push(`<span class="iw">妨害</span>`);
-  if (it.p) p.push(`<span class="ip">毒</span>`);
-  return p.join("");
+  if (it.a) p.push(["a", `${dkCalc(it.a + f.str, f.weak, B.vuln)}${(it.h || 1) > 1 ? "×" + it.h : ""}`, `${dkCalc(it.a + f.str, f.weak, B.vuln)}ダメージ${(it.h || 1) > 1 ? "を" + it.h + "回" : ""}`]);
+  if (it.b) p.push(["b", it.b, "ブロック" + it.b]);
+  if (it.s) p.push(["s", "", "力+" + it.s]);
+  if (it.w || it.v) p.push(["w", "", [it.w ? "ひるみ" + it.w : "", it.v ? "すき" + it.v : ""].filter(Boolean).join("・")]);
+  if (it.p) p.push(["p", it.p, "毒" + it.p]);
+  return p;
 }
 function dkBattleHtml() {
   const B = dk.b, pend = dkPend != null;
   const foes = B.foes.map((f, i) => {
     const src = typeof rpgMonSrc === "function" ? rpgMonSrc(f.mon) : "";
-    return `<div class="dk-foe${f.hp <= 0 ? " dead" : ""}${pend && f.hp > 0 ? " tg" : ""}${f.big ? " big" : ""}" data-dk="foe" data-i="${i}">
-      <div class="dk-int">${dkIntentHtml(f)}</div>
-      <div class="dk-art">${src ? `<img src="${src}" alt="">` : `<span>${esc(f.name.slice(0, 1))}</span>`}</div>
-      <div class="dk-nm">${esc(f.name)}</div>${dkBar(f.hp, f.max, f.blk)}${dkStat(f)}</div>`;
+    let st = "", ko = 0;
+    if (f.hp <= 0) { if (!f.koAt) f.koAt = Date.now(); ko = Date.now() - f.koAt; st = ko < 900 ? " dying" : " dead"; }
+    const ip = dkIntentParts(f);
+    return `<div class="dk-foe${st}${pend && f.hp > 0 ? " tg" : ""}${f.big ? " big" : ""}${B.kind === "boss" ? " boss" : ""}" data-dk="foe" data-i="${i}" style="--d:${i * 0.4}s;--ko:-${ko}ms">
+      <div class="dk-int">${ip.map(([k, n]) => `<span class="i${k}">${dkSvg(DK_INT_ICON[k])}${n !== "" ? `<b>${n}</b>` : ""}</span>`).join("")}</div>
+      <div class="dk-art"><i class="dk-shadow"></i>${src ? `<img src="${src}" alt="">` : `<span class="dk-ph">${esc(f.name.slice(0, 1))}</span>`}${pend && f.hp > 0 ? '<i class="dk-aim"></i>' : ""}</div>
+      <div class="dk-nm">${f.big ? `<em>${B.kind === "boss" ? "主" : "強"}</em>` : ""}${esc(f.name)}</div>${dkBar(f.hp, f.max, f.blk)}${dkStat(f)}</div>`;
   }).join("");
-  const enMax = 3 + (B.pw.en || 0);
-  return `<div class="dk-top"><button type="button" class="dk-x" data-dk="close" aria-label="とじる">✕</button><b>${dk.floor}/${DK_FLOORS}階</b><span>デッキ ${dk.deck.length}</span></div>
+  const enMax = 3 + (B.pw.en || 0), pw = Object.entries(B.pw).filter(([, v]) => v);
+  const PWJ = { blk: ["盾", "毎ターン ブロック"], en: ["不屈", "毎ターン エネルギー"], draw: ["先見", "毎ターン 引く枚数"], thorns: ["とげ", "受けると返す"] };
+  const anyPlay = B.hand.some(id => DK_CARDS[id].c <= B.en);
+  return `<div class="dk-top"><button type="button" class="dk-x" data-dk="close" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="dk-floor"><small>階</small><b>${dk.floor}</b><i>/${DK_FLOORS}</i></div><div class="dk-turn">ターン ${B.turn}</div><button type="button" class="dk-deckb" data-dk="deck">${dkSvg('<rect x="14" y="10" width="26" height="36" rx="4"/><rect x="24" y="18" width="26" height="36" rx="4" fill="currentColor" fill-opacity=".25"/>')}<b>${dk.deck.length}</b></button></div>
     <div class="dk-foes n${B.foes.length}">${foes}</div>
-    <div class="dk-me"><div class="dk-en${B.en ? "" : " zero"}"><b>${B.en}</b><small>/${enMax}</small></div><div class="dk-mebox">${dkBar(dk.hp, dk.max, B.blk)}${dkStat(B)}</div></div>
-    <div class="dk-bar"><span class="dk-pile">山札 ${B.draw.length}</span>${pend ? `<button type="button" class="dk-end ghost" data-dk="cancel">やめる</button>` : `<button type="button" class="dk-end" data-dk="end"${dkBusy ? " disabled" : ""}>ターン終了</button>`}<span class="dk-pile">捨て札 ${B.disc.length}</span></div>
-    <div class="dk-hint">${pend ? "相手を選ぶ" : B.turn === 1 && dk.floor === 1 ? "上にスワイプで使う・長押しで拡大" : ""}</div>
+    <div class="dk-me"><div class="dk-en${B.en ? "" : " zero"}"><i class="ring"></i><b>${B.en}</b><small>/${enMax}</small></div>
+      <div class="dk-mebox">${dkBar(dk.hp, dk.max, B.blk, true)}<div class="dk-row2">${dkStat(B)}${pw.map(([k, v]) => `<span class="dk-pw" title="${PWJ[k][1]}">${PWJ[k][0]}<b>${v}</b></span>`).join("")}</div></div></div>
+    <div class="dk-bar"><span class="dk-pile">${dkSvg('<rect x="16" y="10" width="32" height="44" rx="5" fill="currentColor" fill-opacity=".2"/><rect x="16" y="10" width="32" height="44" rx="5"/><path d="M24 24l8-6 8 6M32 18v26" stroke-opacity=".6"/>')}<b>${B.draw.length}</b></span>
+      ${pend ? `<button type="button" class="dk-end ghost" data-dk="cancel">やめる</button>` : `<button type="button" class="dk-end${!anyPlay && !dkBusy ? " hot" : ""}" data-dk="end"${dkBusy ? " disabled" : ""}>ターン終了</button>`}
+      <span class="dk-pile r"><b>${B.disc.length}</b>${dkSvg('<rect x="16" y="10" width="32" height="44" rx="5" fill="currentColor" fill-opacity=".2"/><rect x="16" y="10" width="32" height="44" rx="5"/><path d="M24 40l8 6 8-6M32 46V20" stroke-opacity=".6"/>')}</span></div>
+    <div class="dk-hint">${pend ? "相手をえらぶ" : B.turn === 1 && dk.floor <= 1 ? "上にスワイプで使う・長押しで拡大" : ""}</div>
     <div class="dk-hand" id="dkHand"></div>`;
 }
-function dkScreenHtml() {
-  const head = `<div class="dk-top"><button type="button" class="dk-x" data-dk="close" aria-label="とじる">✕</button><b>${dk.floor}/${DK_FLOORS}階</b><span>HP ${dk.hp}/${dk.max}</span></div>`;
-  if (dk.scr === "map") {
-    const nf = dk.floor + 1;
-    return head + `<div class="dk-pane"><div class="dk-h">${nf}階</div><div class="dk-tower">${Array.from({ length: DK_FLOORS }, (_, k) => `<i class="${k < dk.floor ? "done" : k === dk.floor ? "now" : ""}"></i>`).join("")}</div>
-      <div class="dk-opts">${dk.opts.map((k, i) => `<button type="button" class="dk-opt o-${k}" data-dk="go" data-i="${i}"><b>${DK_NODE[k][0]}</b><small>${DK_NODE[k][1]}</small></button>`).join("")}</div>
-      <button type="button" class="dk-link" data-dk="deck">デッキを見る（${dk.deck.length}枚）</button></div>`;
+function dkHead() {
+  return `<div class="dk-top"><button type="button" class="dk-x" data-dk="close" aria-label="とじる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="dk-floor"><small>階</small><b>${dk.floor}</b><i>/${DK_FLOORS}</i></div><div class="dk-hpmini">${dkBar(dk.hp, dk.max, 0)}</div>
+    <button type="button" class="dk-deckb" data-dk="deck">${dkSvg('<rect x="14" y="10" width="26" height="36" rx="4"/><rect x="24" y="18" width="26" height="36" rx="4" fill="currentColor" fill-opacity=".25"/>')}<b>${dk.deck.length}</b></button></div>`;
+}
+function dkMapHtml() {
+  const nf = dk.floor + 1, path = dk.path || [];
+  const rows = [];
+  for (let f = DK_FLOORS; f >= 1; f--) {
+    const k = f < nf ? path[f - 1] : f === DK_FLOORS ? "boss" : null;
+    const cls = f < nf ? "done" : f === nf ? "now" : "next";
+    rows.push(`<div class="dk-mrow ${cls}${f === DK_FLOORS ? " top" : ""}"><span class="fl">${f}</span><i class="nd${k ? " k-" + k : ""}">${k ? dkSvg(DK_NODE_ICON[k]) : f === nf ? "" : "?"}</i></div>`);
   }
+  return dkHead() + `<div class="dk-pane dk-map">
+    <div class="dk-mcol"><div class="dk-path">${rows.join("")}</div></div>
+    <div class="dk-choose"><div class="dk-h">${nf}階<small>${nf === DK_FLOORS ? "塔の主がいる" : "どちらへ進む？"}</small></div>
+      <div class="dk-opts">${dk.opts.map((k, i) => `<button type="button" class="dk-opt o-${k}" data-dk="go" data-i="${i}" style="--d:${i * 90}ms"><i>${dkSvg(DK_NODE_ICON[k])}</i><b>${DK_NODE[k][0]}</b><small>${DK_NODE[k][1]}</small></button>`).join("")}</div></div></div>`;
+}
+function dkScreenHtml() {
+  if (dk.scr === "map") return dkMapHtml();
   if (dk.scr === "reward") {
     const r = dk.rew || [];
-    return head + `<div class="dk-pane"><div class="dk-h">勝利</div>${dk.rewKind === "elite" ? `<p class="dk-p">最大HP+5</p>` : ""}
-      ${r.length ? `<p class="dk-p">1枚えらんでデッキに入れる</p><div class="dk-pick">${r.map(id => `<button type="button" data-dk="take" data-id="${id}">${dkCardHtml(id)}</button>`).join("")}</div>` : `<p class="dk-p">ここで選べるのは、小判で買ったカードだけです。</p>`}
+    return dkHead() + `<div class="dk-pane dk-rew"><div class="dk-rays"></div><div class="dk-h glow">勝利</div>${dk.rewKind === "elite" ? `<div class="dk-gain">最大HP <b>+5</b></div>` : ""}
+      ${r.length ? `<p class="dk-p">1枚えらんでデッキに入れる</p><div class="dk-pick">${r.map((id, i) => `<button type="button" data-dk="take" data-id="${id}" style="--d:${i * 120}ms">${dkCardHtml(id)}</button>`).join("")}</div>` : `<p class="dk-p">ここで選べるのは、小判で買ったカードだけです。</p>`}
       <button type="button" class="dk-link" data-dk="skip">${r.length ? "入れない" : "次へ"}</button></div>`;
   }
   if (dk.scr === "rest") {
     const hl = Math.min(Math.round(dk.max * 0.3), dk.max - dk.hp);
-    return head + `<div class="dk-pane"><div class="dk-h">休む</div><p class="dk-p">HPを${hl}回復する</p><button type="button" class="dk-go" data-dk="rest">休む</button></div>`;
+    return dkHead() + `<div class="dk-pane dk-camp"><div class="dk-fire">${dkSvg(DK_NODE_ICON.rest)}<i></i><i></i><i></i></div><div class="dk-h">たき火</div><p class="dk-p">ひと休みして、HPを<b>${hl}</b>回復する</p><button type="button" class="dk-go" data-dk="rest">休む</button></div>`;
   }
   if (dk.scr === "shrine") {
-    return head + `<div class="dk-pane"><div class="dk-h">祠</div><p class="dk-p">外すカードを1枚えらぶ</p>
+    return dkHead() + `<div class="dk-pane"><div class="dk-sicon">${dkSvg(DK_NODE_ICON.shrine)}</div><div class="dk-h">祠</div><p class="dk-p">外すカードを1枚えらぶ${dk.deck.length <= 5 ? "（これ以上は外せません）" : ""}</p>
       <div class="dk-list">${dk.deck.map((id, i) => `<button type="button" data-dk="rm" data-i="${i}"${dk.deck.length <= 5 ? " disabled" : ""}>${dkCardHtml(id)}</button>`).join("")}</div>
       <button type="button" class="dk-link" data-dk="skip">外さない</button></div>`;
   }
   if (dk.scr === "deck") {
-    return head + `<div class="dk-pane"><div class="dk-h">デッキ ${dk.deck.length}枚</div><div class="dk-list">${dk.deck.slice().sort().map(id => dkCardHtml(id)).join("")}</div><button type="button" class="dk-link" data-dk="back">もどる</button></div>`;
+    return dkHead() + `<div class="dk-pane"><div class="dk-h">デッキ<small>${dk.deck.length}枚</small></div><div class="dk-list">${dk.deck.slice().sort((a, b) => DK_CARDS[a].c - DK_CARDS[b].c || a.localeCompare(b)).map(id => `<button type="button" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}</button>`).join("")}</div><button type="button" class="dk-link" data-dk="back">もどる</button></div>`;
   }
   if (dk.scr === "end") {
-    return `<div class="dk-pane dk-endp"><div class="dk-h big">${dk.win ? "制覇" : dk.floor + "階で力尽きた"}</div>
-      <p class="dk-p">${dk.win ? DK_FLOORS + "階の塔の主をたおした" : "最高 " + Math.max(dkMeta().best, dk.floor) + "階"}</p>
+    return `<div class="dk-pane dk-endp ${dk.win ? "win" : "lose"}"><div class="dk-rays"></div>${dk.win ? `<div class="dk-crown">${dkSvg(DK_NODE_ICON.boss)}</div>` : ""}
+      <div class="dk-h big">${dk.win ? "制覇" : "力尽きた"}</div>
+      <p class="dk-p">${dk.win ? DK_FLOORS + "階の塔の主をたおした" : dk.floor + "階まで到達"}</p>
+      <div class="dk-endst"><span><b>${dk.floor}</b>到達</span><span><b>${dk.deck.length}</b>デッキ</span><span><b>${Math.max(dkMeta().best, dk.floor)}</b>最高</span></div>
       <button type="button" class="dk-go" data-dk="done">もどる</button></div>`;
   }
   return "";
 }
+let dkNew = 0;
 function dkDraw() {
   const o = $("dk"); if (!o || o.hidden || !dk) return;
-  const main = $("dkMain");
+  const main = $("dkMain"), prev = main.dataset.scr;
   main.className = "dk-main s-" + dk.scr;
   main.innerHTML = dk.scr === "battle" && dk.b ? dkBattleHtml() : dkScreenHtml();
+  if (prev !== dk.scr) { main.dataset.scr = dk.scr; dkAnim(main, "dk-enter", 450); }
+  const bg = dkBgSrc(dk.floor || 1);
+  o.style.setProperty("--scene", bg ? `url('${bg}')` : "none");
+  o.classList.toggle("boss", !!(dk.b && dk.b.kind === "boss"));
   if (dk.scr === "battle" && dk.b) dkHandDom();
   requestAnimationFrame(dkFlush);
 }
 // 手札（メガポケの手札操作：長押しで拡大、上スワイプで使う、マウスはクリックで使う・右クリックで拡大）
 function dkHandDom() {
   const row = $("dkHand"), B = dk.b; if (!row) return;
-  const mid = (B.hand.length - 1) / 2;
+  const mid = (B.hand.length - 1) / 2, fresh = dkNew; dkNew = 0;
   B.hand.forEach((id, hi) => {
     const c = DK_CARDS[id], playable = !dkBusy && c.c <= B.en;
     const div = document.createElement("div");
     div.className = "dk-hc" + (playable ? " playable" : "") + (dkPend === hi ? " pend" : "");
+    div.dataset.h = hi;
     const off = hi - mid;
-    div.style.setProperty("--rot", `${off * 3}deg`); div.style.setProperty("--lift", `${Math.min(10, Math.abs(off) * 2.5)}px`); div.style.zIndex = hi + 1;
+    div.style.setProperty("--rot", `${off * 3.2}deg`); div.style.setProperty("--lift", `${Math.min(12, off * off * 1.6)}px`); div.style.zIndex = hi + 1;
     div.innerHTML = dkCardHtml(id);
-    const doPlay = () => { if (dkPend === hi) { dkPend = null; dkDraw(); return; } if (playable) dkPlay(hi); else if (!dkBusy) { toast("エネルギーが足りません"); sfx("ng"); } };
+    if (hi >= B.hand.length - fresh) { div.classList.add("deal"); div.style.animationDelay = (hi - (B.hand.length - fresh)) * 70 + "ms"; }
+    const doPlay = () => { if (dkPend === hi) { dkPend = null; dkDraw(); return; } if (playable) dkPlay(hi); else if (!dkBusy) { toast("エネルギーが足りません"); sfx("ng"); dkAnim(div, "dk-no", 400); } };
     div.addEventListener("click", () => doPlay());
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       div.title = "右クリックで拡大";
@@ -453,19 +569,21 @@ function dkHandDom() {
   const cs = row.children;
   if (cs.length > 1) {
     const w = cs[0].offsetWidth, avail = row.clientWidth - 8;
-    if (w > 0 && avail > 0) { const step = Math.max(w * 0.32, Math.min(w * 0.9, (avail - w) / (cs.length - 1))); for (let i = 1; i < cs.length; i++) cs[i].style.marginLeft = (step - w) + "px"; }
+    if (w > 0 && avail > 0) { const step = Math.max(w * 0.32, Math.min(w * 0.88, (avail - w) / (cs.length - 1))); for (let i = 1; i < cs.length; i++) cs[i].style.marginLeft = (step - w) + "px"; }
   }
 }
 function dkView(id) {
   const v = $("dkView"); if (!v) return;
   if (!id) { v.hidden = true; return; }
-  v.innerHTML = dkCardHtml(id, "zoom"); v.hidden = false;
+  const c = DK_CARDS[id], kws = Object.keys(DK_KW).filter(k => c.d.includes(k) || (k === "エネルギー" && c.en));
+  v.innerHTML = dkCardHtml(id, "zoom") + (kws.length ? `<div class="dk-kw">${kws.map(k => `<p><b>${k}</b>${DK_KW[k]}</p>`).join("")}</div>` : "");
+  v.hidden = false;
 }
 function dkOpen() {
   let o = $("dk");
   if (!o) {
     o = document.createElement("div"); o.id = "dk"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "カードの塔");
-    o.innerHTML = '<div id="dkMain"></div><div id="dkView" class="dk-view" hidden></div><div id="dkFx" class="dk-fxl"></div>';
+    o.innerHTML = `<div class="dk-scene"><div class="dk-sky"></div><div class="dk-embers">${Array.from({ length: 16 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:-${(Math.random() * 9).toFixed(1)}s;animation-duration:${(6 + Math.random() * 6).toFixed(1)}s;--s:${(0.5 + Math.random()).toFixed(2)}"></i>`).join("")}</div></div><div id="dkMain"></div><div id="dkView" class="dk-view" hidden></div><div id="dkFx" class="dk-fxl"></div>`;
     document.body.appendChild(o);
   }
   o.hidden = false; document.body.classList.add("dk-on"); dkDraw();
@@ -473,20 +591,26 @@ function dkOpen() {
 function dkClose() { const o = $("dk"); if (o) o.hidden = true; document.body.classList.remove("dk-on"); dkView(null); dkSave(); if (typeof renderRPG === "function") renderRPG(); }
 
 /* ---------- 入口（冒険タブの「カード」） ---------- */
+let dkShopR = 0;
 function dkLobbyHtml() {
   dkLoad();
   const m = dkMeta(), kb = econ().koban, ids = Object.keys(DK_CARDS).filter(id => DK_CARDS[id].r > 0);
   const own = ids.filter(id => m.own[id]).length, cost = dkHpCost(m.hp);
-  const shop = ids.sort((a, b) => DK_CARDS[a].r - DK_CARDS[b].r).map(id => {
+  const RJ = ["すべて", "ふつう", "めずらしい", "伝説"];
+  const shop = ids.filter(id => !dkShopR || DK_CARDS[id].r === dkShopR).sort((a, b) => DK_CARDS[a].r - DK_CARDS[b].r).map(id => {
     const has = m.own[id], p = DK_PRICE[DK_CARDS[id].r];
-    return `<div class="dk-item${has ? " own" : ""}">${dkCardHtml(id)}${has ? `<span class="dk-owned">所持</span>` : `<button type="button" data-dk="buy" data-id="${id}"${kb < p ? " class=\"short\"" : ""}><i class="kb"></i>${p}</button>`}</div>`;
+    return `<div class="dk-item${has ? " own" : ""}"><button type="button" class="dk-cardb" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}</button>${has ? `<span class="dk-owned">${dkSvg('<path d="M14 33l12 12 24-26" stroke-width="6"/>')}所持</span>` : `<button type="button" class="dk-buy${kb < p ? " short" : ""}" data-dk="buy" data-id="${id}"><i class="kb"></i>${p}</button>`}</div>`;
   }).join("");
+  const fan = ["dotou", "kongo", "fukutsu"].map((id, i) => `<div class="f${i}">${dkCardHtml(id)}</div>`).join("");
+  const bg = dkBgSrc(DK_FLOORS);
   return `<div class="dk-lobby">
-    <div class="dk-hero"><div><div class="dk-title">カードの塔</div><div class="dk-sub">小判でカードを買って、15階を目指す</div></div>
-      <div class="dk-stats"><span><b>${m.best}</b>最高</span><span><b>${m.runs}</b>挑戦</span><span><b>${m.wins}</b>制覇</span></div>
-      <button type="button" class="dk-go" data-dk="start">${dk ? "つづきから" : "はじめる"}</button>${dk ? `<button type="button" class="dk-link" data-dk="quit">最初からやり直す</button>` : ""}</div>
-    <div class="dk-up"><div><b>体力</b><small>最大HP ${DK_HP0 + m.hp * DK_HP_STEP}${m.hp < DK_HP_MAX ? " → " + (DK_HP0 + (m.hp + 1) * DK_HP_STEP) : ""}</small></div>${m.hp >= DK_HP_MAX ? `<span class="dk-owned">最大</span>` : `<button type="button" data-dk="hpup"${kb < cost ? " class=\"short\"" : ""}><i class="kb"></i>${cost}</button>`}</div>
-    <div class="dk-shead"><b>カード</b><small>${own}/${ids.length}</small></div>
+    <div class="dk-hero"${bg ? ` style="--hero:url('${bg}')"` : ""}><div class="dk-fan">${fan}</div>
+      <div class="dk-htxt"><div class="dk-title">カードの塔</div><div class="dk-sub">小判でカードを買って、15階を目指す</div></div>
+      <div class="dk-stats"><span><b>${m.best}</b>最高到達</span><span><b>${m.runs}</b>挑戦</span><span><b>${m.wins}</b>制覇</span></div>
+      <button type="button" class="dk-go" data-dk="start">${dk ? `つづきから<small>${dk.floor}階</small>` : "塔にのぼる"}</button>${dk ? `<button type="button" class="dk-link" data-dk="quit">最初からやり直す</button>` : ""}</div>
+    <div class="dk-up"><i class="dk-upi">${dkSvg('<path d="M32 54C14 42 6 32 6 21A12 12 0 0132 14a12 12 0 0126 7c0 11-8 21-26 33z" fill="currentColor" fill-opacity=".3"/><path d="M32 54C14 42 6 32 6 21A12 12 0 0132 14a12 12 0 0126 7c0 11-8 21-26 33z"/>')}</i><div><b>体力</b><small>最大HP ${DK_HP0 + m.hp * DK_HP_STEP}${m.hp < DK_HP_MAX ? ` → <em>${DK_HP0 + (m.hp + 1) * DK_HP_STEP}</em>` : ""}</small><div class="dk-lv">${Array.from({ length: DK_HP_MAX }, (_, k) => `<i class="${k < m.hp ? "on" : ""}"></i>`).join("")}</div></div>${m.hp >= DK_HP_MAX ? `<span class="dk-owned">最大</span>` : `<button type="button" class="dk-buy${kb < cost ? " short" : ""}" data-dk="hpup"><i class="kb"></i>${cost}</button>`}</div>
+    <div class="dk-shead"><b>カード</b><small>${own}/${ids.length}</small><div class="dk-own"><i style="width:${own / ids.length * 100}%"></i></div></div>
+    <div class="dk-rtabs">${RJ.map((l, r) => `<button type="button" data-dk="shopr" data-i="${r}" aria-pressed="${dkShopR === r}">${l}</button>`).join("")}</div>
     <div class="dk-shop">${shop}</div></div>`;
 }
 function dkBuy(id) {
@@ -512,12 +636,18 @@ document.addEventListener("click", e => {
   if (k === "quit") { if (confirm("いまの挑戦をやめて、最初からやり直しますか？")) { if (dk && dk.scr !== "end") patchDoc("game", v => { v.dk = v.dk || {}; v.dk.best = Math.max(v.dk.best || 0, dk.floor); }); dk = null; dkSave(); renderRPG(); } return; }
   if (k === "buy") return dkBuy(b.dataset.id);
   if (k === "hpup") return dkHpUp();
+  if (k === "shopr") { dkShopR = i; sfx("tap"); return renderRPG(); }
+  if (k === "zoom") { if (!$("dk") || $("dk").hidden) dkOpenView(b.dataset.id); else dkView(b.dataset.id); return; }
   if (!dk) return;
   if (k === "close") return dkClose();
   if (k === "go") return dkGo(i);
   if (k === "end") return dkEndTurn();
   if (k === "cancel") { dkPend = null; return dkDraw(); }
-  if (k === "foe") { if (dkPend != null && dk.b && dk.b.foes[i] && dk.b.foes[i].hp > 0) dkPlay(dkPend, i); return; }
+  if (k === "foe") {
+    const f = dk.b && dk.b.foes[i]; if (!f || f.hp <= 0) return;
+    if (dkPend != null) return dkPlay(dkPend, i);
+    const ip = dkIntentParts(f); toast(f.name + "：次は " + (ip.map(x => x[2]).join("・") || "様子見")); return;
+  }
   if (k === "take") { dk.deck.push(b.dataset.id); dkSnd("card"); return dkNext(); }
   if (k === "skip") return dkNext();
   if (k === "rest") { const hl = Math.min(Math.round(dk.max * 0.3), dk.max - dk.hp); dk.hp += hl; dkSnd("heal"); return dkNext(); }
@@ -527,3 +657,11 @@ document.addEventListener("click", e => {
   if (k === "done") { dk = null; dkSave(); return dkClose(); }
 });
 document.addEventListener("click", e => { if (e.target.closest("#dkView")) dkView(null); });
+// 入口の画面でカードを押したとき：全画面を開かずに拡大だけ出す
+function dkOpenView(id) {
+  let v = $("dkLobbyView");
+  if (!v) { v = document.createElement("div"); v.id = "dkLobbyView"; v.className = "dk-view solo"; document.body.appendChild(v); v.addEventListener("click", () => { v.hidden = true; }); }
+  const c = DK_CARDS[id], kws = Object.keys(DK_KW).filter(k => c.d.includes(k) || (k === "エネルギー" && c.en));
+  v.innerHTML = dkCardHtml(id, "zoom") + (kws.length ? `<div class="dk-kw">${kws.map(k => `<p><b>${k}</b>${DK_KW[k]}</p>`).join("")}</div>` : "");
+  v.hidden = false;
+}
