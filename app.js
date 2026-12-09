@@ -1123,7 +1123,7 @@ function startWords(dk, mode) {
   else nums = setOf(dk, wSet[dk] ?? dayIdx(dk)).map(w => w.id).filter(n => !done.has(n));
   if (!nums.length) { toast("この" + D.per + "語は今日もう全部即答できた。"); return; }
   for (let i = nums.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [nums[i], nums[j]] = [nums[j], nums[i]]; }
-  sess = { deck: dk, queue: nums, mode, total: nums.length, cleared: 0, tries: 0 };
+  sess = { deck: dk, queue: nums, mode, total: nums.length, cleared: 0, tries: 0, due: {}, lv: {} };
   if (mode === "quick") { sess.until = Date.now() + quickMin * 60000; sess.label = quickMin + "分モード"; }
   nextWord(); renderLearn();
 }
@@ -1133,6 +1133,11 @@ function nextWord() {
   if (!sess) return renderLearn();
   if (sess.until && Date.now() >= sess.until) { const n = sess.cleared, t = sess.tries - 1; sess = null; sfx("done"); confetti(); toast("時間！ " + t + "問中 " + n + "語を即答"); renderLearn(); return; }
   if (!sess.queue.length) { const n = sess.cleared; sess = null; sfx("done"); confetti(); toast(n + "語、全部即答できた！"); renderLearn(); return; }
+  // 出し直し待ちの語は、時間が来るまで後回し（全部待ちなら一番早いものを出す）
+  const now = Date.now(), due = sess.due || {};
+  let i = sess.queue.findIndex(id => !(due[id] > now));
+  if (i < 0) { i = 0; sess.queue.forEach((id, j) => { if (due[id] < due[sess.queue[i]]) i = j; }); }
+  if (i > 0) sess.queue.unshift(sess.queue.splice(i, 1)[0]);
   sess.cur = sess.queue[0]; sess.phase = "ask"; sess.t0 = performance.now(); sess.tries++;
   renderFlash();
   limitT = setTimeout(() => { if (sess && sess.phase === "ask") answerWord(false, true); }, limitOf(sess.deck) + 1200);
@@ -1141,21 +1146,24 @@ function answerWord(recalled, timeout) {
   if (!sess || sess.phase !== "ask") return;
   clearTimeout(limitT);
   sess.ms = performance.now() - sess.t0;
-  if (recalled) { sess.phase = "judge"; } else { sess.phase = "miss"; sess.why = timeout ? "時間切れ" : "わからない"; record(false, false); sfx("ng"); }
+  if (recalled) { sess.phase = "judge"; } else { sess.phase = "miss"; sess.why = timeout ? "時間切れ" : "わからない"; record(false, false); sess.lv[sess.cur] = 0; sfx("ng"); }
   renderFlash();
 }
 function judgeWord(ok) {
   if (!sess || sess.phase !== "judge") return;
   const fast = ok && sess.ms <= limitOf(sess.deck);
-  record(ok, fast);
-  if (fast) { sess.queue.shift(); sess.cleared++; sfx("coin"); }
-  else { requeue(); sfx(ok ? "tap" : "ng"); }
+  const n = sess.cur, missed = sess.lv[n] != null;
+  if (fast && missed && sess.lv[n] < 1) { record(true, false); sess.lv[n]++; requeue(STEP_MS[1]); sfx("coin"); } // 間違えた語は、即答できても5分後にもう一回
+  else if (fast) { record(true, true); sess.queue.shift(); sess.cleared++; sfx("coin"); }
+  else { record(ok, false); if (!ok) sess.lv[n] = 0; requeue(ok ? SLOW_MS : STEP_MS[0]); sfx(ok ? "tap" : "ng"); }
   if (!ok) { sess.phase = "miss"; sess.why = "違った"; renderFlash(); return; }
   if (!fast) toast("正解。でも" + (sess.ms / 1000).toFixed(1) + "秒。即答できるまで出題");
   nextWord();
 }
-function requeue() { const n = sess.queue.shift(); const at = Math.min(sess.queue.length, 3 + Math.floor(Math.random() * 4)); sess.queue.splice(at, 0, n); }
-function missNext() { if (sess && sess.phase === "miss") { if (sess.queue[0] === sess.cur) requeue(); nextWord(); } }
+/* 出し直しは語数ではなく時間で（忘れかけた頃に出す）。間違い→1分後、そこで即答→5分後、遅い正解→2分後 */
+const STEP_MS = [60e3, 300e3], SLOW_MS = 120e3;
+function requeue(ms) { const n = sess.queue.shift(); sess.due[n] = Date.now() + (ms || STEP_MS[0]); sess.queue.push(n); }
+function missNext() { if (sess && sess.phase === "miss") { if (sess.queue[0] === sess.cur) requeue(STEP_MS[0]); nextWord(); } }
 function record(ok, fast) {
   const n = sess.cur, k = dayKey();
   patchDoc(DECKS[sess.deck].store, v => {
