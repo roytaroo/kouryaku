@@ -1079,6 +1079,7 @@ body.shot .wk-diff{display:none!important}
 .dkc.t-atk{--a1:#7a2232;--a2:#3a0f18;--ac:#ff8a8a}
 .dkc.t-skl{--a1:#1d4f7a;--a2:#0b2138;--ac:#8ad0ff}
 .dkc.t-pow{--a1:#5b3a94;--a2:#241542;--ac:#d2b2ff}
+.dkc.t-bad{--a1:#3a3a40;--a2:#16161a;--ac:#b9b9c4}.dkc.t-bad .dkc-art{filter:grayscale(.6)}
 .dkc-in{position:relative;height:100%;border-radius:4.5cqw;overflow:hidden;display:flex;flex-direction:column;
   background:radial-gradient(120% 60% at 50% 0%,var(--a1),var(--a2) 70%);box-shadow:inset 0 0 0 .5cqw rgba(0,0,0,.55)}
 .dkc-name{height:19cqw;flex:none;display:flex;align-items:center;justify-content:center;padding:0 5cqw 0 20cqw;
@@ -1139,6 +1140,11 @@ body.shot .wk-diff{display:none!important}
 .dk-rtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--surface2);border-radius:12px;padding:3px}
 .dk-rtabs button{border:0;background:transparent;border-radius:9px;padding:7px 0;font-size:12px;font-weight:800;color:var(--muted)}
 .dk-rtabs button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.dk-gtabs{display:flex;gap:5px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.dk-gtabs::-webkit-scrollbar{display:none}
+.dk-gtabs button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:12px;font-weight:800;color:var(--muted)}
+.dk-gtabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.dk-bossbox{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,120,.25);border-radius:12px;padding:6px 10px;margin-bottom:8px}
+.dk-bossbox img{width:42px;height:42px;object-fit:contain}.dk-bossbox small{display:block;font-size:10px;color:#c9b27a}.dk-bossbox b{color:#ffe3a0;font-size:14px}
 .dk-shop{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
 .dk-item{display:flex;flex-direction:column;align-items:center;gap:8px}
 .dk-cardb{border:0;background:transparent;padding:0;width:100%;display:block}
@@ -1180,6 +1186,11 @@ body.dk-on{overflow:hidden}
 .dk-foes{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:0 10px 4px;min-height:0}
 .dk-foe{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:46%;max-width:190px;border-radius:18px;padding:4px 6px 6px}
 .dk-foes.n1 .dk-foe{width:66%;max-width:250px}
+.dk-foes.n3{gap:4px;padding:0 4px 4px}.dk-foes.n3 .dk-foe{width:32%;padding:2px}
+.dk-foes.n4{gap:2px;padding:0 2px 4px;flex-wrap:nowrap}.dk-foes.n4 .dk-foe{width:24.5%;padding:2px}
+.dk-foes.n3 .dk-nm,.dk-foes.n4 .dk-nm{font-size:10px}.dk-foes.n4 .dk-int span{transform:scale(.85)}
+.dk-foe.minion .dk-art{transform:scale(.85)}
+.dk-st span.pas{background:rgba(120,140,200,.25);color:#cfe0ff}
 .dk-foe.dead{visibility:hidden}
 .dk-foe.dying .dk-art{animation:dkDie .9s ease-in forwards;animation-delay:var(--ko)}
 .dk-foe.dying .dk-nm,.dk-foe.dying .dk-hpw,.dk-foe.dying .dk-st,.dk-foe.dying .dk-int{opacity:0;transition:opacity .3s}
@@ -1712,7 +1723,7 @@ body.dk-on{overflow:hidden}
     </form>
   </div>
 </div>
-<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796833652", "audio": "audio-d39e6188d188.enc"};</script>
+<script>window.KR_CONFIG = {"supabaseUrl": "https://kbsdvtjkczhnggamnggd.supabase.co", "supabaseAnonKey": "sb_publishable_gnX9yQDpbdilnsSjw_-i7g_D_isweS6", "ver": "1796849156", "audio": "audio-d39e6188d188.enc"};</script>
 <script src="supabase.js"></script>
 <script>/* ===== 全画面アプリ版の起動：ログイン → 鍵で単語データを開く → 本体（app.js）を読む =====
    記録は Supabase の kouryaku_docs に保存する（1行＝1文書。col と id は今までの "days/2026-11-13" の形を2つに分けたもの）。
