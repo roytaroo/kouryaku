@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="description" content="まよったら、まよナビ。ボスの倒し方、次の目的地、アイテムの使い道をすぐ調べられるゲーム攻略サイトです。">
+<title>まよナビ | 迷わないゲーム攻略</title>
+<link rel="icon" href="img/icon.webp">
+<link rel="preload" href="img/sheep-guide.webp" as="image">
+<script>
+(function(d){var config={kitId:'kww7zub',scriptTimeout:3000,async:true},h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,'')+' wf-inactive'},config.scriptTimeout),tk=d.createElement('script'),f=false,s=d.getElementsByTagName('script')[0],a;h.className+=' wf-loading';tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!='complete'&&a!='loaded')return;f=true;clearTimeout(t);try{Typekit.load(Object.assign({},config,{active:function(){document.dispatchEvent(new Event('fontsready'))}}))}catch(e){}};s.parentNode.insertBefore(tk,s)})(document);
+</script>
+<style>
+:root{
+  --ink:#171f2e;--ink2:#0e1420;--sun:#ffc538;--sun2:#e9a700;--paper:#f7f4ec;--sky:#cee6ed;
+  --muted:#5b6170;
+  --disp:"vdl-v7marugothic","fot-tsukuardgothic-std","Hiragino Maru Gothic ProN",sans-serif;
+--font:"fot-tsukuardgothic-std","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  --pad:clamp(20px,5.4vw,80px);
+  --road:clamp(34px,8.6vw,104px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:400;font-size:15px;line-height:1.85;font-feature-settings:"palt" 1;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+:focus-visible{outline:3px solid #2d86ad;outline-offset:4px;border-radius:6px}
+.nb{display:inline-block}
+.wrap{width:min(100%,1240px);margin-inline:auto;padding-inline:var(--pad)}
+.b{font-weight:700}
+
+/* ---- ボタン ---- */
+.go{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:8px 8px 8px 24px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px;letter-spacing:.02em;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.go i{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.go i svg{width:18px;height:18px;color:var(--ink)}
+.go:hover{transform:translateY(-2px)}.go:hover i{transform:translateX(3px)}
+.go.sun{background:var(--sun);color:var(--ink)}.go.sun i{background:var(--ink)}.go.sun i svg{color:var(--sun)}
+
+/* ---- ヘッダー(追従しない) ---- */
+.top{position:absolute;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:.01em}
+.logo img{width:38px;height:38px}
+.top .go{min-height:44px;font-size:13px;padding:5px 5px 5px 16px;gap:10px}
+.top .go i{width:34px;height:34px}
+
+/* ---- 道 ---- */
+main{position:relative}
+.road{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;overflow:visible}
+.road .plan{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:1 11;stroke-linecap:round;opacity:.28}
+.road .way{fill:none;stroke:var(--sun);stroke-width:var(--road);stroke-linecap:round;stroke-linejoin:round}
+.head{position:absolute;left:0;top:0;z-index:3;width:calc(var(--road) + 26px);height:calc(var(--road) + 26px);margin:calc((var(--road) + 26px)/-2) 0 0 calc((var(--road) + 26px)/-2);pointer-events:none;will-change:transform}
+.head img{width:100%;height:100%;filter:drop-shadow(0 4px 0 #171f2e22)}
+section{position:relative}
+.on{position:relative;z-index:2}
+
+/* ---- 1. ファーストビュー ---- */
+.hero{padding-top:calc(76px + env(safe-area-inset-top,0px));min-height:min(100svh,940px)}
+.hero .wrap{position:relative;padding-top:clamp(28px,6vw,72px)}
+.hero .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.hero h1{font-weight:700;line-height:1;letter-spacing:-.01em;margin:18px 0 0;position:relative;z-index:4}
+.hero h1 .l1{display:block;font-size:clamp(50px,14.6vw,150px)}
+.hero h1 .l2{display:block;font-size:clamp(74px,22vw,236px);margin-top:.04em;letter-spacing:-.03em}
+.hero h1 .l2 .na{letter-spacing:-.06em}
+.hero h1 .dot{display:inline-block;width:.26em;height:.26em;border-radius:50%;background:var(--sun);margin-left:.06em;vertical-align:baseline;box-shadow:0 0 0 .05em var(--paper)}
+.hero h1 .ch{display:inline-block;transform:translateY(.35em);opacity:0;transition:transform .9s cubic-bezier(.2,1.25,.4,1),opacity .5s}
+.ready .hero h1 .ch{transform:none;opacity:1}
+.hero .copy{max-width:80%}
+.hero .lead{margin-top:clamp(30px,3vw,34px);font-size:clamp(15px,1.5vw,18px);line-height:1.9;max-width:26em}
+.hero .go{margin-top:26px}
+.hero{display:flex;flex-direction:column}.hero .wrap{flex:1;width:100%}
+.hero .sheep{position:relative;z-index:3;margin:clamp(10px,4vw,30px) -2vw 0 auto;width:min(62vw,330px);transform:rotate(-6deg)}
+@media(min-width:900px){
+  .hero .copy{max-width:60%}
+  .hero .sheep{position:absolute;margin:0;right:-1vw;top:70px;width:min(40vw,540px)}
+  .hero .lead,.hero .go{margin-left:.4em}
+}
+
+/* ---- 2. 質問 ---- */
+.ask{padding:clamp(40px,8vw,120px) 0 clamp(120px,18vw,240px)}
+.q{max-width:min(74%,720px);margin-bottom:clamp(72px,12vw,150px)}
+.q:last-child{margin-bottom:0}
+.q.r{margin-left:auto;text-align:right}
+.q h2{font-weight:700;font-size:clamp(34px,8.6vw,96px);line-height:1.12;letter-spacing:-.02em}
+.q h2 .s{font-size:.62em}
+.q .a{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:6px 6px 6px 18px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px}
+.q .a i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.q .a svg{width:15px;height:15px;color:var(--ink)}
+.q p{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.8}
+.q.r p{margin-left:auto}
+.ask .map{position:absolute;z-index:2;width:min(34vw,250px);right:2vw;bottom:clamp(-30px,-2vw,0px);transform:rotate(7deg)}
+
+/* ---- 3. 攻略画面 ---- */
+.screen{background:var(--ink);color:var(--paper);border-radius:50% 50% 0 0/clamp(70px,12vw,220px) clamp(70px,12vw,220px) 0 0;margin-top:-40px;padding:clamp(90px,13vw,200px) 0 clamp(90px,10vw,150px)}
+.screen .lab{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--sun)}
+.screen h2{font-weight:700;font-size:clamp(32px,7.4vw,84px);line-height:1.14;letter-spacing:-.02em;margin-top:12px}
+.stage{display:grid;gap:clamp(36px,5vw,80px);margin-top:clamp(34px,5vw,70px)}
+@media(min-width:900px){.stage{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
+.phonewrap{justify-self:center;width:min(78vw,380px)}
+.phone{position:relative;aspect-ratio:390/780;border-radius:44px;border:10px solid #070b12;background:#120e0b;overflow:hidden;box-shadow:0 0 0 2px #2a3346,0 30px 60px #0007}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .45s}
+.phone img.show{opacity:1}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:20px}
+.tabs button{border:0;background:#ffffff12;color:#f7f4ecc4;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;transition:background .25s,color .25s}
+.tabs button[aria-selected="true"]{background:var(--sun);color:var(--ink)}
+.words{font-weight:700;font-size:clamp(26px,5.6vw,58px);line-height:1.28;letter-spacing:-.015em}
+.words a{display:inline;white-space:nowrap;transition:color .2s}
+.words a:hover{color:var(--sun)}
+.words .sep{display:inline-block;width:.26em;height:.26em;border-radius:50%;background:var(--sun);margin:0 .28em;vertical-align:.18em}
+.screen .note{margin-top:26px;font-size:14px;color:#f7f4ecb0;max-width:30em}
+.screen .go{margin-top:30px}
+
+/* ---- 4. 対応ゲーム ---- */
+.game{padding:clamp(90px,12vw,170px) 0 clamp(60px,8vw,110px)}
+.game .lab{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.gcard{display:grid;margin-top:18px;background:var(--sky);border-radius:28px;overflow:hidden}
+@media(min-width:900px){.gcard{grid-template-columns:1.2fr 1fr}}
+.gpic{position:relative;min-height:220px;background:#25353d}
+.gpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.gtxt{padding:clamp(26px,4vw,60px)}
+.gtxt h2{font-weight:700;font-size:clamp(40px,7vw,80px);line-height:1.05;letter-spacing:-.03em}
+.gtxt p{margin:16px 0 24px;font-size:14px;line-height:1.9}
+.credit{margin-top:12px;font-size:11px;color:var(--muted)}
+
+/* ---- 5. よくある質問 ---- */
+.faq{padding:clamp(40px,6vw,80px) 0 clamp(140px,16vw,220px)}
+.faq h2{font-weight:700;font-size:clamp(28px,4.4vw,48px);letter-spacing:-.02em}
+.faq .list{margin-top:18px;max-width:760px}
+.faq details{border-bottom:1.5px solid #171f2e22}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0;font-weight:700;font-size:16px;line-height:1.5}
+.faq summary b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);position:relative}
+.faq summary b::before,.faq summary b::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--paper);border-radius:2px;transition:transform .3s}
+.faq summary b::after{transform:rotate(90deg)}
+.faq details[open] summary b::after{transform:rotate(0)}
+.faq details p{padding:0 44px 20px 0;font-size:14px;color:var(--muted)}
+
+/* ---- 6. 最後 ---- */
+.end{background:var(--sun);border-radius:50% 50% 0 0/clamp(70px,12vw,220px) clamp(70px,12vw,220px) 0 0;padding:clamp(100px,13vw,190px) 0 0;overflow:hidden}
+.end .wrap{display:grid;gap:10px;align-items:end}
+@media(min-width:900px){.end .wrap{grid-template-columns:1.15fr .85fr}}
+.end h2{font-weight:700;line-height:1;letter-spacing:-.03em}
+.end h2 .l1{display:block;font-size:clamp(64px,17vw,190px)}
+.end h2 .l2{display:block;font-size:clamp(64px,17vw,190px)}
+.end .go{margin:30px 0 clamp(40px,6vw,90px)}
+.end .play{width:min(70vw,440px);justify-self:end;margin-bottom:-8%;transform:rotate(4deg)}
+footer{background:var(--ink);color:var(--paper);position:relative;z-index:2}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding-block:30px calc(30px + env(safe-area-inset-bottom,0px))}
+footer p{font-size:11.5px;color:#f7f4ecaa;line-height:1.7}
+footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
+
+@media(prefers-reduced-motion:reduce){
+  .hero h1 .ch{transform:none;opacity:1;transition:none}
+  .phone img{transition:none}
+}
+h1,h2,.words{font-family:var(--disp);font-weight:900}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./"><img src="img/mark.webp" alt="" width="38" height="38">まよナビ</a>
+    <a class="go" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+  </div>
+</header>
+
+<main id="main">
+  <svg class="road" aria-hidden="true"><path class="plan"/><path class="way"/></svg>
+  <div class="head" aria-hidden="true"><img src="img/mark.webp" alt=""></div>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker on">迷わないゲーム攻略</p>
+      <h1 aria-label="まよったら、まよナビ。">
+        <span class="l1" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="ch">っ</span><span class="ch">た</span><span class="ch">ら</span><span class="ch">、</span></span>
+        <span class="l2" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="na"><span class="ch">ナ</span><span class="ch">ビ</span></span><span class="dot" data-road-start></span></span>
+      </h1>
+      <div class="copy on" data-road=".9" data-road-pc=".62">
+      <p class="lead">ボスの倒し方、次の目的地、<span class="nb">アイテムの使い道。</span><br>遊びながら、<span class="nb">すぐ調べられる攻略サイトです。</span></p>
+      <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+      </div>
+      <img class="sheep" src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700">
+    </div>
+  </section>
+
+  <section class="ask" aria-label="まよナビでわかること">
+    <div class="wrap">
+      <div class="q on" data-road=".9" data-road-pc=".86">
+        <h2>次、<span class="nb">どこ行けば</span><span class="nb">いい？</span></h2>
+        <a class="a" href="../corekeeper/#story">次にやること<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        <p>ストーリーの順に、<span class="nb">次の目的地をひとつずつ。</span></p>
+      </div>
+      <div class="q r on" data-road=".1" data-road-pc=".14">
+        <h2>このボス、<br><span class="nb">どう倒す？</span></h2>
+        <a class="a" href="../corekeeper/#bosses">ボス図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        <p>出る場所、<span class="nb">準備するもの、戦い方。</span></p>
+      </div>
+      <div class="q on" data-road=".9" data-road-pc=".86">
+        <h2>これ、<br><span class="nb">何に使うの？</span></h2>
+        <a class="a" href="../corekeeper/#items">アイテム検索<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        <p>名前から、<span class="nb">手に入れ方と使い道を。</span></p>
+      </div>
+    </div>
+    <img class="map" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy">
+  </section>
+
+  <section class="screen" id="screen">
+    <div class="wrap">
+      <div class="on" data-road=".9" data-road-pc=".86"><p class="lab">攻略画面</p>
+      <h2>ゲームの横に、<br><span class="nb">開いておける。</span></h2></div>
+      <div class="stage">
+        <div class="phonewrap on" data-road=".97" data-road-pc=".97">
+          <div class="phone" role="img" aria-label="まよナビのコアキーパー攻略の画面">
+            <img class="show" src="img/ck_guide.webp" alt="" width="780" height="1560">
+            <img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy">
+            <img src="img/ck_bosses.webp" alt="" width="780" height="1560" loading="lazy">
+            <img src="img/ck_areas.webp" alt="" width="780" height="1560" loading="lazy">
+            <img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy">
+          </div>
+          <div class="tabs" role="tablist" aria-label="画面の切り替え">
+            <button role="tab" aria-selected="true">トップ</button><button role="tab" aria-selected="false">次にやること</button><button role="tab" aria-selected="false">ボス</button><button role="tab" aria-selected="false">マップ</button><button role="tab" aria-selected="false">料理</button>
+          </div>
+        </div>
+        <div class="on" data-road=".99" data-road-pc=".97">
+          <p class="words">
+            <a href="../corekeeper/#story">ストーリー<span class="sep"></span></a><a href="../corekeeper/#story">次にやること<span class="sep"></span></a><a href="../corekeeper/#bosses">ボス<span class="sep"></span></a><a href="../corekeeper/#mobs">モンスター<span class="sep"></span></a><a href="../corekeeper/#areas">ワールドマップ<span class="sep"></span></a><a href="../corekeeper/#items">アイテム<span class="sep"></span></a><a href="../corekeeper/#armor">防具<span class="sep"></span></a><a href="../corekeeper/#acc">アクセサリー<span class="sep"></span></a><a href="../corekeeper/#cook">料理<span class="sep"></span></a><a href="../corekeeper/#skills">スキル<span class="sep"></span></a><a href="../corekeeper/#ores">鉱石・素材<span class="sep"></span></a><a href="../corekeeper/#tips">小技</a>
+          </p>
+          <p class="note">スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも要りません。</span></p>
+          <a class="go sun" href="../corekeeper/">コアキーパー攻略を見る<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="game">
+    <div class="wrap">
+      <div class="on" data-road=".01" data-road-pc=".03"><p class="lab">対応しているゲーム</p>
+      <article class="gcard">
+        <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy"></div>
+        <div class="gtxt">
+          <h2>コア<br>キーパー</h2>
+          <p>地下を掘り進めて、<span class="nb">ボスを倒していくサンドボックス。</span><span class="nb">装備・料理・スキルまでまとめています。</span></p>
+          <a class="go" href="../corekeeper/">コアキーパー攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        </div>
+      </article>
+      <p class="credit">ゲーム画像の権利は各権利者に帰属します。&copy; Pugstorm / Fireshine Games</p></div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap on" data-road=".99" data-road-pc=".9">
+      <h2>よくある質問</h2>
+      <div class="list">
+        <details><summary>公式の攻略サイトですか？<b></b></summary><p>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</p></details>
+        <details><summary>お金はかかりますか？<b></b></summary><p>かかりません。登録やアプリのインストールも要りません。</p></details>
+        <details><summary>どのゲームに対応していますか？<b></b></summary><p>今はコアキーパーに対応しています。</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <div class="on" data-road-end>
+        <h2><span class="l1">迷わず、</span><span class="l2">遊ぼう。</span></h2>
+        <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+      </div>
+      <img class="play on" src="img/sheep-play.webp" alt="ゲームで遊ぶ羊" width="695" height="700" loading="lazy">
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="./"><img src="img/mark.webp" alt="" width="30" height="30">まよナビ</a>
+    <p>個人運営の非公式ゲーム攻略サイト<br>&copy; 2026 まよナビ</p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+const main=document.getElementById('main'),svg=main.querySelector('.road'),plan=svg.querySelector('.plan'),way=svg.querySelector('.way'),head=main.querySelector('.head');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=0,samples=[],y0=0,y1=0;
+
+// 道の通り道:タイトルの「。」から始まり、各ブロックの横を左右に振れながら最後の黄色い面に流れ込む
+function build(){
+  const mr=main.getBoundingClientRect(),W=mr.width,H=main.scrollHeight;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const pt=el=>{const r=el.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}};
+  const P=[pt(main.querySelector('[data-road-start]'))];
+  const pc=innerWidth>=900;
+  main.querySelectorAll('[data-road]').forEach(el=>{const r=el.getBoundingClientRect();const x=W*parseFloat(pc&&el.dataset.roadPc||el.dataset.road);
+    if(!r.height)return;P.push({x,y:r.top-mr.top-6,t:1},{x,y:r.bottom-mr.top+6})});
+  const e=main.querySelector('.end');const er=e.getBoundingClientRect();P.push({x:W*.5,y:er.top-mr.top+Math.min(er.height*.25,180)});
+  let d=`M${P[0].x} ${P[0].y}`;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.abs(a.x-b.x)<1){d+=` L${b.x} ${b.y}`;continue}const k=Math.max(30,(b.y-a.y)*.55);d+=` C${a.x} ${a.y+k} ${b.x} ${b.y-k} ${b.x} ${b.y}`}
+  plan.setAttribute('d',d);way.setAttribute('d',d);
+  L=way.getTotalLength();way.style.strokeDasharray=L;
+  samples=[];for(let s=0;s<=L;s+=12){const p=way.getPointAtLength(s);samples.push([s,p.x,p.y])}
+  y0=P[0].y;y1=P[P.length-1].y;update();
+}
+function update(){
+  if(!L)return;
+  const mt=main.getBoundingClientRect().top+scrollY;
+  const target=still?1e9:scrollY+innerHeight*.62-mt;
+  // 画面の6割の高さまで進んだ所まで道が伸びる(上へ戻ると縮む)
+  let s=0,x=samples[0][1],y=samples[0][2];
+  for(const q of samples){if(q[2]<=target||q[0]===0){if(q[2]<=target){s=q[0];x=q[1];y=q[2]}}else if(q[2]>target+200)break}
+  if(target>=y1){s=L;const p=samples[samples.length-1];x=p[1];y=p[2]}
+  way.style.strokeDashoffset=L-s;
+  head.style.transform=`translate(${x}px,${y}px)`;
+  head.style.opacity=s>4&&s<L-4?1:0;
+}
+let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
+let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
+addEventListener('resize',rebuild);document.addEventListener('fontsready',rebuild);addEventListener('load',build);
+if(window.ResizeObserver)new ResizeObserver(rebuild).observe(main);
+build();
+
+// タイトルの文字
+const chs=document.querySelectorAll('.hero h1 .ch');chs.forEach((c,i)=>c.style.transitionDelay=(i*55)+'ms');
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
+
+// 攻略画面の切り替え(見えている間だけ自動で進む。触ったら止める)
+const imgs=[...document.querySelectorAll('.phone img')],tabs=[...document.querySelectorAll('.tabs button')];
+let cur=0,timer=0,user=false;
+const show=i=>{cur=i;imgs.forEach((m,j)=>m.classList.toggle('show',j===i));tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i))};
+tabs.forEach((t,i)=>t.addEventListener('click',()=>{user=true;clearInterval(timer);show(i)}));
+if(!still&&window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(timer);if(e.isIntersecting&&!user)timer=setInterval(()=>show((cur+1)%imgs.length),2800)}),{threshold:.4}).observe(document.querySelector('.phone'));
+})();
+</script>
+</body>
+</html>
