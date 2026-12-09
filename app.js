@@ -479,7 +479,7 @@ function renderBuddy() {
     $("bEvo").textContent = YOKAI.length ? "図鑑から選ぶ" : "新しいキャラを準備中"; $("bEvoBar").style.width = "0%";
     if (!$("bubble").textContent) pickLine(); return;
   }
-  const outfit = (S.game.outfits && S.game.outfits.equipped) || {};
+  const outfit = {}; // 着せ替えはやめた
   $("bName").textContent = y.name; $("bRar").hidden = false; $("bRar").textContent = RARITY[y.rarity].name; $("bRar").className = "rar " + RARITY[y.rarity].cls;
   const ex = expOf(id), lv = lvOf(ex), nf = nextForm(id), ready = canEvolve(id);
   $("bLv").textContent = "Lv." + lv;
@@ -2566,12 +2566,12 @@ const canEvolve = id => { const nf = nextForm(id); return !!nf && !owned(nf.id) 
 
 /** 報酬の並び。yokai は進化前の子だけ（進化形は育てないと手に入らない） */
 const PASS = [
-  { k: "koban", n: 100 }, { k: "ticket", n: 30 }, { k: "yokai", id: "kogitsune" }, { k: "outfit", id: "hachimaki" }, { k: "roll", n: 1 },
-  { k: "koban", n: 150 }, { k: "ticket", n: 60 }, { k: "yokai", id: "mizuchi" }, { k: "outfit", id: "tango" }, { k: "roll", n: 2 },
-  { k: "koban", n: 200 }, { k: "ticket", n: 60 }, { k: "yokai", id: "tabineko" }, { k: "outfit", id: "gakubo" }, { k: "roll", n: 1 },
-  { k: "koban", n: 250 }, { k: "ticket", n: 90 }, { k: "yokai", id: "kooni" }, { k: "outfit", id: "omamori" }, { k: "roll", n: 2 },
-  { k: "koban", n: 300 }, { k: "ticket", n: 90 }, { k: "outfit", id: "kitsunemen" }, { k: "yokai", id: "karasu" }, { k: "roll", n: 2 },
-  { k: "koban", n: 400 }, { k: "ticket", n: 120 }, { k: "outfit", id: "crown" }, { k: "roll", n: 3 }, { k: "yokai", id: "gasha" }
+  { k: "koban", n: 100 }, { k: "ticket", n: 30 }, { k: "yokai", id: "kogitsune" }, { k: "koban", n: 100 }, { k: "roll", n: 1 },
+  { k: "koban", n: 150 }, { k: "ticket", n: 60 }, { k: "yokai", id: "mizuchi" }, { k: "koban", n: 100 }, { k: "roll", n: 2 },
+  { k: "koban", n: 200 }, { k: "ticket", n: 60 }, { k: "yokai", id: "tabineko" }, { k: "koban", n: 100 }, { k: "roll", n: 1 },
+  { k: "koban", n: 250 }, { k: "ticket", n: 90 }, { k: "yokai", id: "kooni" }, { k: "koban", n: 100 }, { k: "roll", n: 2 },
+  { k: "koban", n: 300 }, { k: "ticket", n: 90 }, { k: "koban", n: 100 }, { k: "yokai", id: "karasu" }, { k: "roll", n: 2 },
+  { k: "koban", n: 400 }, { k: "ticket", n: 120 }, { k: "koban", n: 100 }, { k: "roll", n: 3 }, { k: "yokai", id: "gasha" }
 ];
 /** 30段のあとは、20時間ごとに小判300 */
 const tierHours = t => t <= PASS.length ? t * PASS_STEP : PASS.length * PASS_STEP + (t - PASS.length) * 20;
@@ -5832,6 +5832,8 @@ const MISSIONS = MIS_DEF.flatMap(([cat, key, steps, name, unit, mul]) => steps.m
   id: key + "_" + n, cat, key, n, name: name(n), unit, koban: Math.round((10 + i * 15) * mul / 5) * 5
 })));
 const MIS_BY_ID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+// 着せ替えはやめたので、小物のミッションは画面に出さない（もらった小判は減らさない）
+const MIS_SHOWN = MISSIONS.filter(m => m.key !== "outfits");
 function misState() {
   if (misCache && Date.now() - misAt < 1500) return misCache;
   let st; misBusy = true; try { st = misStats(); } catch (e) { st = {}; } finally { misBusy = false; }
@@ -5874,9 +5876,9 @@ let misTab = "time", misOpen = false;
 function renderMissions() {
   const box = $("misList"); if (!box) return;
   const { st, done } = misState();
-  $("misSum").textContent = done.size + " / " + MISSIONS.length;
-  const chips = MIS_CAT.map(([id, nm]) => { const all = MISSIONS.filter(m => m.cat === id), n = all.filter(m => done.has(m.id)).length; return `<button type="button" data-mc="${id}" aria-pressed="${id === misTab}">${nm}<small>${n}/${all.length}</small></button>`; }).join("");
-  const list = MISSIONS.filter(m => m.cat === misTab);
+  $("misSum").textContent = done.size + " / " + MIS_SHOWN.length;
+  const chips = MIS_CAT.map(([id, nm]) => { const all = MIS_SHOWN.filter(m => m.cat === id), n = all.filter(m => done.has(m.id)).length; return `<button type="button" data-mc="${id}" aria-pressed="${id === misTab}">${nm}<small>${n}/${all.length}</small></button>`; }).join("");
+  const list = MIS_SHOWN.filter(m => m.cat === misTab);
   const keys = [...new Set(list.map(m => m.key))];
   const next = keys.map(k => list.find(m => m.key === k && !done.has(m.id))).filter(Boolean), got = list.filter(m => done.has(m.id));
   const row = m => { const v = st[m.key] || 0, ok = done.has(m.id), pct = clamp(100 * v / m.n, 0, 100);
@@ -6187,10 +6189,10 @@ function renderIjin() {
 function renderHomeMis() {
   const box = $("homeMis"); if (!box || typeof misState !== "function") return;
   const { st, done } = misState();
-  const keys = [...new Set(MISSIONS.map(m => m.key))];
-  const cand = keys.map(k => MISSIONS.find(m => m.key === k && !done.has(m.id))).filter(Boolean)
+  const keys = [...new Set(MIS_SHOWN.map(m => m.key))];
+  const cand = keys.map(k => MIS_SHOWN.find(m => m.key === k && !done.has(m.id))).filter(Boolean)
     .map(m => ({ m, r: Math.min(1, (st[m.key] || 0) / m.n) })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 2);
-  const list = cand.length ? cand : keys.map(k => MISSIONS.find(m => m.key === k && !done.has(m.id))).filter(Boolean).slice(0, 2).map(m => ({ m, r: 0 }));
+  const list = cand.length ? cand : keys.map(k => MIS_SHOWN.find(m => m.key === k && !done.has(m.id))).filter(Boolean).slice(0, 2).map(m => ({ m, r: 0 }));
   const h = `<div class="head"><div class="eyebrow">あと少しのミッション</div><button type="button" class="linkbtn" data-goto-mis="1">全部見る</button></div>` +
     list.map(({ m, r }) => `<div class="hm-row"><span class="sic sm c-gold"><svg><use href="#i-star"/></svg></span><div><b>${esc(m.name)}</b><div class="bar-p"><i style="width:${Math.round(r * 100)}%"></i></div></div><span class="mis-rw"><i class="koban"></i>${m.koban}</span></div>`).join("");
   if (box.dataset.v !== h) { box.innerHTML = h; box.dataset.v = h; }
@@ -6352,7 +6354,7 @@ function museData() {
     scores: (S.scores || []).map(s => ({ date: s.date, kind: s.kind, name: s.name, score: s.score, max: s.max })),
     fitness: { workouts_total: Object.keys(S.days).filter(fitOk).length, cardio_minutes_total: Object.keys(S.days).reduce((a, d) => a + cardioMin(d), 0), today_workout_done: fitOk(k),
       latest_weight_kg: lastW ? lastW.weight : null, latest_body_fat_pct: lastW && lastW.bf ? lastW.bf : null, body_fat_device: lastW ? lastW.bfSrc || null : null },
-    missions_almost: MISSIONS.filter(m => !done.has(m.id)).map(m => ({ m, r: (st[m.key] || 0) / m.n })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 5).map(x => ({ mission: x.m.name, progress: Math.round(x.r * 100) + "%" }))
+    missions_almost: MIS_SHOWN.filter(m => !done.has(m.id)).map(m => ({ m, r: (st[m.key] || 0) / m.n })).filter(x => x.r > 0).sort((a, b) => b.r - a.r).slice(0, 5).map(x => ({ mission: x.m.name, progress: Math.round(x.r * 100) + "%" }))
   };
 }
 function museText() {
