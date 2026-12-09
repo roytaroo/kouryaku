@@ -221,7 +221,8 @@ function saveUnit(id, ok, tot) {
 /* ---- 政経 演習（共通テスト形式の選択問題） ---- */
 let qz = null, qzUnit = "";
 function startQuiz() {
-  let pool = SQZ.filter(q => !qzUnit || q.unit === qzUnit);
+  const hid = (S.seikei.hide || {});
+  let pool = SQZ.filter(q => (!qzUnit || q.unit === qzUnit) && !hid[q.id]);
   if (!pool.length) { toast("問題が入っていない。"); return; }
   const st = (S.seikei.quiz || {});
   pool = pool.map(q => [q, Math.random() + ((st[q.id] || [0, 0])[0] ? 0.6 : 0)]).sort((a, b) => a[1] - b[1]).map(x => x[0]).slice(0, 10);
@@ -242,6 +243,7 @@ function renderQuiz() {
   for (let i = 1; i <= q.n; i++) { const cls = qz.picked == null ? "" : i === q.ans ? "right" : i === qz.picked ? "wrong" : ""; h += `<button type="button" class="${cls}" data-qc="${i}" style="text-align:center" ${qz.picked != null ? "disabled" : ""}>${"①②③④⑤⑥⑦⑧"[i - 1]}</button>`; }
   h += `</div>`;
   if (qz.picked != null) h += `<div class="mean" style="font-size:14px;font-weight:400"><b>正解 ${"①②③④⑤⑥⑦⑧"[q.ans - 1]}</b>　${esc(q.ex)}</div><button class="big-btn ink" type="button" data-qz="next">次へ</button>`;
+  h += `<button class="btn ghost" type="button" data-qz="hide" style="margin-top:8px;font-size:12px">図が無いと解けないので、もう出さない</button>`;
   box.innerHTML = h;
 }
 function pickQuiz(i) {
@@ -301,7 +303,7 @@ function bindLearn() {
   $("gqBox").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.gc) pickGQ(Number(b.dataset.gc)); else if (b.dataset.gq === "next") nextGQ(); else if (b.dataset.gq === "again") startGQ(gq.id); else if (b.dataset.gq === "end") { gq = null; renderGQ(); } };
   $("qzStart").onclick = () => { if (ready()) startQuiz(); };
   $("qzUnit").onchange = e => { qzUnit = e.target.value; };
-  $("quizBox").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.qc) pickQuiz(Number(b.dataset.qc)); else if (b.dataset.qz === "next") { qz.n++; qz.picked = null; renderQuiz(); } else if (b.dataset.qz === "again") startQuiz(); else if (b.dataset.qz === "end") { qz = null; renderQuiz(); } };
+  $("quizBox").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.qz === "hide") { const q = qz && qz.qs[qz.n]; if (!q) return; patchDoc("seikei", v => { v.hide = { ...(v.hide || {}), [q.id]: 1 }; }); toast("この問題はもう出しません"); sfx("tap"); qz.qs.splice(qz.n, 1); qz.picked = null; renderQuiz(); return; } if (b.dataset.qc) pickQuiz(Number(b.dataset.qc)); else if (b.dataset.qz === "next") { qz.n++; qz.picked = null; renderQuiz(); } else if (b.dataset.qz === "again") startQuiz(); else if (b.dataset.qz === "end") { qz = null; renderQuiz(); } };
   $("clozeBox").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.c) pickCloze(Number(b.dataset.c)); else if (b.dataset.cz === "next") { cz.n++; cz.picked = null; renderCloze(); } else if (b.dataset.cz === "again") startCloze(); else if (b.dataset.cz === "end") { cz = null; renderLearn(); } };
   for (const g of Object.keys(GRAMMAR)) {
     $("units-" + g).addEventListener("click", e => { const s = e.target.closest("button[data-gs]"); if (s) { if (ready()) startGQ(s.dataset.gs); return; } const b = e.target.closest("button[data-u]"); if (!b) return; openUnit = openUnit === b.dataset.u ? "" : b.dataset.u; renderGrammar(); const f = document.getElementById("uo-" + openUnit); if (f) f.focus(); });
