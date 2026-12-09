@@ -37,4 +37,7 @@
 - ミッションのポップアップ：クラウドの S.game.mis に無いものだけ出す形に直した（毎回全部出る不具合）。**実機で確認待ち**。
 - 英単語の出し直し：3〜6語あと → 時間で出す形に変更（間違い→1分後、そこで即答→5分後、遅い正解→2分後）。日をまたぐ復習（Anki式）はだいきが不要と言った。
 - 2026-12-09 に環境が新しくなり `minecraft/private` が無い。プログラムだけの変更は「コードだけ反映」で出せる：gh-pages の app.js を build.JS の順に連結したものに差し替え、index.html と sw.js の ver の数字を新しい数字に置換して push（data.enc と音声はそのまま）。データを作り直すときはだいきにファイルを送ってもらう。
+- **スクショモード**（`site/js/shot.js`）：ヘッダーの「FLASH PASS」を1.2秒長押しでオン。保存を全部止めて、画面だけ見せる用の数字にする（共通テストだけ、6/10時間、12日連続、ノルマ3/5、60日分の記録、成績）。もう一度長押しで再読み込みして元に戻る。**スクショが終わったら shot.js を build.py の JS 一覧から消してファイルも消す**。
+- コードだけ反映する道具：`python3 site/tools/deploy_code.py <gh-pagesのworktree>`（app.js・index.html・sw.js を作り直す）→ commit・push。
+- 見た目の確認：`python3 site/build.py --no-words` → Playwright で minecraft/private/site_out/index.html を開く（データなしで画面は出る。shotOn() でそれっぽい数字になる）。
 - 頼まれたら：裏で止まる場合の長い mp3 方式、偉人の写真が足りない4人（野口英世、ヘレン・ケラー、フランクリン、上杉鷹山）。

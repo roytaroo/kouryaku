@@ -124,7 +124,8 @@
 <!-- ===== タイマー ===== -->
 <section class="view" id="v-timer" hidden>
   <div class="card">
-    <div class="head"><div><div class="eyebrow">ポモドーロ</div><h2>集中タイマー</h2></div><span class="note" id="timerToday"></span></div>
+    <div class="head"><div><div class="eyebrow">ポモドーロ</div><h2>集中タイマー</h2></div></div>
+    <div class="tgoal"><div class="tgoal-top"><span>今日の合計</span><b class="num" id="timerToday"></b></div><div class="bar-p"><i id="timerBar"></i></div></div>
     <div class="chips" id="presetChips"><button type="button" data-p="25-5">25分＋5分</button><button type="button" data-p="50-10">50分＋10分</button><button type="button" data-p="90-15">90分＋15分</button></div>
     <div class="chips" id="subjChips"><button type="button" data-s="en">英語</button><button type="button" data-s="ja">国語</button><button type="button" data-s="se">政経</button></div>
     <div class="ring" id="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="var(--surface2)" stroke-width="6"/><circle id="ringArc" cx="50" cy="50" r="46" fill="none" stroke="var(--lantern)" stroke-width="6" stroke-linecap="round"/></svg>
@@ -132,7 +133,6 @@
     <div class="pair"><button class="big-btn" type="button" id="tStart">はじめる</button><button class="big-btn ink" type="button" id="tPause" hidden>一時停止</button><button class="big-btn ng" type="button" id="tStop" hidden style="background:var(--surface2);color:var(--ink);border:1px solid var(--line)">終了して記録</button></div>
     <div id="breakBox" hidden style="display:grid;gap:6px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--good) 10%,var(--surface2))">
       <div class="eyebrow" style="text-align:center">休憩のことば</div><div class="quote-break" id="breakQuote"></div><div class="note" id="breakBy" style="text-align:center"></div></div>
-    <div class="note" id="pomoCount"></div>
   </div>
   <div class="card"><div class="eyebrow">今日の科目別</div><div class="subjbars" id="subjBars"></div></div>
 </section>
@@ -147,12 +147,10 @@
       <div class="bar-p"><i id="wBar"></i></div>
       <div class="note" id="wProg"></div>
       <button class="big-btn" type="button" id="wGo">始める</button>
-      <p class="note" style="margin:0" id="wRule"></p>
-      <div class="blocks" id="wBlocks" role="listbox" aria-label="ブロック"></div>
-      <button class="btn sweep-btn" type="button" data-sweep="1">総ざらい（未定着の語・1語2秒）</button>
-      <div class="quickrow" id="quickRow"><span>すきま時間</span><button type="button" data-qm="1">1分</button><button type="button" data-qm="3">3分</button><button type="button" data-qm="5">5分</button></div>
-      <button class="btn" type="button" id="wWeak">苦手だけ復習</button>
-      <div class="note" id="wStats"></div>
+      <p class="note" style="margin:0" id="wRule" hidden></p>
+      <div class="modes" id="quickRow"><button type="button" class="mode" data-sweep="1">総ざらい</button><button type="button" class="mode" id="wWeak">苦手</button><button type="button" class="mode" data-qm="1">1分</button><button type="button" class="mode" data-qm="3">3分</button><button type="button" class="mode" data-qm="5">5分</button></div>
+      <details class="fold blockfold"><summary><span>ブロックを選ぶ</span><span class="note" id="wStats"></span></summary>
+      <div class="blocks" id="wBlocks" role="listbox" aria-label="ブロック"></div></details>
     </div>
     <div class="card flash" id="flash" hidden></div>
   </div>
@@ -168,17 +166,17 @@
   <div id="lt-grammar" class="view" hidden>
     <div class="card flash" id="gqBox" hidden></div>
     <div class="card kjcard" id="rushBox" hidden></div>
-    <div class="card kjcard" hidden><div class="head"><div><div class="eyebrow">国語</div><h2>漢字ドリル</h2></div><span class="note" id="gsum-kj"></span></div>
-      <p class="note" style="margin:0">書き取り・同音異義語・読み</p><ul class="units" id="units-kj"></ul></div>
-    <div class="card gcard"><div class="head"><div><div class="eyebrow">英語</div><h2>英熟語</h2></div><span class="note" id="gsum-id"></span></div>
-      <p class="note" style="margin:0">頻出熟語の空所補充・12単元</p><ul class="units" id="units-id"></ul></div>
-    <div class="card gcard"><div class="head"><div><div class="eyebrow">古文</div><h2>助動詞（全部）</h2></div><span class="note" id="gsum-kb"></span></div>
-      <p class="note" style="margin:0">意味・接続・識別</p><ul class="units" id="units-kb"></ul></div>
-    <div class="card gcard"><div class="head"><div><div class="eyebrow">古文</div><h2>品詞（動詞・形容詞・助詞・敬語・副詞）</h2></div><span class="note" id="gsum-kh"></span></div>
-      <p class="note" style="margin:0">活用・係り結び・助詞・敬語・呼応の副詞</p><ul class="units" id="units-kh"></ul></div>
-    <div class="card gcard"><div class="head"><div><div class="eyebrow">スタサプ</div><h2>中学文法</h2></div><span class="note" id="gsum-jh"></span></div>
-      <p class="note" style="margin:0">授業のあとに確認問題8問。8割で合格</p><ul class="units" id="units-jh"></ul></div>
-    <div class="card gcard"><div class="head"><div><div class="eyebrow">スタサプ</div><h2>ハイレベル英文法</h2></div><span class="note" id="gsum-hl"></span></div><ul class="units" id="units-hl"></ul></div>
+    <details class="card fold kjcard" hidden open><summary class="head"><div><div class="eyebrow">国語</div><h2>漢字ドリル</h2></div><span class="note" id="gsum-kj"></span></summary>
+      <p class="note" style="margin:0">書き取り・同音異義語・読み</p><ul class="units" id="units-kj"></ul></details>
+    <details class="card fold gcard"><summary class="head"><div><div class="eyebrow">英語</div><h2>英熟語</h2></div><span class="note" id="gsum-id"></span></summary>
+      <p class="note" style="margin:0">頻出熟語の空所補充・12単元</p><ul class="units" id="units-id"></ul></details>
+    <details class="card fold gcard"><summary class="head"><div><div class="eyebrow">古文</div><h2>助動詞（全部）</h2></div><span class="note" id="gsum-kb"></span></summary>
+      <p class="note" style="margin:0">意味・接続・識別</p><ul class="units" id="units-kb"></ul></details>
+    <details class="card fold gcard"><summary class="head"><div><div class="eyebrow">古文</div><h2>品詞・敬語</h2></div><span class="note" id="gsum-kh"></span></summary>
+      <p class="note" style="margin:0">活用・係り結び・助詞・敬語・呼応の副詞</p><ul class="units" id="units-kh"></ul></details>
+    <details class="card fold gcard"><summary class="head"><div><div class="eyebrow">スタサプ</div><h2>中学文法</h2></div><span class="note" id="gsum-jh"></span></summary>
+      <p class="note" style="margin:0">授業のあとに確認問題8問。8割で合格</p><ul class="units" id="units-jh"></ul></details>
+    <details class="card fold gcard"><summary class="head"><div><div class="eyebrow">スタサプ</div><h2>ハイレベル英文法</h2></div><span class="note" id="gsum-hl"></span></summary><ul class="units" id="units-hl"></ul></details>
   </div>
   <div id="lt-listen" class="view" hidden><div class="card" id="listenBox"></div>
     <details class="card fold"><summary class="head"><div><div class="eyebrow">聞き流し</div><h2>設定</h2></div></summary>

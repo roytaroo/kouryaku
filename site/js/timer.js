@@ -99,8 +99,9 @@ function renderTimer() {
   if (t.running && !t.phase) sub.en = (sub.en || 0) + timerRunMin();
   const max = Math.max(60, ...Object.values(sub).map(Number));
   $("subjBars").innerHTML = Object.entries(SUBJ).map(([s, n]) => `<div><span>${n}</span><div class="bar-p"><i style="width:${100 * (sub[s] || 0) / max}%"></i></div><span class="num dot">${hrs(sub[s] || 0)}h</span></div>`).join("");
-  $("pomoCount").textContent = "今日 " + (d.pomos || 0) + "セット";
-  $("timerToday").textContent = "今日の合計 " + hrs(minOf(k)) + "h / 目標 " + trimH(targetFor(modeOf(k))) + "h";
+  const tg = targetFor(modeOf(k)), done = minOf(k);
+  $("timerToday").textContent = hrs(minOf(k)) + " / " + trimH(tg) + "h";
+  $("timerBar").style.width = Math.min(100, tg ? 100 * done / tg : 0) + "%"; $("timerBar").classList.toggle("ok", done >= tg);
 }
 function bindTimer() {
   $("subjChips").onclick = e => { const b = e.target.closest("button"); if (b && !b.disabled) { tSubj = b.dataset.s; renderTimer(); } };
