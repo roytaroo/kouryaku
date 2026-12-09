@@ -52,7 +52,7 @@ function renderHomeMis() {
 }
 
 /* ---- 小判の内訳（右上の小判を押す） ---- */
-const SPEND_JA = { gacha: "ガチャ", outfit: "着せ替え", pass: "百鬼の道", bonus: "ボーナス", game: "ゲーム券", video: "動画券" };
+const SPEND_JA = { gacha: "ガチャ", outfit: "着せ替え", pass: "百鬼の道", bonus: "ボーナス", game: "ゲーム券", video: "動画券", card: "カードの塔" };
 function openCoinSheet() {
   const e = econ(), sp = {};
   for (const x of S.game.spend || []) sp[x.kind || "other"] = (sp[x.kind || "other"] || 0) + (x.cost || 0);

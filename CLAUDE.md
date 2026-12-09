@@ -40,4 +40,5 @@
 - **スクショモード**（`site/js/shot.js`）：ヘッダーの「FLASH PASS」を1.2秒長押しでオン。保存を全部止めて、画面だけ見せる用の数字にする（共通テストだけ、6/10時間、12日連続、ノルマ3/5、60日分の記録、成績）。もう一度長押しで再読み込みして元に戻る。**スクショが終わったら shot.js を build.py の JS 一覧から消してファイルも消す**。
 - コードだけ反映する道具：`python3 site/tools/deploy_code.py <gh-pagesのworktree>`（app.js・index.html・sw.js を作り直す）→ commit・push。
 - 見た目の確認：`python3 site/build.py --no-words` → Playwright で minecraft/private/site_out/index.html を開く（データなしで画面は出る。shotOn() でそれっぽい数字になる）。
+- **カードの塔**（`site/js/deck.js`、冒険タブの「カード」）：ローグライクのカードバトル。15階、2択で進む（戦い・強敵・休む・祠）、最後に塔の主。カード29種（最初のデッキ3種＋買える26種、150/300/600小判）。戦いの報酬は「小判で買ったカード」の中からだけ出る。体力強化（最大HP+5、100×Lv小判、10段階）。敵は冒険の110体（名前は日本語の DK_MON_JA）。手札操作・演出・効果音はメガポケ（roytaroo/megapoke）から移植。挑戦中のデータは端末の localStorage `kr-dk-run`、所持カード・記録は S.game.dk、支払いは spend kind "card"。塔の中で小判は増えない。
 - 頼まれたら：裏で止まる場合の長い mp3 方式、偉人の写真が足りない4人（野口英世、ヘレン・ケラー、フランクリン、上杉鷹山）。

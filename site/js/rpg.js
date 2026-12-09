@@ -98,8 +98,8 @@ function rpgGloss(found) { return rpgJa && found.length ? `<div class="rpg-gloss
 function renderRPG() {
   const box = $("rpgBox"); if (!box) return;
   const st = rpgResolve(rpgState());
-  const tabs = `<div class="rpg-modes" role="tablist">${[["story", "冒険"], ["explore", "探索"], ["dex", "図鑑"]].map(([k, l]) => `<button type="button" data-r="mode" data-k="${k}" aria-pressed="${rpgMode === k}">${l}</button>`).join("")}</div>`;
-  let h = tabs + (rpgMode === "explore" ? rpgExploreHtml(st) : rpgMode === "dex" ? rpgDexHtml(st) : rpgMode === "novel" ? rpgStoryHtml(st) : rpgGameHtml(st));
+  const tabs = `<div class="rpg-modes" role="tablist">${[["story", "冒険"], ["explore", "探索"], ["card", "カード"], ["dex", "図鑑"]].map(([k, l]) => `<button type="button" data-r="mode" data-k="${k}" aria-pressed="${rpgMode === k}">${l}</button>`).join("")}</div>`;
+  let h = tabs + (rpgMode === "card" ? dkLobbyHtml() : rpgMode === "explore" ? rpgExploreHtml(st) : rpgMode === "dex" ? rpgDexHtml(st) : rpgMode === "novel" ? rpgStoryHtml(st) : rpgGameHtml(st));
   if (box.dataset.v !== h) {
     box.innerHTML = h; box.dataset.v = h;
     // 答えたあとは、結果と「次へ」が下のタブに隠れないように少しスクロール
