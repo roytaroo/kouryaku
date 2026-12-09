@@ -14,18 +14,19 @@
 </script>
 <style>
 :root{
-  --ink:#171f2e;--ink2:#0e1420;--sun:#ffc538;--sun2:#e9a700;--paper:#f7f4ec;--sky:#cee6ed;
-  --muted:#5b6170;
+  --ink:#171f2e;--sun:#ffc538;--paper:#f7f4ec;--sky:#cee6ed;--muted:#535a68;
   --disp:"vdl-v7marugothic","fot-tsukuardgothic-std","Hiragino Maru Gothic ProN",sans-serif;
---font:"fot-tsukuardgothic-std","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  --font:"fot-tsukuardgothic-std","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
   --pad:clamp(20px,5.4vw,80px);
-  --road:clamp(34px,8.6vw,104px);
+  --road:clamp(22px,5.4vw,84px);
+  --gut:clamp(46px,9.6vw,150px);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:400;font-size:15px;line-height:1.85;font-feature-settings:"palt" 1;overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:400;font-size:16px;line-height:1.85;font-feature-settings:"palt" 1}
 h1,h2,h3,p{margin:0}
+h1,h2,h3,.words,.num{font-family:var(--disp);font-weight:900}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%;height:auto}
 button,summary{font:inherit;color:inherit;cursor:pointer}
@@ -33,132 +34,144 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 :focus-visible{outline:3px solid #2d86ad;outline-offset:4px;border-radius:6px}
 .nb{display:inline-block}
 .wrap{width:min(100%,1240px);margin-inline:auto;padding-inline:var(--pad)}
-.b{font-weight:700}
+.lab{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 
-/* ---- ボタン ---- */
-.go{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:8px 8px 8px 24px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px;letter-spacing:.02em;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+/* ボタン */
+.go{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:8px 8px 8px 24px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;letter-spacing:.02em;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .go i{width:40px;height:40px;border-radius:50%;background:var(--sun);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .go i svg{width:18px;height:18px;color:var(--ink)}
 .go:hover{transform:translateY(-2px)}.go:hover i{transform:translateX(3px)}
 .go.sun{background:var(--sun);color:var(--ink)}.go.sun i{background:var(--ink)}.go.sun i svg{color:var(--sun)}
+.go.sm{min-height:46px;font-size:14px;padding:5px 5px 5px 18px;gap:10px}.go.sm i{width:36px;height:36px}
 
-/* ---- ヘッダー(追従しない) ---- */
+/* スマホの枠 */
+.ph{position:relative;aspect-ratio:390/700;border-radius:32px;border:8px solid #070b12;background:#120e0b;overflow:hidden;box-shadow:0 0 0 2px #2a3346,0 24px 50px #171f2e44}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+
+/* ヘッダー(追従しない) */
 .top{position:absolute;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;letter-spacing:.01em}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px}
 .logo img{width:38px;height:38px}
-.top .go{min-height:44px;font-size:13px;padding:5px 5px 5px 16px;gap:10px}
-.top .go i{width:34px;height:34px}
 
-/* ---- 道 ---- */
+/* 道(各ブロックの片側に空けた通り道を通る) */
 main{position:relative}
 .road{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;overflow:visible}
-.road .plan{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:1 11;stroke-linecap:round;opacity:.28}
-.road .way{fill:none;stroke:var(--sun);stroke-width:var(--road);stroke-linecap:round;stroke-linejoin:round}
-.head{position:absolute;left:0;top:0;z-index:3;width:calc(var(--road) + 26px);height:calc(var(--road) + 26px);margin:calc((var(--road) + 26px)/-2) 0 0 calc((var(--road) + 26px)/-2);pointer-events:none;will-change:transform}
-.head img{width:100%;height:100%;filter:drop-shadow(0 4px 0 #171f2e22)}
+.road path{fill:none;stroke:var(--sun);stroke-width:var(--road);stroke-linecap:round;stroke-linejoin:round}
+.head{position:absolute;left:0;top:0;z-index:3;--s:calc(var(--road) + 18px);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);pointer-events:none;will-change:transform;transition:opacity .2s}
+.head img{width:100%;height:100%}
+.lane-r{padding-right:var(--gut)}
+.lane-l{padding-left:var(--gut)}
 section{position:relative}
 .on{position:relative;z-index:2}
 
-/* ---- 1. ファーストビュー ---- */
-.hero{padding-top:calc(76px + env(safe-area-inset-top,0px));min-height:min(100svh,940px)}
-.hero .wrap{position:relative;padding-top:clamp(28px,6vw,72px)}
-.hero .kicker{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.hero h1{font-weight:700;line-height:1;letter-spacing:-.01em;margin:18px 0 0;position:relative;z-index:4}
-.hero h1 .l1{display:block;font-size:clamp(50px,14.6vw,150px)}
-.hero h1 .l2{display:block;font-size:clamp(74px,22vw,236px);margin-top:.04em;letter-spacing:-.03em}
+/* 1. ファーストビュー */
+.hero{padding-top:calc(76px + env(safe-area-inset-top,0px));display:flex;flex-direction:column}
+.hero .wrap{position:relative;padding-top:clamp(28px,6vw,72px);flex:1;width:100%}
+.hero h1{line-height:1;letter-spacing:-.01em;margin:16px 0 0;position:relative;z-index:4}
+.hero h1 .l1{display:block;font-size:clamp(46px,13.4vw,140px)}
+.hero h1 .l2{display:block;font-size:clamp(68px,20vw,216px);margin-top:.04em;letter-spacing:-.03em}
 .hero h1 .l2 .na{letter-spacing:-.06em}
-.hero h1 .dot{display:inline-block;width:.26em;height:.26em;border-radius:50%;background:var(--sun);margin-left:.06em;vertical-align:baseline;box-shadow:0 0 0 .05em var(--paper)}
+.hero h1 .dot{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:var(--sun);margin-left:.06em}
 .hero h1 .ch{display:inline-block;transform:translateY(.35em);opacity:0;transition:transform .9s cubic-bezier(.2,1.25,.4,1),opacity .5s}
 .ready .hero h1 .ch{transform:none;opacity:1}
-.hero .copy{max-width:80%}
-.hero .lead{margin-top:clamp(30px,3vw,34px);font-size:clamp(15px,1.5vw,18px);line-height:1.9;max-width:26em}
+.hero .lead{margin-top:clamp(26px,3vw,36px);font-size:clamp(16px,1.6vw,20px);line-height:1.9;font-weight:700}
 .hero .go{margin-top:26px}
-.hero{display:flex;flex-direction:column}.hero .wrap{flex:1;width:100%}
-.hero .sheep{position:relative;z-index:3;margin:clamp(10px,4vw,30px) -2vw 0 auto;width:min(62vw,330px);transform:rotate(-6deg)}
+.hero .sheep{position:relative;z-index:3;margin:20px auto 0 -3vw;width:min(60vw,320px);transform:rotate(-6deg)}
 @media(min-width:900px){
-  .hero .copy{max-width:60%}
-  .hero .sheep{position:absolute;margin:0;right:-1vw;top:70px;width:min(40vw,540px)}
-  .hero .lead,.hero .go{margin-left:.4em}
+  .hero .copy{max-width:62%}
+  .hero .sheep{position:absolute;margin:0;right:-1vw;top:60px;width:min(38vw,520px)}
 }
 
-/* ---- 2. 質問 ---- */
-.ask{padding:clamp(40px,8vw,120px) 0 clamp(120px,18vw,240px)}
-.q{max-width:min(74%,720px);margin-bottom:clamp(72px,12vw,150px)}
+/* 2. 質問と答えの画面 */
+.ask{padding:clamp(60px,9vw,130px) 0 clamp(110px,14vw,200px)}
+.q{display:grid;gap:22px;margin-bottom:clamp(80px,11vw,150px)}
 .q:last-child{margin-bottom:0}
-.q.r{margin-left:auto;text-align:right}
-.q h2{font-weight:700;font-size:clamp(34px,8.6vw,96px);line-height:1.12;letter-spacing:-.02em}
-.q h2 .s{font-size:.62em}
-.q .a{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:6px 6px 6px 18px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px}
-.q .a i{width:30px;height:30px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.q h2{font-size:clamp(30px,7.6vw,78px);line-height:1.14;letter-spacing:-.02em}
+.q .a{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:6px 6px 6px 18px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px}
+.q .a i{width:32px;height:32px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
 .q .a svg{width:15px;height:15px;color:var(--ink)}
-.q p{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.8}
-.q.r p{margin-left:auto}
-.ask .map{position:absolute;z-index:2;width:min(34vw,250px);right:2vw;bottom:clamp(-30px,-2vw,0px);transform:rotate(7deg)}
+.q p{margin-top:14px;font-size:16px;line-height:1.85}
+.q .ph{width:min(56vw,270px)}
+.q.r .qt{text-align:right}.q.r .ph{justify-self:end}
+@media(min-width:900px){
+  .q{grid-template-columns:minmax(0,1fr) 270px;align-items:center;gap:56px}
+  .q.r{grid-template-columns:270px minmax(0,1fr)}
+  .q.r .qt{order:2;text-align:left}.q.r .ph{order:1}
+}
 
-/* ---- 3. 攻略画面 ---- */
-.screen{background:var(--ink);color:var(--paper);border-radius:50% 50% 0 0/clamp(70px,12vw,220px) clamp(70px,12vw,220px) 0 0;margin-top:-40px;padding:clamp(90px,13vw,200px) 0 clamp(90px,10vw,150px)}
-.screen .lab{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--sun)}
-.screen h2{font-weight:700;font-size:clamp(32px,7.4vw,84px);line-height:1.14;letter-spacing:-.02em;margin-top:12px}
-.stage{display:grid;gap:clamp(36px,5vw,80px);margin-top:clamp(34px,5vw,70px)}
-@media(min-width:900px){.stage{grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}}
-.phonewrap{justify-self:center;width:min(78vw,380px)}
-.phone{position:relative;aspect-ratio:390/780;border-radius:44px;border:10px solid #070b12;background:#120e0b;overflow:hidden;box-shadow:0 0 0 2px #2a3346,0 30px 60px #0007}
-.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .45s}
-.phone img.show{opacity:1}
+/* 3. 攻略画面 */
+.screen{background:var(--ink);color:var(--paper);border-radius:50% 50% 0 0/clamp(60px,11vw,200px) clamp(60px,11vw,200px) 0 0;padding:clamp(90px,13vw,190px) 0 clamp(90px,10vw,150px)}
+.screen .lab{color:var(--sun)}
+.screen h2{font-size:clamp(30px,6.6vw,76px);line-height:1.16;letter-spacing:-.02em;margin-top:12px}
+.stage{display:grid;gap:clamp(40px,5vw,72px);margin-top:clamp(36px,5vw,70px)}
+@media(min-width:900px){.stage{grid-template-columns:340px minmax(0,1fr);align-items:center}}
+.phonewrap{justify-self:center;width:min(70vw,340px)}
+.phonewrap .ph{aspect-ratio:390/780;box-shadow:0 0 0 2px #2a3346,0 30px 60px #0007}
+.phonewrap .ph img{opacity:0;transition:opacity .45s}
+.phonewrap .ph img.show{opacity:1}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:20px}
-.tabs button{border:0;background:#ffffff12;color:#f7f4ecc4;border-radius:99px;padding:7px 14px;font-size:13px;font-weight:700;transition:background .25s,color .25s}
+.tabs button{border:0;background:#ffffff14;color:#f7f4ecd0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;transition:background .25s,color .25s}
 .tabs button[aria-selected="true"]{background:var(--sun);color:var(--ink)}
-.words{font-weight:700;font-size:clamp(26px,5.6vw,58px);line-height:1.28;letter-spacing:-.015em}
-.words a{display:inline;white-space:nowrap;transition:color .2s}
+.feats{display:grid;gap:30px}
+@media(min-width:620px){.feats{grid-template-columns:1fr 1fr;gap:40px 36px}}
+.feat .num{display:block;color:var(--sun);font-size:15px;letter-spacing:.06em}
+.feat h3{font-size:clamp(22px,2.4vw,28px);line-height:1.3;margin-top:6px}
+.feat p{margin-top:8px;font-size:15px;line-height:1.85;color:#f7f4ecc8}
+.index{margin-top:clamp(70px,9vw,120px)}
+.words{font-size:clamp(22px,4.2vw,44px);line-height:1.4;letter-spacing:-.01em;margin-top:14px}
+.words a{white-space:nowrap;transition:color .2s}
 .words a:hover{color:var(--sun)}
-.words .sep{display:inline-block;width:.26em;height:.26em;border-radius:50%;background:var(--sun);margin:0 .28em;vertical-align:.18em}
-.screen .note{margin-top:26px;font-size:14px;color:#f7f4ecb0;max-width:30em}
-.screen .go{margin-top:30px}
+.words .sep{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:var(--sun);margin:0 .3em;vertical-align:.2em}
+.screen .note{margin-top:24px;font-size:15px;color:#f7f4ecc0}
+.screen .go{margin-top:28px}
 
-/* ---- 4. 対応ゲーム ---- */
-.game{padding:clamp(90px,12vw,170px) 0 clamp(60px,8vw,110px)}
-.game .lab{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.gcard{display:grid;margin-top:18px;background:var(--sky);border-radius:28px;overflow:hidden}
-@media(min-width:900px){.gcard{grid-template-columns:1.2fr 1fr}}
-.gpic{position:relative;min-height:220px;background:#25353d}
-.gpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-.gtxt{padding:clamp(26px,4vw,60px)}
-.gtxt h2{font-weight:700;font-size:clamp(40px,7vw,80px);line-height:1.05;letter-spacing:-.03em}
-.gtxt p{margin:16px 0 24px;font-size:14px;line-height:1.9}
-.credit{margin-top:12px;font-size:11px;color:var(--muted)}
+/* 4. 対応ゲーム */
+.games{padding:clamp(90px,12vw,160px) 0 clamp(60px,8vw,110px)}
+.games h2{font-size:clamp(30px,5vw,56px);letter-spacing:-.02em;margin-top:8px}
+.glist{display:grid;gap:28px;margin-top:30px}
+@media(min-width:900px){.glist{grid-template-columns:1fr 1fr}}
+.gcard{background:var(--sky);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
+.gpic{position:relative;aspect-ratio:16/9;background:#25353d}
+.gpic>img{width:100%;height:100%;object-fit:cover}
+.gpic .ph{position:absolute;right:18px;bottom:-60px;width:min(30%,140px);border-width:6px;border-radius:22px;z-index:2}
+.gtxt{padding:24px clamp(22px,3vw,36px) 30px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.gtxt h3{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;max-width:calc(100% - min(30%,140px) - 10px)}
+.gtxt p{margin:14px 0 16px;font-size:15px;line-height:1.85}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.chips li{background:#ffffffa8;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
+.gtxt .go{margin-top:auto}
+.credit{margin-top:14px;font-size:12px;color:var(--muted)}
 
-/* ---- 5. よくある質問 ---- */
+/* 5. よくある質問 */
 .faq{padding:clamp(40px,6vw,80px) 0 clamp(140px,16vw,220px)}
-.faq h2{font-weight:700;font-size:clamp(28px,4.4vw,48px);letter-spacing:-.02em}
-.faq .list{margin-top:18px;max-width:760px}
+.faq h2{font-size:clamp(30px,5vw,56px);letter-spacing:-.02em}
+.faq .list{margin-top:18px;max-width:780px}
 .faq details{border-bottom:1.5px solid #171f2e22}
-.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 0;font-weight:700;font-size:16px;line-height:1.5}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 0;font-weight:700;font-size:17px;line-height:1.5}
 .faq summary b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);position:relative}
 .faq summary b::before,.faq summary b::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--paper);border-radius:2px;transition:transform .3s}
 .faq summary b::after{transform:rotate(90deg)}
 .faq details[open] summary b::after{transform:rotate(0)}
-.faq details p{padding:0 44px 20px 0;font-size:14px;color:var(--muted)}
+.faq details p{padding:0 44px 22px 0;font-size:15px;color:var(--muted)}
 
-/* ---- 6. 最後 ---- */
-.end{background:var(--sun);border-radius:50% 50% 0 0/clamp(70px,12vw,220px) clamp(70px,12vw,220px) 0 0;padding:clamp(100px,13vw,190px) 0 0;overflow:hidden}
+/* 6. 最後 */
+.end{background:var(--sun);border-radius:50% 50% 0 0/clamp(60px,11vw,200px) clamp(60px,11vw,200px) 0 0;padding:clamp(100px,13vw,190px) 0 0;overflow:hidden}
 .end .wrap{display:grid;gap:10px;align-items:end}
-@media(min-width:900px){.end .wrap{grid-template-columns:1.15fr .85fr}}
-.end h2{font-weight:700;line-height:1;letter-spacing:-.03em}
-.end h2 .l1{display:block;font-size:clamp(64px,17vw,190px)}
-.end h2 .l2{display:block;font-size:clamp(64px,17vw,190px)}
+@media(min-width:1200px){.end .wrap{grid-template-columns:minmax(0,1fr) auto}}
+.end h2{line-height:1.02;letter-spacing:-.03em;font-size:clamp(60px,16vw,150px)}
+.end h2 span{display:block;white-space:nowrap}
 .end .go{margin:30px 0 clamp(40px,6vw,90px)}
-.end .play{width:min(70vw,440px);justify-self:end;margin-bottom:-8%;transform:rotate(4deg)}
+.end .play{width:min(66vw,400px);justify-self:end;margin-bottom:-8%;transform:rotate(4deg)}
 footer{background:var(--ink);color:var(--paper);position:relative;z-index:2}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding-block:30px calc(30px + env(safe-area-inset-bottom,0px))}
-footer p{font-size:11.5px;color:#f7f4ecaa;line-height:1.7}
+footer p{font-size:12px;color:#f7f4ecaa;line-height:1.7}
 footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
 
 @media(prefers-reduced-motion:reduce){
   .hero h1 .ch{transform:none;opacity:1;transition:none}
-  .phone img{transition:none}
+  .phonewrap .ph img{transition:none}
 }
-h1,h2,.words{font-family:var(--disp);font-weight:900}
 </style>
 </head>
 <body>
@@ -167,24 +180,24 @@ h1,h2,.words{font-family:var(--disp);font-weight:900}
 <header class="top">
   <div class="wrap">
     <a class="logo" href="./"><img src="img/mark.webp" alt="" width="38" height="38">まよナビ</a>
-    <a class="go" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+    <a class="go sm" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
   </div>
 </header>
 
 <main id="main">
-  <svg class="road" aria-hidden="true"><path class="plan"/><path class="way"/></svg>
+  <svg class="road" aria-hidden="true"><path/></svg>
   <div class="head" aria-hidden="true"><img src="img/mark.webp" alt=""></div>
 
   <section class="hero">
     <div class="wrap">
-      <p class="kicker on">迷わないゲーム攻略</p>
+      <p class="lab on">迷わないゲーム攻略</p>
       <h1 aria-label="まよったら、まよナビ。">
         <span class="l1" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="ch">っ</span><span class="ch">た</span><span class="ch">ら</span><span class="ch">、</span></span>
         <span class="l2" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="na"><span class="ch">ナ</span><span class="ch">ビ</span></span><span class="dot" data-road-start></span></span>
       </h1>
-      <div class="copy on" data-road=".9" data-road-pc=".62">
-      <p class="lead">ボスの倒し方、次の目的地、<span class="nb">アイテムの使い道。</span><br>遊びながら、<span class="nb">すぐ調べられる攻略サイトです。</span></p>
-      <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+      <div class="copy on lane-r" data-road="r">
+        <p class="lead">ボスの倒し方、次の目的地、<span class="nb">アイテムの使い道。</span><br>遊びながら<span class="nb">すぐ調べられる、</span><span class="nb">ゲームの攻略サイトです。</span></p>
+        <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
       <img class="sheep" src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700">
     </div>
@@ -192,75 +205,106 @@ h1,h2,.words{font-family:var(--disp);font-weight:900}
 
   <section class="ask" aria-label="まよナビでわかること">
     <div class="wrap">
-      <div class="q on" data-road=".9" data-road-pc=".86">
-        <h2>次、<span class="nb">どこ行けば</span><span class="nb">いい？</span></h2>
-        <a class="a" href="../corekeeper/#story">次にやること<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-        <p>ストーリーの順に、<span class="nb">次の目的地をひとつずつ。</span></p>
+      <div class="q on lane-r" data-road="r">
+        <div class="qt">
+          <h2>次、<span class="nb">どこ行けば</span><span class="nb">いい？</span></h2>
+          <p>ストーリーの順に、<span class="nb">次の目的地をひとつずつ。</span></p>
+          <a class="a" href="../corekeeper/#story">次にやること<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        </div>
+        <div class="ph"><img src="img/ck_story.webp" alt="次にやることの画面" width="780" height="1560" loading="lazy"></div>
       </div>
-      <div class="q r on" data-road=".1" data-road-pc=".14">
-        <h2>このボス、<br><span class="nb">どう倒す？</span></h2>
-        <a class="a" href="../corekeeper/#bosses">ボス図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-        <p>出る場所、<span class="nb">準備するもの、戦い方。</span></p>
+      <div class="q r on lane-l" data-road="l">
+        <div class="qt">
+          <h2>このボス、<br><span class="nb">どう倒す？</span></h2>
+          <p>出る場所と呼び出し方、<span class="nb">準備と立ち回りまで。</span></p>
+          <a class="a" href="../corekeeper/#bosses">ボス図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        </div>
+        <div class="ph"><img src="img/ck_bosses.webp" alt="ボス図鑑の画面" width="780" height="1560" loading="lazy"></div>
       </div>
-      <div class="q on" data-road=".9" data-road-pc=".86">
-        <h2>これ、<br><span class="nb">何に使うの？</span></h2>
-        <a class="a" href="../corekeeper/#items">アイテム検索<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-        <p>名前から、<span class="nb">手に入れ方と使い道を。</span></p>
+      <div class="q on lane-r" data-road="r">
+        <div class="qt">
+          <h2>これ、<br><span class="nb">何に使うの？</span></h2>
+          <p>名前で検索すると、<span class="nb">手に入れ方と</span><span class="nb">使い道がわかります。</span></p>
+          <a class="a" href="../corekeeper/#items">アイテム図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        </div>
+        <div class="ph"><img src="img/ck_items.webp" alt="アイテム図鑑の画面" width="780" height="1560" loading="lazy"></div>
       </div>
     </div>
-    <img class="map" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy">
   </section>
 
   <section class="screen" id="screen">
     <div class="wrap">
-      <div class="on" data-road=".9" data-road-pc=".86"><p class="lab">攻略画面</p>
+      <div class="on lane-r" data-road="r"><p class="lab">攻略画面</p>
       <h2>ゲームの横に、<br><span class="nb">開いておける。</span></h2></div>
-      <div class="stage">
-        <div class="phonewrap on" data-road=".97" data-road-pc=".97">
-          <div class="phone" role="img" aria-label="まよナビのコアキーパー攻略の画面">
+      <div class="stage on lane-r" data-road="r">
+        <div class="phonewrap">
+          <div class="ph" role="img" aria-label="まよナビのコアキーパー攻略の画面">
             <img class="show" src="img/ck_guide.webp" alt="" width="780" height="1560">
-            <img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy">
-            <img src="img/ck_bosses.webp" alt="" width="780" height="1560" loading="lazy">
             <img src="img/ck_areas.webp" alt="" width="780" height="1560" loading="lazy">
+            <img src="img/ck_mobs.webp" alt="" width="780" height="1560" loading="lazy">
+            <img src="img/ck_skills.webp" alt="" width="780" height="1560" loading="lazy">
             <img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy">
           </div>
           <div class="tabs" role="tablist" aria-label="画面の切り替え">
-            <button role="tab" aria-selected="true">トップ</button><button role="tab" aria-selected="false">次にやること</button><button role="tab" aria-selected="false">ボス</button><button role="tab" aria-selected="false">マップ</button><button role="tab" aria-selected="false">料理</button>
+            <button role="tab" aria-selected="true">トップ</button><button role="tab" aria-selected="false">マップ</button><button role="tab" aria-selected="false">モンスター</button><button role="tab" aria-selected="false">スキル</button><button role="tab" aria-selected="false">料理</button>
           </div>
         </div>
-        <div class="on" data-road=".99" data-road-pc=".97">
-          <p class="words">
-            <a href="../corekeeper/#story">ストーリー<span class="sep"></span></a><a href="../corekeeper/#story">次にやること<span class="sep"></span></a><a href="../corekeeper/#bosses">ボス<span class="sep"></span></a><a href="../corekeeper/#mobs">モンスター<span class="sep"></span></a><a href="../corekeeper/#areas">ワールドマップ<span class="sep"></span></a><a href="../corekeeper/#items">アイテム<span class="sep"></span></a><a href="../corekeeper/#armor">防具<span class="sep"></span></a><a href="../corekeeper/#acc">アクセサリー<span class="sep"></span></a><a href="../corekeeper/#cook">料理<span class="sep"></span></a><a href="../corekeeper/#skills">スキル<span class="sep"></span></a><a href="../corekeeper/#ores">鉱石・素材<span class="sep"></span></a><a href="../corekeeper/#tips">小技</a>
-          </p>
-          <p class="note">スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも要りません。</span></p>
-          <a class="go sun" href="../corekeeper/">コアキーパー攻略を見る<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+        <div class="feats">
+          <div class="feat"><span class="num">01</span><h3>名前で、<span class="nb">まとめて検索</span></h3><p>ボス・アイテム・防具を、<span class="nb">ひとつの検索欄から探せます。</span></p></div>
+          <div class="feat"><span class="num">02</span><h3>進み具合に<span class="nb">合わせたおすすめ</span></h3><p>今いる段階と戦い方を選ぶと、<span class="nb">次に作る装備がわかります。</span></p></div>
+          <div class="feat"><span class="num">03</span><h3>ネタバレを<span class="nb">隠せる</span></h3><p>終盤のボスやエリアは、<span class="nb">押すまで表示しません。</span></p></div>
+          <div class="feat"><span class="num">04</span><h3>料理を<span class="nb">組み合わせて試す</span></h3><p>食材を2つ選ぶと、<span class="nb">できる料理と効果がわかります。</span></p></div>
         </div>
+      </div>
+      <div class="index on lane-r" data-road="r">
+        <p class="lab">載っている項目</p>
+        <p class="words">
+          <a href="../corekeeper/#story">ストーリー<span class="sep"></span></a><a href="../corekeeper/#bosses">ボス<span class="sep"></span></a><a href="../corekeeper/#mobs">モンスター<span class="sep"></span></a><a href="../corekeeper/#areas">ワールドマップ<span class="sep"></span></a><a href="../corekeeper/#items">アイテム<span class="sep"></span></a><a href="../corekeeper/#armor">防具<span class="sep"></span></a><a href="../corekeeper/#acc">アクセサリー<span class="sep"></span></a><a href="../corekeeper/#cook">料理<span class="sep"></span></a><a href="../corekeeper/#skills">スキル<span class="sep"></span></a><a href="../corekeeper/#ores">鉱石と素材<span class="sep"></span></a><a href="../corekeeper/#tips">小技</a>
+        </p>
+        <p class="note">スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも要りません。</span></p>
+        <a class="go sun" href="../corekeeper/">コアキーパー攻略を見る<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
     </div>
   </section>
 
-  <section class="game">
-    <div class="wrap">
-      <div class="on" data-road=".01" data-road-pc=".03"><p class="lab">対応しているゲーム</p>
-      <article class="gcard">
-        <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy"></div>
-        <div class="gtxt">
-          <h2>コア<br>キーパー</h2>
-          <p>地下を掘り進めて、<span class="nb">ボスを倒していくサンドボックス。</span><span class="nb">装備・料理・スキルまでまとめています。</span></p>
-          <a class="go" href="../corekeeper/">コアキーパー攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-        </div>
-      </article>
-      <p class="credit">ゲーム画像の権利は各権利者に帰属します。&copy; Pugstorm / Fireshine Games</p></div>
+  <section class="games">
+    <div class="wrap on lane-l" data-road="l">
+      <p class="lab">対応しているゲーム</p>
+      <h2>いま読める攻略</h2>
+      <div class="glist">
+        <article class="gcard">
+          <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy" style="image-rendering:pixelated">
+            <div class="ph"><img src="img/ck_guide.webp" alt="" width="780" height="1560" loading="lazy"></div></div>
+          <div class="gtxt">
+            <h3>コア<br>キーパー</h3>
+            <p>地下を掘り進めて、<span class="nb">ボスを倒していくサンドボックス。</span></p>
+            <ul class="chips"><li>ストーリー</li><li>ボス</li><li>モンスター</li><li>マップ</li><li>装備</li><li>料理</li><li>スキル</li></ul>
+            <a class="go" href="../corekeeper/">コアキーパー攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+          </div>
+        </article>
+        <article class="gcard">
+          <div class="gpic"><img src="../img/arcadia-hero.jpg" alt="アルカディアRPGの画面" loading="lazy">
+            <div class="ph"><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"></div></div>
+          <div class="gtxt">
+            <h3>アルカディア<br>RPG</h3>
+            <p>職業を選んで、<span class="nb">敵やボスと戦うRPG。</span></p>
+            <ul class="chips"><li>職業と技</li><li>敵</li><li>ボス</li><li>武器</li><li>防具</li><li>依頼</li></ul>
+            <a class="go" href="../arcadia/">アルカディアRPG攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+          </div>
+        </article>
+      </div>
+      <p class="credit">ゲーム画像の権利は各権利者に帰属します。</p>
     </div>
   </section>
 
   <section class="faq">
-    <div class="wrap on" data-road=".99" data-road-pc=".9">
+    <div class="wrap on lane-r" data-road="r">
       <h2>よくある質問</h2>
       <div class="list">
         <details><summary>公式の攻略サイトですか？<b></b></summary><p>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</p></details>
         <details><summary>お金はかかりますか？<b></b></summary><p>かかりません。登録やアプリのインストールも要りません。</p></details>
-        <details><summary>どのゲームに対応していますか？<b></b></summary><p>今はコアキーパーに対応しています。</p></details>
+        <details><summary>ネタバレは見えてしまいますか？<b></b></summary><p>コアキーパー攻略では、終盤のボスやエリアを押すまで隠しています。</p></details>
+        <details><summary>どのゲームに対応していますか？<b></b></summary><p>今はコアキーパーとアルカディアRPGに対応しています。</p></details>
       </div>
     </div>
   </section>
@@ -268,7 +312,7 @@ h1,h2,.words{font-family:var(--disp);font-weight:900}
   <section class="end">
     <div class="wrap">
       <div class="on" data-road-end>
-        <h2><span class="l1">迷わず、</span><span class="l2">遊ぼう。</span></h2>
+        <h2><span>迷わず、</span><span>遊ぼう。</span></h2>
         <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
       <img class="play on" src="img/sheep-play.webp" alt="ゲームで遊ぶ羊" width="695" height="700" loading="lazy">
@@ -285,55 +329,66 @@ h1,h2,.words{font-family:var(--disp);font-weight:900}
 
 <script>
 (()=>{
-const main=document.getElementById('main'),svg=main.querySelector('.road'),plan=svg.querySelector('.plan'),way=svg.querySelector('.way'),head=main.querySelector('.head');
+const main=document.getElementById('main'),svg=main.querySelector('.road'),way=svg.querySelector('path'),head=main.querySelector('.head');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let L=0,samples=[],y0=0,y1=0;
+let pts=[],y1=0,last=-1;
 
-// 道の通り道:タイトルの「。」から始まり、各ブロックの横を左右に振れながら最後の黄色い面に流れ込む
+// 道:タイトルの点から始まり、各ブロックの片側に空けた通り道(lane-r / lane-l)を下りていく
 function build(){
   const mr=main.getBoundingClientRect(),W=mr.width,H=main.scrollHeight;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
-  const pt=el=>{const r=el.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}};
-  const P=[pt(main.querySelector('[data-road-start]'))];
-  const pc=innerWidth>=900;
-  main.querySelectorAll('[data-road]').forEach(el=>{const r=el.getBoundingClientRect();const x=W*parseFloat(pc&&el.dataset.roadPc||el.dataset.road);
-    if(!r.height)return;P.push({x,y:r.top-mr.top-6,t:1},{x,y:r.bottom-mr.top+6})});
-  const e=main.querySelector('.end');const er=e.getBoundingClientRect();P.push({x:W*.5,y:er.top-mr.top+Math.min(er.height*.25,180)});
+  const s=main.querySelector('[data-road-start]').getBoundingClientRect();
+  const P=[{x:s.left-mr.left+s.width/2,y:s.top-mr.top+s.height/2}];
+  const M=head.offsetWidth/2+8; // 曲がり終わってからブロックの横に入る
+  main.querySelectorAll('[data-road]').forEach(el=>{
+    const r=el.getBoundingClientRect();if(!r.height)return;
+    const cs=getComputedStyle(el),R=el.dataset.road==='r';
+    const g=parseFloat(R?cs.paddingRight:cs.paddingLeft);
+    const x=R?r.right-mr.left-g/2:r.left-mr.left+g/2;
+    P.push({x,y:r.top-mr.top-M},{x,y:r.bottom-mr.top+M});
+  });
+  const er=main.querySelector('.end').getBoundingClientRect();
+  P.push({x:W*.5,y:er.top-mr.top+Math.min(er.height*.2,160)});
+  // 曲がるのはブロックとブロックの間だけ
   let d=`M${P[0].x} ${P[0].y}`;
-  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if(Math.abs(a.x-b.x)<1){d+=` L${b.x} ${b.y}`;continue}const k=Math.max(30,(b.y-a.y)*.55);d+=` C${a.x} ${a.y+k} ${b.x} ${b.y-k} ${b.x} ${b.y}`}
-  plan.setAttribute('d',d);way.setAttribute('d',d);
-  L=way.getTotalLength();way.style.strokeDasharray=L;
-  samples=[];for(let s=0;s<=L;s+=12){const p=way.getPointAtLength(s);samples.push([s,p.x,p.y])}
-  y0=P[0].y;y1=P[P.length-1].y;update();
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
+    if(Math.abs(a.x-b.x)<1){d+=` L${b.x} ${b.y}`;continue}
+    const k=(b.y-a.y)*.5;d+=` C${a.x} ${a.y+k} ${b.x} ${b.y-k} ${b.x} ${b.y}`}
+  way.setAttribute('d',d);
+  const L=way.getTotalLength();pts=[];
+  for(let t=0;t<=L;t+=6){const p=way.getPointAtLength(t);pts.push([+p.x.toFixed(1),+p.y.toFixed(1)])}
+  const e=way.getPointAtLength(L);pts.push([e.x,e.y]);
+  y1=P[P.length-1].y;last=-1;update();
 }
+// 画面の6割の高さまで道が伸びる。描いた分だけを線にするので、先の道は見えない
 function update(){
-  if(!L)return;
+  if(!pts.length)return;
   const mt=main.getBoundingClientRect().top+scrollY;
   const target=still?1e9:scrollY+innerHeight*.62-mt;
-  // 画面の6割の高さまで進んだ所まで道が伸びる(上へ戻ると縮む)
-  let s=0,x=samples[0][1],y=samples[0][2];
-  for(const q of samples){if(q[2]<=target||q[0]===0){if(q[2]<=target){s=q[0];x=q[1];y=q[2]}}else if(q[2]>target+200)break}
-  if(target>=y1){s=L;const p=samples[samples.length-1];x=p[1];y=p[2]}
-  way.style.strokeDashoffset=L-s;
-  head.style.transform=`translate(${x}px,${y}px)`;
-  head.style.opacity=s>4&&s<L-4?1:0;
+  let n=0;
+  for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
+  if(target>=y1)n=pts.length-1;
+  if(n!==last){last=n;let d='M'+pts[0][0]+' '+pts[0][1];for(let i=1;i<=n;i++)d+='L'+pts[i][0]+' '+pts[i][1];way.setAttribute('d',d)}
+  const p=pts[n];head.style.transform=`translate(${p[0]}px,${p[1]}px)`;
+  head.style.opacity=n>2&&n<pts.length-1?1:0;
 }
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
-let rt;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
-addEventListener('resize',rebuild);document.addEventListener('fontsready',rebuild);addEventListener('load',build);
-if(window.ResizeObserver)new ResizeObserver(rebuild).observe(main);
+let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
+addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;rebuild()}});
+document.addEventListener('fontsready',rebuild);addEventListener('load',build);
+if(window.ResizeObserver){let lh=0;new ResizeObserver(()=>{const h=main.scrollHeight;if(h!==lh){lh=h;rebuild()}}).observe(main)}
 build();
 
 // タイトルの文字
-const chs=document.querySelectorAll('.hero h1 .ch');chs.forEach((c,i)=>c.style.transitionDelay=(i*55)+'ms');
+document.querySelectorAll('.hero h1 .ch').forEach((c,i)=>c.style.transitionDelay=(i*55)+'ms');
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
 
 // 攻略画面の切り替え(見えている間だけ自動で進む。触ったら止める)
-const imgs=[...document.querySelectorAll('.phone img')],tabs=[...document.querySelectorAll('.tabs button')];
+const imgs=[...document.querySelectorAll('.phonewrap .ph img')],tabs=[...document.querySelectorAll('.tabs button')];
 let cur=0,timer=0,user=false;
 const show=i=>{cur=i;imgs.forEach((m,j)=>m.classList.toggle('show',j===i));tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i))};
 tabs.forEach((t,i)=>t.addEventListener('click',()=>{user=true;clearInterval(timer);show(i)}));
-if(!still&&window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(timer);if(e.isIntersecting&&!user)timer=setInterval(()=>show((cur+1)%imgs.length),2800)}),{threshold:.4}).observe(document.querySelector('.phone'));
+if(!still&&window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(timer);if(e.isIntersecting&&!user)timer=setInterval(()=>show((cur+1)%imgs.length),2800)}),{threshold:.4}).observe(document.querySelector('.phonewrap .ph'));
 })();
 </script>
 </body>
