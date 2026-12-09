@@ -72,19 +72,20 @@ section{position:relative}
 .hero h1 .l1{display:block;font-size:clamp(46px,13.4vw,140px)}
 .hero h1 .l2{display:block;font-size:clamp(68px,20vw,216px);margin-top:.04em;letter-spacing:-.03em}
 .hero h1 .l2 .na{letter-spacing:-.06em}
-.hero h1 .dot{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:var(--sun);margin-left:.06em}
 .hero h1 .ch{display:inline-block;transform:translateY(.35em);opacity:0;transition:transform .9s cubic-bezier(.2,1.25,.4,1),opacity .5s}
 .ready .hero h1 .ch{transform:none;opacity:1}
 .hero .lead{margin-top:clamp(26px,3vw,36px);font-size:clamp(16px,1.6vw,20px);line-height:1.9;font-weight:700}
 .hero .go{margin-top:26px}
-.hero .sheep{position:relative;z-index:3;margin:20px auto 0 -3vw;width:min(60vw,320px);transform:rotate(-6deg)}
+.hero .sheep{position:relative;z-index:3;margin:10px -2vw 0 auto;width:min(60vw,320px);transform:rotate(-6deg)}
+.hero .sheep img{width:100%}
+.hero .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
 @media(min-width:900px){
   .hero .copy{max-width:62%}
   .hero .sheep{position:absolute;margin:0;right:-1vw;top:60px;width:min(38vw,520px)}
 }
 
 /* 2. 質問と答えの画面 */
-.ask{padding:clamp(60px,9vw,130px) 0 clamp(110px,14vw,200px)}
+.ask{padding:clamp(90px,9vw,130px) 0 clamp(110px,14vw,200px)}
 .q{display:grid;gap:22px;margin-bottom:clamp(80px,11vw,150px)}
 .q:last-child{margin-bottom:0}
 .q h2{font-size:clamp(30px,7.6vw,78px);line-height:1.14;letter-spacing:-.02em}
@@ -193,13 +194,13 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
       <p class="lab on">迷わないゲーム攻略</p>
       <h1 aria-label="まよったら、まよナビ。">
         <span class="l1" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="ch">っ</span><span class="ch">た</span><span class="ch">ら</span><span class="ch">、</span></span>
-        <span class="l2" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="na"><span class="ch">ナ</span><span class="ch">ビ</span></span><span class="dot" data-road-start></span></span>
+        <span class="l2" aria-hidden="true"><span class="ch">ま</span><span class="ch">よ</span><span class="na"><span class="ch">ナ</span><span class="ch">ビ</span></span></span>
       </h1>
-      <div class="copy on lane-r" data-road="r">
+      <div class="copy on">
         <p class="lead">ボスの倒し方、次の目的地、<span class="nb">アイテムの使い道。</span><br>遊びながら<span class="nb">すぐ調べられる、</span><span class="nb">ゲームの攻略サイトです。</span></p>
         <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
-      <img class="sheep" src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700">
+      <div class="sheep"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
     </div>
   </section>
 
@@ -333,25 +334,30 @@ const main=document.getElementById('main'),svg=main.querySelector('.road'),way=s
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pts=[],y1=0,last=-1;
 
-// 道:タイトルの点から始まり、各ブロックの片側に空けた通り道(lane-r / lane-l)を下りていく
+// 道:羊の手(羊の絵の裏)から始まり、各ブロックの片側に空けた通り道(lane-r / lane-l)を下りていく
 function build(){
   const mr=main.getBoundingClientRect(),W=mr.width,H=main.scrollHeight;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
   const s=main.querySelector('[data-road-start]').getBoundingClientRect();
   const P=[{x:s.left-mr.left+s.width/2,y:s.top-mr.top+s.height/2}];
   const M=head.offsetWidth/2+8; // 曲がり終わってからブロックの横に入る
+  // 羊の左側を下りてから、羊の下で右の通り道へ
+  const sh=main.querySelector('.hero .sheep');
+  {const r=sh.getBoundingClientRect(),g=parseFloat(getComputedStyle(main).getPropertyValue('--gut'))||46;
+    P.push({x:Math.max(g/2,r.left-mr.left-g/2+10),y:r.bottom-mr.top})}
   main.querySelectorAll('[data-road]').forEach(el=>{
     const r=el.getBoundingClientRect();if(!r.height)return;
     const cs=getComputedStyle(el),R=el.dataset.road==='r';
     const g=parseFloat(R?cs.paddingRight:cs.paddingLeft);
     const x=R?r.right-mr.left-g/2:r.left-mr.left+g/2;
-    P.push({x,y:r.top-mr.top-M},{x,y:r.bottom-mr.top+M});
+    for(const q of [{x,y:r.top-mr.top-M},{x,y:r.bottom-mr.top+M}])if(q.y>P[P.length-1].y+1)P.push(q);
   });
   const er=main.querySelector('.end').getBoundingClientRect();
   P.push({x:W*.5,y:er.top-mr.top+Math.min(er.height*.2,160)});
   // 曲がるのはブロックとブロックの間だけ
   let d=`M${P[0].x} ${P[0].y}`;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
+    if(i===1){const k=(b.y-a.y)*.6;d+=` C${a.x-Math.max(90,Math.abs(a.x-b.x)*.7)} ${a.y} ${b.x} ${b.y-k} ${b.x} ${b.y}`;continue} // 手から横に出る
     if(Math.abs(a.x-b.x)<1){d+=` L${b.x} ${b.y}`;continue}
     const k=(b.y-a.y)*.5;d+=` C${a.x} ${a.y+k} ${b.x} ${b.y-k} ${b.x} ${b.y}`}
   way.setAttribute('d',d);
