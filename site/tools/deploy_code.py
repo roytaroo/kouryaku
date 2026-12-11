@@ -17,7 +17,7 @@ cfg = json.loads((SITE / "pwa" / "config.json").read_text(encoding="utf-8"))
 css = (SITE / "style.css").read_text(encoding="utf-8") + (SITE / "pwa" / "gate.css").read_text(encoding="utf-8")
 html = (SITE / "app.html").read_text(encoding="utf-8").replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
 head = old[:old.index("<meta charset")]  # <!doctype html><html><head>
-head += old[old.index("<meta charset"):old.index('<link rel="apple-touch-icon" href="apple-touch-icon.png">') + len('<link rel="apple-touch-icon" href="apple-touch-icon.png">')] + "\n"
+head += old[old.index("<meta charset"):old.index('>', old.index('<link rel="apple-touch-icon"')) + 1] + "\n"
 gate = (SITE / "pwa" / "gate.html").read_text(encoding="utf-8")
 sb = re.search(r'<script src="([^"]+)"></script>', old[old.index("window.KR_CONFIG"):]).group(1)
 boot = f'<script>window.KR_CONFIG = {json.dumps({**cfg, "ver": ver, "audio": cfg_old.get("audio", "")})};</script>\n<script src="{sb}"></script>\n<script>{(SITE / "pwa" / "boot.js").read_text(encoding="utf-8")}</script>'

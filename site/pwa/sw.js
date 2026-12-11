@@ -2,7 +2,7 @@
    ファイル名に ?v=版 を付けているので、アプリを更新したときだけ新しく取りに行く。
    画面（index.html）だけは毎回ネットを先に見て、更新に気づけるようにする（小さいので通信量はわずか）。 */
 const CACHE = "kr-@VER@";
-const FILES = ["./", "index.html", "app.js?v=@VER@", "data.enc?v=@VER@", "supabase.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const FILES = ["./", "index.html", "app.js?v=@VER@", "data.enc?v=@VER@", "supabase.js", "manifest.webmanifest", "fp-180.png", "fp-192.png", "fp-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith("kr-audio")).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {

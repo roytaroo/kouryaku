@@ -62,7 +62,7 @@ def icons():
             if font:
                 f = ImageFont.truetype(font, int(size * 0.56))
                 d.text((size / 2, size / 2), "攻", font=f, fill="white", anchor="mm")
-        name = "apple-touch-icon.png" if size == 180 else f"icon-{size}.png"
+        name = f"fp-{size}.png"
         im.save(OUT / name)
 
 
@@ -117,7 +117,7 @@ def main():
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="FLASH PASS">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="fp-180.png">
 """
     gate = (SITE / "pwa" / "gate.html").read_text(encoding="utf-8")
     boot = f'<script>window.KR_CONFIG = {json.dumps({**cfg, "ver": ver, "audio": audio_name})};</script>\n<script src="{SB_JS}"></script>\n<script>{(SITE / "pwa" / "boot.js").read_text(encoding="utf-8")}</script>'
@@ -128,7 +128,7 @@ def main():
     (OUT / "manifest.webmanifest").write_text(json.dumps({
         "name": "FLASH PASS", "short_name": "FLASH PASS", "start_url": "./", "scope": "./", "display": "standalone",
         "background_color": "#f5f6f8", "theme_color": "#f5f6f8", "lang": "ja",
-        "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+        "icons": [{"src": "fp-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "fp-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "sw.js").write_text((SITE / "pwa" / "sw.js").read_text(encoding="utf-8").replace("@VER@", ver), encoding="utf-8")
     (OUT / ".nojekyll").write_text("")
