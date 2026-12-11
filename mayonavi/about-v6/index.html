@@ -226,7 +226,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         </div>
         <div class="duo">
           <a class="ph" href="../corekeeper/#story" aria-label="コアキーパーの次にやること"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"></a>
-          <a class="ph" href="../arcadia/#intro" aria-label="アルカディアRPGの始め方" data-par><img src="img/ar_intro.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <a class="ph" href="../arcadia/#intro" aria-label="アルカディアRPGの始め方"><img src="img/ar_intro.webp" alt="" width="780" height="1560" loading="lazy"></a>
         </div>
       </div>
       <div class="q r on lane-l" data-road="l">
@@ -236,7 +236,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         </div>
         <div class="duo">
           <a class="ph" href="../corekeeper/#bosses" aria-label="コアキーパーのボス図鑑"><img src="img/ck_bosses.webp" alt="" width="780" height="1560" loading="lazy"></a>
-          <a class="ph" href="../arcadia/#boss" aria-label="アルカディアRPGのボス攻略" data-par><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <a class="ph" href="../arcadia/#boss" aria-label="アルカディアRPGのボス攻略"><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"></a>
         </div>
       </div>
       <div class="q on lane-r" data-road="r">
@@ -246,7 +246,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         </div>
         <div class="duo">
           <a class="ph" href="../corekeeper/#items" aria-label="コアキーパーのアイテム図鑑"><img src="img/ck_items.webp" alt="" width="780" height="1560" loading="lazy"></a>
-          <a class="ph" href="../arcadia/#item" aria-label="アルカディアRPGの素材とアイテム" data-par><img src="img/ar_item.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <a class="ph" href="../arcadia/#item" aria-label="アルカディアRPGの素材とアイテム"><img src="img/ar_item.webp" alt="" width="780" height="1560" loading="lazy"></a>
         </div>
       </div>
     </div>
@@ -331,7 +331,6 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
 (()=>{
 const main=document.getElementById('main'),svg=main.querySelector('.road'),way=svg.querySelector('path'),head=main.querySelector('.head');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const pars=[...main.querySelectorAll('[data-par]')];
 let pts=[],y1=0,last=-1;
 const mid=(el,mr)=>{const r=el.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}};
 
@@ -385,9 +384,6 @@ function update(){
   head.style.transform=`translate(${p[0]}px,${p[1]}px) rotate(${tilt.toFixed(1)}deg)`;
   // 出発の羊の手から出て、遊ぶ羊の裏に入ったら見えなくなる
   head.style.opacity=n>2&&n<pts.length-3?1:0;
-  // 奥のスマホは少し遅れて動く
-  if(!still)pars.forEach(el=>{const r=el.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
-    el.style.translate=`0 ${((r.top+r.height/2-innerHeight/2)*-.08).toFixed(1)}px`});
 }
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
 let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
