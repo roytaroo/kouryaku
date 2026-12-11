@@ -41,5 +41,6 @@
 - コードだけ反映する道具：`python3 site/tools/deploy_code.py <gh-pagesのworktree>`（app.js・index.html・sw.js を作り直す）→ commit・push。
 - 見た目の確認：`python3 site/build.py --no-words` → Playwright で minecraft/private/site_out/index.html を開く（データなしで画面は出る。shotOn() でそれっぽい数字になる）。
 - **カードの塔 v2**（冒険タブの「カード」）：`deck_data.js`（カード87種・敵の型17・強敵4・塔の主3）、`deck_engine.js`（戦いのしくみ）、`deck.js`（画面・演出・入口）。系統は毒・力・守り・消す・手数・基本。値段100/250/500小判。バランス確認は `node site/tools/dk_sim.js 300`（カードなし0%、系統そろえて12〜28%制覇）。挑戦中データは v:2。15階、2択で進む（戦い・強敵・休む・祠）、最後に塔の主。戦いの報酬は「小判で買ったカード」の中からだけ出る。体力強化（最大HP+5、100×Lv小判、10段階）。敵は冒険の110体（名前は日本語の DK_MON_JA）。手札操作・演出・効果音はメガポケ（roytaroo/megapoke）から移植。挑戦中のデータは端末の localStorage `kr-dk-run`、所持カード・記録は S.game.dk、支払いは spend kind "card"。塔の中で小判は増えない。
+- アイコン（2026-12-11）：元は `site/pwa/icon.png`。古い画像が残らないようにファイル名を `fp-180/192/512.png` に変えた（index.html・manifest・sw.js・gate.html）。次にアイコンを変える時も名前を変える。
 - 政経：図や表が無いと解けない34問を `learn.js` の SQZ_NOFIG で出さないようにした。
 - 頼まれたら：裏で止まる場合の長い mp3 方式、偉人の写真が足りない4人（野口英世、ヘレン・ケラー、フランクリン、上杉鷹山）。
