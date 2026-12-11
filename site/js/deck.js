@@ -329,7 +329,7 @@ function dkEvent(o) {
 function dkEnd(win) {
   const fl = dk.isle * DK_FLOORS + dk.floor, isle = dk.isle;
   const done = win ? dk.path : dk.path.slice(0, -1);
-  const xp = Math.round((5 + done.reduce((s, k) => s + (DK_XP[k] || 0), 0)) * (1 + 0.5 * isle));
+  const xp = Math.round((2 + done.reduce((s, k) => s + (DK_XP[k] || 0), 0)) * (1 + 0.5 * isle));
   const before = dkPassInfo(dkMeta().xp).tier, after = dkPassInfo(dkMeta().xp + xp).tier;
   dk.xpGot = xp; dk.newCards = DK_PASS.slice(before, after);
   patchDoc("game", v => { v.dk = v.dk || {}; v.dk.xp = (v.dk.xp || 0) + xp; });
