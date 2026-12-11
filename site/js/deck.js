@@ -599,13 +599,13 @@ function dkLobbyHtml() {
   const own = ids.filter(id => dkHas(id, m, lv)).length, cost = dkHpCost(m.hp);
   if (dkIsleSel < 0) { dkIsleSel = 0; DK_ISLES.forEach((_, i) => { if (dkIsleState(i, m) !== "lock") dkIsleSel = i; }); }
   const RJ = ["すべて", "ふつう", "めずらしい", "伝説"], GO = ["", "psn", "str", "blk", "exh", "spd", "neu"];
-  const list = ids.filter(id => (!dkShopR || DK_CARDS[id].r === dkShopR) && (!dkShopG || DK_CARDS[id].g === dkShopG))
+  const list = ids.filter(id => !DK_FREE.includes(id) && (!dkShopR || DK_CARDS[id].r === dkShopR) && (!dkShopG || DK_CARDS[id].g === dkShopG))
     .sort((a, b) => DK_CARDS[a].r - DK_CARDS[b].r || GO.indexOf(DK_CARDS[a].g) - GO.indexOf(DK_CARDS[b].g) || DK_CARDS[a].c - DK_CARDS[b].c);
   const shop = list.map(id => {
-    const has = dkHas(id, m, lv), p = DK_PRICE[DK_CARDS[id].r], lvn = dkPassOf(id);
+    const has = dkHas(id, m, lv), p = dkPrice(id), lvn = dkPassOf(id);
     const tag = has ? `<span class="dk-owned">${dkSvg('<path d="M14 33l12 12 24-26" stroke-width="6"/>')}${DK_FREE.includes(id) ? "最初から" : m.own[id] ? "所持" : "道の" + lvn + "段"}</span>`
-      : `<button type="button" class="dk-buy${kb < p ? " short" : ""}" data-dk="buy" data-id="${id}"><i class="kb"></i>${p}</button>${lvn ? `<small class="dk-lvn">道の${lvn}段で解放</small>` : ""}`;
-    return `<div class="dk-item${has ? " own" : ""}"><button type="button" class="dk-cardb" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}</button>${tag}</div>`;
+      : `<button type="button" class="dk-buy${kb < p ? " short" : ""}" data-dk="buy" data-id="${id}"><i class="kb"></i>${p}</button>${lvn ? `<small class="dk-lvn">道の${lvn}段で手に入る</small>` : ""}`;
+    return `<div class="dk-item${has ? " own" : ""}"><button type="button" class="dk-cardb" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}${lvn ? `<i class="dk-pmark">道<b>${lvn}</b></i>` : ""}</button>${tag}</div>`;
   }).join("");
   const I = DK_ISLES[dkIsleSel], st = dkIsleState(dkIsleSel, m), cont = dk && dk.scr !== "end";
   const isles = DK_ISLES.map((x, i) => { const s2 = dkIsleState(i, m); return `<button type="button" class="dk-isl ${s2}" data-dk="isle" data-i="${i}" aria-pressed="${dkIsleSel === i}"><b>${i + 1}</b><small>${s2 === "lock" ? "？？？" : esc(x.ja)}</small>${m.clr[i] ? '<i class="lit"></i>' : ""}</button>`; }).join("");
@@ -637,6 +637,8 @@ function dkPassHtml(m) {
     <p class="dk-pnote">${nx ? `塔で戦うと経験値がたまる。次の段まで ${P.need - P.cur}。次は「${esc(DK_CARDS[nx].n)}」` : "すべての段をのぼりきった"}</p>
     <div class="dk-track" id="dkTrack">${track}</div></div>`;
 }
+// 道で手に入るカードは、先に買うと2倍の値段
+const dkPrice = id => DK_PRICE[DK_CARDS[id].r] * (dkPassOf(id) ? 2 : 1);
 function dkShip(i) {
   if (!ready()) return;
   if (dkIsleState(i) !== "ship") return;
@@ -648,7 +650,7 @@ function dkShip(i) {
 function dkBuy(id) {
   if (!ready()) return;
   const c = DK_CARDS[id]; if (!c || c.r < 1 || dkHas(id)) return;
-  const cost = DK_PRICE[c.r], kb = econ().koban;
+  const cost = dkPrice(id), kb = econ().koban;
   if (kb < cost) { toast("小判が足りません（あと" + (cost - kb) + "枚）"); sfx("ng"); return; }
   patchDoc("game", v => { v.dk = v.dk || {}; v.dk.own = { ...(v.dk.own || {}), [id]: Date.now() }; v.spend = [...(v.spend || []), { kind: "card", id, cost, at: Date.now() }]; });
   sfx("coin"); toast("「" + c.n + "」を手に入れた");
