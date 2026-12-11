@@ -133,15 +133,19 @@ section{position:relative}
 /* 4. 対応ゲーム */
 .games{padding:clamp(100px,12vw,160px) 0 clamp(70px,8vw,110px)}
 .games h2{font-size:clamp(30px,5vw,56px)}
-.glist{display:grid;gap:28px;margin-top:32px}
+.glist{display:grid;gap:56px 40px;margin-top:36px}
 @media(min-width:900px){.glist{grid-template-columns:1fr 1fr}}
-.gcard{background:var(--sky);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
-.gpic{aspect-ratio:16/9;background:#25353d}
-.gpic img{width:100%;height:100%;object-fit:cover}
-.gtxt{padding:26px clamp(22px,3vw,36px) 30px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
-.gtxt h3{font-weight:900;font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em}
-.gtxt p{margin:14px 0 24px;font-size:16px;line-height:1.85}
-.gtxt .go{margin-top:auto}
+.gcard{display:block}
+.gpic{aspect-ratio:16/10;border-radius:24px;overflow:hidden;background:#25353d}
+.gpic img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.gcard:hover .gpic img{transform:scale(1.04)}
+.gline{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.gline h3{font-weight:900;font-size:clamp(28px,7vw,46px);line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.gline i{flex:none;width:54px;height:54px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.gline i svg{width:22px;height:22px;color:var(--sun)}
+.gcard:hover .gline i{transform:translateX(4px)}
+.gcard p{margin-top:8px;font-size:16px;line-height:1.85;color:var(--muted)}
+@media(min-width:900px){.gline h3{font-size:clamp(30px,3.4vw,46px)}}
 
 /* 5. よくある質問 */
 .faq{padding:clamp(40px,6vw,80px) 0 clamp(140px,16vw,220px)}
@@ -156,7 +160,7 @@ section{position:relative}
 .end{background:var(--sky);border-radius:50% 50% 0 0/clamp(60px,11vw,200px) clamp(60px,11vw,200px) 0 0;padding:clamp(110px,13vw,190px) 0 0;overflow:hidden}
 .end .wrap{display:grid;gap:10px;align-items:end}
 @media(min-width:1200px){.end .wrap{grid-template-columns:minmax(0,1fr) auto}}
-.end h2{line-height:1.04;font-size:clamp(60px,16vw,150px);letter-spacing:-.03em}
+.end h2{line-height:1.08;font-size:clamp(46px,12.6vw,132px);letter-spacing:-.03em}
 .end h2 span{display:block;white-space:nowrap}
 .end .go{margin:32px 0 clamp(30px,5vw,80px)}
 .end .play{position:relative;z-index:4;width:min(66vw,400px);justify-self:end;margin-bottom:-8%;transform:rotate(4deg)}
@@ -270,22 +274,16 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
     <div class="wrap on lane-l" data-road="l">
       <h2>いま読める攻略</h2>
       <div class="glist">
-        <article class="gcard">
+        <a class="gcard" href="../corekeeper/">
           <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy" style="image-rendering:pixelated"></div>
-          <div class="gtxt">
-            <h3>コア<br>キーパー</h3>
-            <p>地下を掘り進めて、<span class="nb">ボスを倒していくサンドボックス。</span><span class="nb">ストーリーから装備、料理、</span><span class="nb">スキルまで載せています。</span></p>
-            <a class="go" href="../corekeeper/">コアキーパー攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-          </div>
-        </article>
-        <article class="gcard">
+          <div class="gline"><h3>コアキーパー</h3><i><svg aria-hidden="true"><use href="#ar"/></svg></i></div>
+          <p>地下を掘り進めて、<span class="nb">ボスを倒していく</span><span class="nb">サンドボックス。</span></p>
+        </a>
+        <a class="gcard" href="../arcadia/">
           <div class="gpic"><img src="../img/arcadia-hero.jpg" alt="アルカディアRPGの画面" loading="lazy"></div>
-          <div class="gtxt">
-            <h3>アルカディア<br>RPG</h3>
-            <p>職業を選んで、<span class="nb">敵やボスと戦うRPG。</span><span class="nb">職業と技から武器、防具、</span><span class="nb">ギルドの依頼まで載せています。</span></p>
-            <a class="go" href="../arcadia/">アルカディアRPG攻略へ<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
-          </div>
-        </article>
+          <div class="gline"><h3>アルカディアRPG</h3><i><svg aria-hidden="true"><use href="#ar"/></svg></i></div>
+          <p>職業を選んで、<span class="nb">敵やボスと戦うRPG。</span></p>
+        </a>
       </div>
     </div>
   </section>
@@ -294,10 +292,10 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
     <div class="wrap on lane-r" data-road="r">
       <h2>よくある質問</h2>
       <dl class="list">
-        <div class="qa"><dt>公式の攻略サイトですか？</dt><dd>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</dd></div>
-        <div class="qa"><dt>お金はかかりますか？</dt><dd>かかりません。登録やアプリのインストールも要りません。</dd></div>
-        <div class="qa"><dt>ネタバレは見えてしまいますか？</dt><dd>コアキーパー攻略では、終盤のボスやエリアを押すまで隠しています。</dd></div>
-        <div class="qa"><dt>どのゲームに対応していますか？</dt><dd>今はコアキーパーとアルカディアRPGに対応しています。</dd></div>
+        <div class="qa"><dt>公式の攻略サイトですか？</dt><dd>いいえ。<span class="nb">個人が運営している</span><span class="nb">非公式の攻略サイトです。</span><span class="nb">ゲームの開発元・</span><span class="nb">販売元とは</span><span class="nb">関係ありません。</span></dd></div>
+        <div class="qa"><dt>お金はかかりますか？</dt><dd>かかりません。<span class="nb">登録やアプリの</span><span class="nb">インストールも</span><span class="nb">要りません。</span></dd></div>
+        <div class="qa"><dt>ネタバレは見えてしまいますか？</dt><dd>コアキーパー攻略では、<span class="nb">終盤のボスやエリアを</span><span class="nb">押すまで</span><span class="nb">隠しています。</span></dd></div>
+        <div class="qa"><dt>どのゲームに対応していますか？</dt><dd>今は<span class="nb">コアキーパーと</span><span class="nb">アルカディアRPGに</span><span class="nb">対応しています。</span></dd></div>
       </dl>
     </div>
   </section>
@@ -305,7 +303,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
   <section class="end">
     <div class="wrap">
       <div class="on lane-r" data-road="r">
-        <h2><span>迷わず、</span><span>遊ぼう。</span></h2>
+        <h2><span>攻略で、</span><span>遊び倒そう。</span></h2>
         <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
       <div class="play"><img src="img/sheep-play.webp" alt="ゲームで遊ぶ羊" width="695" height="700" loading="lazy"><span class="seat" data-road-end></span></div>
