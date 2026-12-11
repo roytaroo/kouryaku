@@ -232,9 +232,15 @@ const DK_ISLES = [
 ];
 /* 最初から使えるカード（系統ごとに少しずつ） */
 const DK_FREE = ["nidan", "takeru", "dokuha", "shibire", "ukenagashi", "taiatari", "hitoiki", "suteishi"];
-/* レベルで使えるようになるカード（Lv.3 から2レベルごとに1枚）。ほかは小判で買う */
-const DK_LV_ORDER = ["kobushi", "kamae", "dokubari", "tobidougu", "ashibarai", "kakugo", "omoi", "mikiri", "kemuri", "sokkou", "teate", "moyasu", "renda", "hangeki", "eguri", "mitoshi", "nagi", "tegaru", "juuji", "mamorinuki", "kirikaeshi", "aseri", "tsuranuki", "ikaku", "fumidasu", "tsubute", "todome", "teppeki"];
-const dkLvOf = id => { const i = DK_LV_ORDER.indexOf(id); return i < 0 ? 0 : 3 + i * 2; };
+/* 灯守の道（この塔専用のパス）。塔で遊ぶと経験値がたまり、段が上がるごとにカードが使えるようになる。
+   5段ごとに「めずらしい」カード。ここに無いカードは小判で買う */
+const DK_PASS_R1 = ["kobushi", "kamae", "dokubari", "tobidougu", "ashibarai", "kakugo", "omoi", "mikiri", "kemuri", "sokkou", "teate", "moyasu", "renda", "hangeki", "eguri", "mitoshi", "nagi", "tegaru", "juuji", "mamorinuki", "kirikaeshi", "aseri", "tsuranuki", "ikaku", "fumidasu", "tsubute", "todome", "teppeki"];
+const DK_PASS_R2 = ["kiai", "dokugiri", "tate", "yomi", "kajiba", "otakebi", "hebi"];
+const DK_PASS = (() => { const a = [], r1 = DK_PASS_R1.slice(), r2 = DK_PASS_R2.slice(); for (let t = 1; t <= 35; t++) a.push(t % 5 === 0 ? r2.shift() : r1.shift()); return a; })();
+const dkPassNeed = t => 60 + 8 * t;   // t段に上がるのに必要な経験値（前の段から）
+function dkPassInfo(xp) { let t = 0, left = xp || 0; while (t < DK_PASS.length && left >= dkPassNeed(t + 1)) { left -= dkPassNeed(t + 1); t++; } return { tier: t, cur: left, need: t < DK_PASS.length ? dkPassNeed(t + 1) : 0 }; }
+const dkPassOf = id => DK_PASS.indexOf(id) + 1;   // 何段で使えるようになるか（0＝道には無い）
+const DK_XP = { fight: 10, elite: 25, boss: 60, rest: 5, shrine: 5, chest: 5, event: 5 };
 
 /* 物語：島に着いたとき（0）と、各階（1〜10）、灯をともしたとき（11） */
 const DK_STORY = [

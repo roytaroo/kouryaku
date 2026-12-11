@@ -3,7 +3,7 @@ const fs = require("fs"), vm = require("vm"), path = require("path");
 const dir = path.join(__dirname, "..", "js");
 const src = ["deck_data.js", "deck_engine.js"].map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
 const ctx = { console, Math, JSON }; vm.createContext(ctx);
-vm.runInContext(src + "\nthis.E = { DK_CARDS, DK_BOSSES, dkeBattle, dkePlay, dkeCanPlay, dkeNeedsTgt, dkeAlive, dkeEndTurn, dkeFoeAct, dkeRoundEnd, dkeRewards, dkeOpts, dkeFoeAtk, DK_FLOORS, DK_ISLES, DK_FREE, DK_LV_ORDER, dkLvOf, getQ: () => { const q = dkFxQ; dkFxQ = []; return q; } };", ctx);
+vm.runInContext(src + "\nthis.E = { DK_CARDS, DK_BOSSES, dkeBattle, dkePlay, dkeCanPlay, dkeNeedsTgt, dkeAlive, dkeEndTurn, dkeFoeAct, dkeRoundEnd, dkeRewards, dkeOpts, dkeFoeAtk, DK_FLOORS, DK_ISLES, DK_FREE, DK_PASS, dkPassOf, getQ: () => { const q = dkFxQ; dkFxQ = []; return q; } };", ctx);
 const E = ctx.E, C = E.DK_CARDS;
 const clone = o => JSON.parse(JSON.stringify(o));
 function incoming(r) { let s = 0; for (const f of r.b.foes) if (f.hp > 0 && f.it && f.it.a) s += E.dkeFoeAtk(r, f, f.it.a) * (f.it.h || 1); return s; }
@@ -71,17 +71,17 @@ function run(own, arch, hpLv, isle) {
   return { f: E.DK_FLOORS, win: false };
 }
 const N = +process.argv[2] || 200, all = Object.keys(C).filter(id => C[id].r > 0);
-const free = [...E.DK_FREE], lv = n => all.filter(id => E.DK_FREE.includes(id) || (E.dkLvOf(id) && E.dkLvOf(id) <= n));
+const free = [...E.DK_FREE], lv = n => all.filter(id => E.DK_FREE.includes(id) || (E.dkPassOf(id) && E.dkPassOf(id) <= n));
 const arch = (g, rs) => all.filter(id => (C[id].g === g || C[id].g === "neu") && rs.includes(C[id].r));
 // [名前, 島, カード, 体力Lv, 系統]
 const S = [];
-S.push(["最初の8", 0, free, 0, null], ["Lv20", 0, lv(20), 0, null], ["Lv34", 0, lv(34), 0, null]);
-S.push(["Lv34", 1, lv(34), 2, null]);
-for (const g of ["psn", "str", "blk"]) S.push(["Lv34+" + g + "2", 1, [...new Set([...lv(34), ...arch(g, [2])])], 3, g]);
-for (const g of ["psn", "str", "blk"]) S.push([g + "の1,2", 2, [...new Set([...lv(34), ...arch(g, [1, 2])])], 5, g]);
-for (const g of ["psn", "str", "blk", "exh", "spd"]) S.push([g + "全部", 2, [...new Set([...lv(34), ...arch(g, [1, 2, 3])])], 6, g]);
-for (const g of ["psn", "str", "blk"]) S.push([g + "全部", 3, [...new Set([...lv(34), ...arch(g, [1, 2, 3])])], 8, g]);
-for (const g of ["psn", "str", "blk", "exh", "spd"]) S.push([g + "全部HP最大", 3, [...new Set([...lv(34), ...arch(g, [1, 2, 3])])], 10, g]);
+S.push(["最初の8", 0, free, 0, null], ["道10段", 0, lv(10), 0, null], ["道20段", 0, lv(20), 0, null]);
+S.push(["道20段", 1, lv(20), 2, null]);
+for (const g of ["psn", "str", "blk"]) S.push(["道20段+" + g + "2", 1, [...new Set([...lv(20), ...arch(g, [2])])], 3, g]);
+for (const g of ["psn", "str", "blk"]) S.push([g + "の1,2", 2, [...new Set([...lv(20), ...arch(g, [1, 2])])], 5, g]);
+for (const g of ["psn", "str", "blk", "exh", "spd"]) S.push([g + "全部", 2, [...new Set([...lv(20), ...arch(g, [1, 2, 3])])], 6, g]);
+for (const g of ["psn", "str", "blk"]) S.push([g + "全部", 3, [...new Set([...lv(20), ...arch(g, [1, 2, 3])])], 8, g]);
+for (const g of ["psn", "str", "blk", "exh", "spd"]) S.push([g + "全部HP最大", 3, [...new Set([...lv(20), ...arch(g, [1, 2, 3])])], 10, g]);
 const only = process.argv[3];
 for (const [name, isle, own, hp, g] of S) {
   if (only != null && +only !== isle) continue;
