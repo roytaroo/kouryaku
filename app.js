@@ -248,7 +248,27 @@ function sfx(kind) {
   if (navigator.vibrate && ["done", "bell", "ng"].includes(kind)) { try { navigator.vibrate(kind === "ng" ? 60 : [80, 60, 120]); } catch (e) {} }
 }
 let toastT = 0;
-function toast(msg) { const t = $("toast"); if (!t) return; t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
+// お知らせ：iPhone の通知のように上からスッと出す（重なったら下に並ぶ・上にはらうと消える）
+function toast(msg) {
+  msg = String(msg || ""); if (!msg) return;
+  let box = $("notifs");
+  if (!box) { box = document.createElement("div"); box.id = "notifs"; box.setAttribute("role", "status"); document.body.appendChild(box); }
+  const kind = /小判|コイン/.test(msg) ? ["小判", "kb"] : /タイマー|ポモドーロ|計測/.test(msg) ? ["タイマー", "tm"] : /ミッション|達成|クリア/.test(msg) ? ["ミッション", "ms"] : /Lv\.|レベル|進化/.test(msg) ? ["レベルアップ", "lv"] : ["FLASH PASS", "fp"];
+  const same = [...box.children].find(n => n.dataset.msg === msg && !n.classList.contains("out"));
+  if (same) { same.classList.remove("bump"); void same.offsetWidth; same.classList.add("bump"); clearTimeout(same._t); same._t = setTimeout(() => ntfOut(same), 3400); return; }
+  const n = document.createElement("div");
+  n.className = "ntf k-" + kind[1]; n.dataset.msg = msg;
+  n.innerHTML = `<i class="ntf-ic"><img src="fp-192.png" alt="" onerror="this.remove()"></i><div class="ntf-b"><div class="ntf-h"><b>${esc(kind[0])}</b><small>今</small></div><p>${esc(msg)}</p></div>`;
+  box.prepend(n);
+  while (box.children.length > 3) box.lastElementChild.remove();
+  n._t = setTimeout(() => ntfOut(n), 3400);
+  let y0 = null;
+  n.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+  n.addEventListener("touchmove", e => { if (y0 == null) return; const dy = Math.min(0, e.touches[0].clientY - y0); n.style.transform = `translateY(${dy}px)`; n.style.opacity = 1 + dy / 120; }, { passive: true });
+  n.addEventListener("touchend", e => { const dy = (e.changedTouches[0].clientY - (y0 == null ? 0 : y0)); y0 = null; if (dy < -25) ntfOut(n); else { n.style.transform = ""; n.style.opacity = ""; } });
+  n.addEventListener("click", () => ntfOut(n));
+}
+function ntfOut(n) { if (!n || n.classList.contains("out")) return; clearTimeout(n._t); n.style.transform = ""; n.style.opacity = ""; n.classList.add("out"); setTimeout(() => n.remove(), 320); }
 
 /* ===== 立体ドット（ボクセル）エンジン =====
    見えている面だけを作り、角や隙間に陰り（AO）を付ける。three.js（グローバル THREE）を使う */
