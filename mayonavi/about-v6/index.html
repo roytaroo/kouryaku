@@ -14,16 +14,18 @@
 <meta property="og:image" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/img/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.webp">
-<link rel="preconnect" href="https://use.typekit.net" crossorigin>
-<link rel="preconnect" href="https://p.typekit.net" crossorigin>
 <link rel="preload" href="img/sheep-guide.webp" as="image">
-<script>
-(function(d){var shown=false;function done(){if(shown)return;shown=true;d.documentElement.classList.add('fshow');d.dispatchEvent(new Event('fontsready'))}setTimeout(done,3500);var config={kitId:'kww7zub',scriptTimeout:3000,async:true},h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,'')+' wf-inactive';done()},config.scriptTimeout),tk=d.createElement('script'),f=false,s=d.getElementsByTagName('script')[0],a;h.className+=' wf-loading';tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!='complete'&&a!='loaded')return;f=true;clearTimeout(t);try{Typekit.load(Object.assign({},config,{active:done,inactive:done}))}catch(e){done()}};s.parentNode.insertBefore(tk,s)})(document);
-</script>
+<link rel="preload" href="fonts/mpr-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mpr-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mpr-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* M PLUS Rounded 1c(OFL)。このページで使う文字だけに絞ってある。文章を変えたら作り直す */
+@font-face{font-family:"mpr";src:url(fonts/mpr-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"mpr";src:url(fonts/mpr-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"mpr";src:url(fonts/mpr-900.woff2) format("woff2");font-weight:900;font-display:block}
 :root{
   --ink:#171f2e;--sun:#ffc538;--paper:#f7f4ec;--sky:#cee6ed;--muted:#4f5664;
-  --font:"vdl-v7marugothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  --font:"mpr","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
   --pad:clamp(20px,5.4vw,80px);
   --road:clamp(22px,5.4vw,84px);
   --gut:clamp(46px,9.6vw,150px);
@@ -31,8 +33,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
-html.wf-loading:not(.fshow) body{opacity:0}
-body{transition:opacity .35s;margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:500;font-size:16px;line-height:1.9;font-feature-settings:"palt" 1;letter-spacing:.02em}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:500;font-size:16px;line-height:1.9;font-feature-settings:"palt" 1;letter-spacing:.02em}
 h1,h2,h3,p,dl,dd{margin:0}
 h1,h2{font-weight:900;letter-spacing:-.02em}
 h3{font-weight:700}
@@ -73,6 +74,11 @@ section{position:relative}
 .on{position:relative;z-index:2}
 
 /* 1. ファーストビュー */
+/* 読み込み中 */
+.boot{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center;transition:opacity .45s,visibility .45s}
+.boot img{width:72px;height:72px;animation:hop .9s cubic-bezier(.3,0,.4,1) infinite alternate}
+@keyframes hop{to{transform:translateY(-16px) rotate(-6deg)}}
+.loaded .boot{opacity:0;visibility:hidden}
 .hero{padding-top:calc(76px + env(safe-area-inset-top,0px))}
 .hero .wrap{position:relative;padding-top:clamp(40px,7vw,90px)}
 .hero h1{line-height:1;position:relative;z-index:4;letter-spacing:-.01em}
@@ -89,8 +95,8 @@ section{position:relative}
 @media(min-width:900px){
   .hero .copy{max-width:62%}
   .hero .sheep{position:absolute;margin:0;right:-2vw;top:130px;width:min(32vw,460px)}
-  .hero h1 .l1{font-size:clamp(46px,9vw,128px)}
-  .hero h1 .l2{font-size:clamp(68px,14vw,200px)}
+  .hero h1 .l1{font-size:clamp(46px,7.6vw,112px)}
+  .hero h1 .l2{font-size:clamp(68px,12vw,172px)}
 }
 
 /* 2. 質問と答えの画面 */
@@ -176,12 +182,14 @@ footer .logo{font-size:20px}footer .logo img{width:32px;height:32px}
 footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
 
 @media(prefers-reduced-motion:reduce){
+  .boot img{animation:none}
   .hero h1 .ch{transform:none;opacity:1;transition:none}
   .phonewrap .ph img{transition:none}
 }
 </style>
 </head>
 <body>
+<div class="boot" aria-hidden="true"><img src="img/mark.webp" alt="" width="72" height="72"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
 <header class="top">
@@ -384,14 +392,16 @@ function update(){
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
 let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
 addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;rebuild()}});
-document.addEventListener('fontsready',rebuild);addEventListener('load',build);
+addEventListener('load',build);
 if(window.ResizeObserver){let lh=0;new ResizeObserver(()=>{const h=main.scrollHeight;if(h!==lh){lh=h;rebuild()}}).observe(main)}
 build();
 
 // タイトルの文字
 document.querySelectorAll('.hero h1 .ch').forEach((c,i)=>c.style.transitionDelay=(i*55)+'ms');
-const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
-if(document.documentElement.classList.contains('fshow'))go();else document.addEventListener('fontsready',go,{once:true});
+// 文字と最初の羊がそろったら表示(長くても2.5秒)
+const hero=document.querySelector('.hero .sheep img');
+let opened=false;const open=()=>{if(opened)return;opened=true;const h=document.documentElement;h.classList.add('loaded');rebuild();setTimeout(()=>requestAnimationFrame(()=>h.classList.add('ready')),250)};
+Promise.all([...[500,700,900].map(w=>document.fonts.load(w+' 1em mpr').catch(()=>0)),hero.complete?0:new Promise(r=>{hero.onload=hero.onerror=r})]).then(open);setTimeout(open,2500);
 
 // 攻略画面は、見えている間だけ自動で切り替わる
 const imgs=[...document.querySelectorAll('.phonewrap .ph img')];let cur=0,timer=0;
