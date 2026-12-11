@@ -7,6 +7,12 @@
 <meta name="theme-color" content="#f7f4ec">
 <meta name="description" content="まよったら、まよナビ。ボスの倒し方、次の目的地、アイテムの使い道をすぐ調べられるゲーム攻略サイトです。">
 <title>まよナビ | 迷わないゲーム攻略</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="まよナビ | 迷わないゲーム攻略">
+<meta property="og:description" content="ボスの倒し方、次の目的地、アイテムの使い道。遊びながらすぐ調べられるゲームの攻略サイトです。">
+<meta property="og:url" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/">
+<meta property="og:image" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/img/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.webp">
 <link rel="preload" href="img/sheep-guide.webp" as="image">
 <script>
@@ -34,7 +40,7 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 :focus-visible{outline:3px solid #2d86ad;outline-offset:4px;border-radius:6px}
 .nb{display:inline-block}
 .wrap{width:min(100%,1240px);margin-inline:auto;padding-inline:var(--pad)}
-.lab{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.lab{font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
 
 /* ボタン */
 .go{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:8px 8px 8px 24px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;letter-spacing:.02em;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
@@ -74,7 +80,7 @@ section{position:relative}
 .hero h1 .l2 .na{letter-spacing:-.06em}
 .hero h1 .ch{display:inline-block;transform:translateY(.35em);opacity:0;transition:transform .9s cubic-bezier(.2,1.25,.4,1),opacity .5s}
 .ready .hero h1 .ch{transform:none;opacity:1}
-.hero .lead{margin-top:clamp(26px,3vw,36px);font-size:clamp(16px,1.6vw,20px);line-height:1.9;font-weight:700}
+.hero .lead{margin-top:clamp(26px,3vw,36px);font-size:clamp(17px,1.7vw,21px);line-height:1.9}
 .hero .go{margin-top:26px}
 .hero .sheep{position:relative;z-index:3;margin:10px -2vw 0 auto;width:min(60vw,320px);transform:rotate(-6deg)}
 .hero .sheep img{width:100%}
@@ -85,20 +91,27 @@ section{position:relative}
 }
 
 /* 2. 質問と答えの画面 */
-.ask{padding:clamp(90px,9vw,130px) 0 clamp(110px,14vw,200px)}
-.q{display:grid;gap:22px;margin-bottom:clamp(80px,11vw,150px)}
+.ask{padding:clamp(130px,11vw,150px) 0 clamp(110px,14vw,200px)}
+.q{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-bottom:clamp(120px,12vw,160px)}
 .q:last-child{margin-bottom:0}
 .q h2{font-size:clamp(30px,7.6vw,78px);line-height:1.14;letter-spacing:-.02em}
-.q .a{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:6px 6px 6px 18px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px}
-.q .a i{width:32px;height:32px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
+.q .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.q .a{display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:99px;background:var(--ink);color:var(--paper);font-weight:700;font-size:15px}
+.q .a i{width:30px;height:32px;border-radius:50%;background:var(--sun);display:grid;place-items:center}
 .q .a svg{width:15px;height:15px;color:var(--ink)}
-.q p{margin-top:14px;font-size:16px;line-height:1.85}
-.q .ph{width:min(56vw,270px)}
-.q.r .qt{text-align:right}.q.r .ph{justify-self:end}
-@media(min-width:900px){
-  .q{grid-template-columns:minmax(0,1fr) 270px;align-items:center;gap:56px}
-  .q.r{grid-template-columns:270px minmax(0,1fr)}
-  .q.r .qt{order:2;text-align:left}.q.r .ph{order:1}
+.q p{margin-top:14px;font-size:17px;line-height:1.85}
+.duo{display:flex;align-items:flex-start;width:min(100%,540px);padding:0 10px}
+.duo .ph{flex:none;width:min(38vw,240px)}
+.duo .ph+.ph{margin-left:-9%;margin-top:14%;transform:rotate(3deg);z-index:2}
+.duo .ph:first-child{transform:rotate(-3deg)}
+.duo .tag{position:absolute;left:10px;bottom:10px;z-index:3;background:var(--sun);color:var(--ink);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;line-height:1.5}
+.q.r .qt{text-align:right}.q.r .links{justify-content:flex-end}.q.r .duo{justify-self:end;justify-content:flex-end}
+@media(min-width:1100px){
+  .q h2{font-size:clamp(30px,4.4vw,64px)}
+  .q{grid-template-columns:minmax(0,1fr) minmax(0,450px);align-items:center;gap:40px}
+  .q.r{grid-template-columns:minmax(0,450px) minmax(0,1fr)}
+  .q.r .qt{order:2;text-align:left}.q.r .links{justify-content:flex-start}.q.r .duo{order:1;justify-self:start}
+  .duo .ph{width:232px}
 }
 
 /* 3. 攻略画面 */
@@ -114,17 +127,18 @@ section{position:relative}
 .tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:20px}
 .tabs button{border:0;background:#ffffff14;color:#f7f4ecd0;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:700;transition:background .25s,color .25s}
 .tabs button[aria-selected="true"]{background:var(--sun);color:var(--ink)}
-.feats{display:grid;gap:30px}
-@media(min-width:620px){.feats{grid-template-columns:1fr 1fr;gap:40px 36px}}
-.feat .num{display:block;color:var(--sun);font-size:15px;letter-spacing:.06em}
-.feat h3{font-size:clamp(22px,2.4vw,28px);line-height:1.3;margin-top:6px}
-.feat p{margin-top:8px;font-size:15px;line-height:1.85;color:#f7f4ecc8}
+.tools{display:grid;gap:34px}
+@media(min-width:620px){.tools{grid-template-columns:1fr 1fr;gap:40px 30px}}
+.tool .shot{height:170px;border-radius:16px;overflow:hidden;background:#0b0f17;box-shadow:0 0 0 1.5px #ffffff1c}
+.tool .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tool h3{font-size:clamp(21px,2.2vw,26px);line-height:1.3;margin-top:16px}
+.tool p{margin-top:6px;font-size:16px;line-height:1.8;color:#f7f4ecc8}
 .index{margin-top:clamp(70px,9vw,120px)}
 .words{font-size:clamp(22px,4.2vw,44px);line-height:1.4;letter-spacing:-.01em;margin-top:14px}
 .words a{white-space:nowrap;transition:color .2s}
 .words a:hover{color:var(--sun)}
 .words .sep{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:var(--sun);margin:0 .3em;vertical-align:.2em}
-.screen .note{margin-top:24px;font-size:15px;color:#f7f4ecc0}
+.screen .note{margin-top:24px;font-size:16px;color:#f7f4ecc0}
 .screen .go{margin-top:28px}
 
 /* 4. 対応ゲーム */
@@ -135,10 +149,9 @@ section{position:relative}
 .gcard{background:var(--sky);border-radius:28px;overflow:hidden;display:flex;flex-direction:column}
 .gpic{position:relative;aspect-ratio:16/9;background:#25353d}
 .gpic>img{width:100%;height:100%;object-fit:cover}
-.gpic .ph{position:absolute;right:18px;bottom:-60px;width:min(30%,140px);border-width:6px;border-radius:22px;z-index:2}
 .gtxt{padding:24px clamp(22px,3vw,36px) 30px;flex:1;display:flex;flex-direction:column;align-items:flex-start}
-.gtxt h3{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em;max-width:calc(100% - min(30%,140px) - 10px)}
-.gtxt p{margin:14px 0 16px;font-size:15px;line-height:1.85}
+.gtxt h3{font-size:clamp(30px,3.6vw,44px);line-height:1.1;letter-spacing:-.02em}
+.gtxt p{margin:14px 0 16px;font-size:16px;line-height:1.85}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;padding:0;list-style:none}
 .chips li{background:#ffffffa8;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700}
 .gtxt .go{margin-top:auto}
@@ -147,26 +160,27 @@ section{position:relative}
 /* 5. よくある質問 */
 .faq{padding:clamp(40px,6vw,80px) 0 clamp(140px,16vw,220px)}
 .faq h2{font-size:clamp(30px,5vw,56px);letter-spacing:-.02em}
-.faq .list{margin-top:18px;max-width:780px}
-.faq details{border-bottom:1.5px solid #171f2e22}
-.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 0;font-weight:700;font-size:17px;line-height:1.5}
-.faq summary b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);position:relative}
-.faq summary b::before,.faq summary b::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--paper);border-radius:2px;transition:transform .3s}
-.faq summary b::after{transform:rotate(90deg)}
-.faq details[open] summary b::after{transform:rotate(0)}
-.faq details p{padding:0 44px 22px 0;font-size:15px;color:var(--muted)}
+.faq .list{margin:22px 0 0;display:grid;gap:0 48px}
+@media(min-width:900px){.faq .list{grid-template-columns:1fr 1fr}}
+.faq .qa{border-top:1.5px solid #171f2e22;padding:20px 0 22px}
+.faq dt{font-weight:700;font-size:18px;line-height:1.5}
+.faq dd{margin:8px 0 0;font-size:16px;color:var(--muted);line-height:1.8}
 
 /* 6. 最後 */
-.end{background:var(--sun);border-radius:50% 50% 0 0/clamp(60px,11vw,200px) clamp(60px,11vw,200px) 0 0;padding:clamp(100px,13vw,190px) 0 0;overflow:hidden}
+.end{background:var(--sky);border-radius:50% 50% 0 0/clamp(60px,11vw,200px) clamp(60px,11vw,200px) 0 0;padding:clamp(100px,13vw,190px) 0 0;overflow:hidden}
 .end .wrap{display:grid;gap:10px;align-items:end}
 @media(min-width:1200px){.end .wrap{grid-template-columns:minmax(0,1fr) auto}}
 .end h2{line-height:1.02;letter-spacing:-.03em;font-size:clamp(60px,16vw,150px)}
 .end h2 span{display:block;white-space:nowrap}
 .end .go{margin:30px 0 clamp(40px,6vw,90px)}
+.goal{width:calc(var(--road) * 2.2);height:calc(var(--road) * 2.2);border-radius:50%;background:var(--sun);box-shadow:0 0 0 calc(var(--road) * .32) var(--ink) inset;margin:0 0 clamp(18px,3vw,34px);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.goal.hit{transform:scale(1.18)}
 .end .play{width:min(66vw,400px);justify-self:end;margin-bottom:-8%;transform:rotate(4deg)}
 footer{background:var(--ink);color:var(--paper);position:relative;z-index:2}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between;padding-block:30px calc(30px + env(safe-area-inset-bottom,0px))}
 footer p{font-size:12px;color:#f7f4ecaa;line-height:1.7}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;font-weight:700}
+.flinks a:hover{color:var(--sun)}
 footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
 
 @media(prefers-reduced-motion:reduce){
@@ -210,25 +224,34 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
         <div class="qt">
           <h2>次、<span class="nb">どこ行けば</span><span class="nb">いい？</span></h2>
           <p>ストーリーの順に、<span class="nb">次の目的地をひとつずつ。</span></p>
-          <a class="a" href="../corekeeper/#story">次にやること<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+          <div class="links"><a class="a" href="../corekeeper/#story">次にやること<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a><a class="a" href="../arcadia/#intro">始め方<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a></div>
         </div>
-        <div class="ph"><img src="img/ck_story.webp" alt="次にやることの画面" width="780" height="1560" loading="lazy"></div>
+        <div class="duo" aria-hidden="true">
+          <div class="ph"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">コアキーパー</span></div>
+          <div class="ph" data-par><img src="img/ar_intro.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">アルカディアRPG</span></div>
+        </div>
       </div>
       <div class="q r on lane-l" data-road="l">
         <div class="qt">
           <h2>このボス、<br><span class="nb">どう倒す？</span></h2>
           <p>出る場所と呼び出し方、<span class="nb">準備と立ち回りまで。</span></p>
-          <a class="a" href="../corekeeper/#bosses">ボス図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+          <div class="links"><a class="a" href="../corekeeper/#bosses">ボス図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a><a class="a" href="../arcadia/#boss">ボス攻略<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a></div>
         </div>
-        <div class="ph"><img src="img/ck_bosses.webp" alt="ボス図鑑の画面" width="780" height="1560" loading="lazy"></div>
+        <div class="duo" aria-hidden="true">
+          <div class="ph"><img src="img/ck_bosses.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">コアキーパー</span></div>
+          <div class="ph" data-par><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">アルカディアRPG</span></div>
+        </div>
       </div>
       <div class="q on lane-r" data-road="r">
         <div class="qt">
           <h2>これ、<br><span class="nb">何に使うの？</span></h2>
-          <p>名前で検索すると、<span class="nb">手に入れ方と</span><span class="nb">使い道がわかります。</span></p>
-          <a class="a" href="../corekeeper/#items">アイテム図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+          <p>アイテムの手に入れ方と<span class="nb">使い道を、</span><span class="nb">名前から探せます。</span></p>
+          <div class="links"><a class="a" href="../corekeeper/#items">アイテム図鑑<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a><a class="a" href="../arcadia/#item">素材とアイテム<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a></div>
         </div>
-        <div class="ph"><img src="img/ck_items.webp" alt="アイテム図鑑の画面" width="780" height="1560" loading="lazy"></div>
+        <div class="duo" aria-hidden="true">
+          <div class="ph"><img src="img/ck_items.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">コアキーパー</span></div>
+          <div class="ph" data-par><img src="img/ar_item.webp" alt="" width="780" height="1560" loading="lazy"><span class="tag">アルカディアRPG</span></div>
+        </div>
       </div>
     </div>
   </section>
@@ -250,15 +273,15 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
             <button role="tab" aria-selected="true">トップ</button><button role="tab" aria-selected="false">マップ</button><button role="tab" aria-selected="false">モンスター</button><button role="tab" aria-selected="false">スキル</button><button role="tab" aria-selected="false">料理</button>
           </div>
         </div>
-        <div class="feats">
-          <div class="feat"><span class="num">01</span><h3>名前で、<span class="nb">まとめて検索</span></h3><p>ボス・アイテム・防具を、<span class="nb">ひとつの検索欄から探せます。</span></p></div>
-          <div class="feat"><span class="num">02</span><h3>進み具合に<span class="nb">合わせたおすすめ</span></h3><p>今いる段階と戦い方を選ぶと、<span class="nb">次に作る装備がわかります。</span></p></div>
-          <div class="feat"><span class="num">03</span><h3>ネタバレを<span class="nb">隠せる</span></h3><p>終盤のボスやエリアは、<span class="nb">押すまで表示しません。</span></p></div>
-          <div class="feat"><span class="num">04</span><h3>料理を<span class="nb">組み合わせて試す</span></h3><p>食材を2つ選ぶと、<span class="nb">できる料理と効果がわかります。</span></p></div>
+        <div class="tools">
+          <div class="tool"><div class="shot"><img src="img/f_search.webp" alt="" width="780" height="600" loading="lazy"></div><h3>名前で、<span class="nb">まとめて検索</span></h3><p>ボス・アイテム・防具を、<span class="nb">ひとつの検索欄から。</span></p></div>
+          <div class="tool"><div class="shot"><img src="img/f_navi.webp" alt="" width="780" height="600" loading="lazy"></div><h3>進み具合に<span class="nb">合わせたおすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が並びます。</span></p></div>
+          <div class="tool"><div class="shot"><img src="img/f_spoil.webp" alt="" width="780" height="600" loading="lazy" style="object-position:center"></div><h3>ネタバレを<span class="nb">隠せる</span></h3><p>終盤のボスやエリアは、<span class="nb">押すまで表示しません。</span></p></div>
+          <div class="tool"><div class="shot"><img src="img/f_cook.webp" alt="" width="780" height="600" loading="lazy"></div><h3>料理を<span class="nb">組み合わせて試す</span></h3><p>食材を2つ選ぶと、<span class="nb">できる料理と効果がわかります。</span></p></div>
         </div>
       </div>
       <div class="index on lane-r" data-road="r">
-        <p class="lab">載っている項目</p>
+        <p class="lab">コアキーパー攻略の項目</p>
         <p class="words">
           <a href="../corekeeper/#story">ストーリー<span class="sep"></span></a><a href="../corekeeper/#bosses">ボス<span class="sep"></span></a><a href="../corekeeper/#mobs">モンスター<span class="sep"></span></a><a href="../corekeeper/#areas">ワールドマップ<span class="sep"></span></a><a href="../corekeeper/#items">アイテム<span class="sep"></span></a><a href="../corekeeper/#armor">防具<span class="sep"></span></a><a href="../corekeeper/#acc">アクセサリー<span class="sep"></span></a><a href="../corekeeper/#cook">料理<span class="sep"></span></a><a href="../corekeeper/#skills">スキル<span class="sep"></span></a><a href="../corekeeper/#ores">鉱石と素材<span class="sep"></span></a><a href="../corekeeper/#tips">小技</a>
         </p>
@@ -274,8 +297,7 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
       <h2>いま読める攻略</h2>
       <div class="glist">
         <article class="gcard">
-          <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy" style="image-rendering:pixelated">
-            <div class="ph"><img src="img/ck_guide.webp" alt="" width="780" height="1560" loading="lazy"></div></div>
+          <div class="gpic"><img src="../corekeeper/img/b-banner-the-undergrounds.png" alt="コアキーパーの地下世界" loading="lazy" style="image-rendering:pixelated"></div>
           <div class="gtxt">
             <h3>コア<br>キーパー</h3>
             <p>地下を掘り進めて、<span class="nb">ボスを倒していくサンドボックス。</span></p>
@@ -284,8 +306,7 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
           </div>
         </article>
         <article class="gcard">
-          <div class="gpic"><img src="../img/arcadia-hero.jpg" alt="アルカディアRPGの画面" loading="lazy">
-            <div class="ph"><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"></div></div>
+          <div class="gpic"><img src="../img/arcadia-hero.jpg" alt="アルカディアRPGの画面" loading="lazy"></div>
           <div class="gtxt">
             <h3>アルカディア<br>RPG</h3>
             <p>職業を選んで、<span class="nb">敵やボスと戦うRPG。</span></p>
@@ -301,18 +322,19 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
   <section class="faq">
     <div class="wrap on lane-r" data-road="r">
       <h2>よくある質問</h2>
-      <div class="list">
-        <details><summary>公式の攻略サイトですか？<b></b></summary><p>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</p></details>
-        <details><summary>お金はかかりますか？<b></b></summary><p>かかりません。登録やアプリのインストールも要りません。</p></details>
-        <details><summary>ネタバレは見えてしまいますか？<b></b></summary><p>コアキーパー攻略では、終盤のボスやエリアを押すまで隠しています。</p></details>
-        <details><summary>どのゲームに対応していますか？<b></b></summary><p>今はコアキーパーとアルカディアRPGに対応しています。</p></details>
-      </div>
+      <dl class="list">
+        <div class="qa"><dt>公式の攻略サイトですか？</dt><dd>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</dd></div>
+        <div class="qa"><dt>お金はかかりますか？</dt><dd>かかりません。登録やアプリのインストールも要りません。</dd></div>
+        <div class="qa"><dt>ネタバレは見えてしまいますか？</dt><dd>コアキーパー攻略では、終盤のボスやエリアを押すまで隠しています。</dd></div>
+        <div class="qa"><dt>どのゲームに対応していますか？</dt><dd>今はコアキーパーとアルカディアRPGに対応しています。</dd></div>
+      </dl>
     </div>
   </section>
 
   <section class="end">
     <div class="wrap">
       <div class="on" data-road-end>
+        <div class="goal" aria-hidden="true"></div>
         <h2><span>迷わず、</span><span>遊ぼう。</span></h2>
         <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
@@ -324,6 +346,7 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
 <footer>
   <div class="wrap">
     <a class="logo" href="./"><img src="img/mark.webp" alt="" width="30" height="30">まよナビ</a>
+    <nav class="flinks" aria-label="攻略"><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
     <p>個人運営の非公式ゲーム攻略サイト<br>&copy; 2026 まよナビ</p>
   </div>
 </footer>
@@ -332,6 +355,7 @@ footer .logo{font-size:19px}footer .logo img{width:30px;height:30px}
 (()=>{
 const main=document.getElementById('main'),svg=main.querySelector('.road'),way=svg.querySelector('path'),head=main.querySelector('.head');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const goal=main.querySelector('.goal'),pars=[...main.querySelectorAll('[data-par]')];
 let pts=[],y1=0,last=-1;
 
 // 道:羊の手(羊の絵の裏)から始まり、各ブロックの片側に空けた通り道(lane-r / lane-l)を下りていく
@@ -352,8 +376,8 @@ function build(){
     const x=R?r.right-mr.left-g/2:r.left-mr.left+g/2;
     for(const q of [{x,y:r.top-mr.top-M},{x,y:r.bottom-mr.top+M}])if(q.y>P[P.length-1].y+1)P.push(q);
   });
-  const er=main.querySelector('.end').getBoundingClientRect();
-  P.push({x:W*.5,y:er.top-mr.top+Math.min(er.height*.2,160)});
+  const gr=main.querySelector('.goal').getBoundingClientRect();
+  P.push({x:gr.left-mr.left+gr.width/2,y:gr.top-mr.top+gr.height/2});
   // 曲がるのはブロックとブロックの間だけ
   let d=`M${P[0].x} ${P[0].y}`;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
@@ -375,8 +399,15 @@ function update(){
   for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
   if(target>=y1)n=pts.length-1;
   if(n!==last){last=n;let d='M'+pts[0][0]+' '+pts[0][1];for(let i=1;i<=n;i++)d+='L'+pts[i][0]+' '+pts[i][1];way.setAttribute('d',d)}
-  const p=pts[n];head.style.transform=`translate(${p[0]}px,${p[1]}px)`;
-  head.style.opacity=n>2&&n<pts.length-1?1:0;
+  const p=pts[n],q=pts[Math.max(0,n-4)];
+  // 進む向きに少し傾く
+  const tilt=n>4?Math.max(-22,Math.min(22,Math.atan2(p[0]-q[0],p[1]-q[1])*-40)):0;
+  head.style.transform=`translate(${p[0]}px,${p[1]}px) rotate(${tilt.toFixed(1)}deg)`;
+  head.style.opacity=n>2?1:0;
+  goal.classList.toggle('hit',n===pts.length-1);
+  // 2枚目のスマホは少し遅れて動く
+  if(!still)pars.forEach(el=>{const r=el.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+    el.style.translate=`0 ${((r.top+r.height/2-innerHeight/2)*-.08).toFixed(1)}px`});
 }
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
 let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
