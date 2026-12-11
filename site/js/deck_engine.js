@@ -5,7 +5,7 @@ const dkR = n => Math.floor(Math.random() * n);
 const dkShuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = dkR(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let dkFxQ = [];
 const dkFx = (...a) => dkFxQ.push(a);
-const DK_FLOORS = 15, DK_HP0 = 60, DK_HP_STEP = 5, DK_HP_MAX = 10, DK_FOE_MAX = 4;
+const DK_FLOORS = 10, DK_HP0 = 60, DK_HP_STEP = 5, DK_HP_MAX = 10, DK_FOE_MAX = 4;
 const dkeA = f => 4 + f * 0.52;
 const dkeHp = f => 12 + f * 3.3;
 const dkeAlive = r => r.b.foes.map((f, i) => f.hp > 0 ? i : -1).filter(i => i >= 0);
@@ -23,14 +23,14 @@ function dkeFoe(mon, src, key, hp, A, name) {
   };
 }
 function dkeEncounter(r, kind) {
-  const f = r.floor, A = dkeA(f), H = dkeHp(f), foes = [];
+  const I = DK_ISLES[r.isle || 0], f = r.floor, fe = f * 1.4, A = dkeA(fe) * I.a, H = dkeHp(fe) * I.h, foes = [];
   const pick = pool => { let c = pool.filter(m => !r.seen.includes(m)); if (!c.length) c = pool; const m = c[dkR(c.length)]; r.seen.push(m); return m; };
   const all = Array.from({ length: DK_MON_JA.length - 1 }, (_, i) => i + 1).filter(m => !DK_MINION.includes(m));
   if (kind === "boss") {
     const B = DK_BOSSES[r.boss];
-    foes.push(dkeFoe(B.mon, "b", r.boss, B.hp, 0, B.ja));
+    const b = dkeFoe(B.mon, "b", r.boss, B.hp * I.bh, 0, B.ja); b.am = I.ba; foes.push(b);
   } else if (kind === "elite") {
-    const keys = Object.keys(DK_ELITES), k = keys[dkR(keys.length)], E = DK_ELITES[k], eh = (55 + f * 4.5) * E.hp;
+    const keys = Object.keys(DK_ELITES), k = keys[dkR(keys.length)], E = DK_ELITES[k], eh = (55 + fe * 4.5) * E.hp * I.h;
     foes.push(dkeFoe(E.mon, "e", k, eh, A * 1.2, E.ja));
     if (E.pair) { const g = dkeFoe(E.mon, "e", k, eh, A * 1.2, E.ja); g.step = 1; foes.push(g); }
   } else {
@@ -44,8 +44,10 @@ function dkeEncounter(r, kind) {
 function dkeIntent(r, f) {
   if (f.splitNow) return { split: 1 };
   if (f.bombT === 1) return { a: f.A * 3, boom: 1 };
-  const K = dkeDef(f), M = K.moves(f.A || 1);
-  return M[f.step % M.length];
+  const K = dkeDef(f), M = K.moves(f.A || 1), m = M[f.step % M.length];
+  if (!f.am || f.am === 1) return m;
+  const o = { ...m }; for (const k of ["a", "b", "heal"]) if (o[k]) o[k] = Math.round(o[k] * f.am);
+  return o;
 }
 const dkeFoeAtk = (r, f, a) => Math.max(0, Math.floor((a + f.str) * (f.weak > 0 ? 0.75 : 1) * (r.b.vuln > 0 ? 1.5 : 1)));
 
@@ -78,7 +80,7 @@ function dkeSummon(r, n) {
   const B = r.b;
   for (let k = 0; k < n; k++) {
     if (dkeAlive(r).length >= DK_FOE_MAX) break;
-    const m = DK_MINION[dkR(DK_MINION.length)], f = dkeFoe(m, "n", "swarm", 12 + dkR(4), 6, DK_MON_JA[m]);
+    const m = DK_MINION[dkR(DK_MINION.length)], I = DK_ISLES[r.isle || 0], f = dkeFoe(m, "n", "swarm", (12 + dkR(4)) * I.h, 6 * I.a, DK_MON_JA[m]);
     f.minion = 1; f.it = dkeIntent(r, f);
     B.foes.push(f); dkFx("info", B.foes.length - 1, "登場");
   }
@@ -266,10 +268,11 @@ function dkeRewards(own, elite) {
 }
 function dkeOpts(f) {
   if (f >= DK_FLOORS) return ["boss"];
-  if (f === 1) return ["fight", "fight"];
+  if (f === 1) return ["fight", "event"];
   if (f === DK_FLOORS - 1) return ["rest", "shrine"];
-  const pick = () => { const x = Math.random(); if (f >= 4 && x < 0.2) return "elite"; if (f >= 4 && x < 0.36) return "rest"; if (f >= 3 && x < 0.48) return "shrine"; return "fight"; };
+  const pick = () => { const x = Math.random(); if (f >= 3 && x < 0.18) return "elite"; if (f >= 3 && x < 0.3) return "rest"; if (f >= 3 && x < 0.38) return "shrine"; if (x < 0.48) return "chest"; if (x < 0.62) return "event"; return "fight"; };
   const a = pick(); let b = pick(), g = 0;
-  while (b === a && a !== "fight" && g++ < 6) b = pick();
+  while (b === a && g++ < 20) b = pick();
+  if (b === a) b = a === "fight" ? "event" : "fight";
   return [a, b];
 }

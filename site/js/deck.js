@@ -2,10 +2,16 @@
    データは deck_data.js、戦いのしくみは deck_engine.js。ここは画面・演出・入口。
    カードは小判で買う。塔の中ではカードは増えない（報酬は「買ったカード」の中からだけ出る）。
    手札の操作（長押しで拡大・上スワイプで使う・右クリックで拡大）と演出・効果音はメガポケから移植。 */
-const DK_KEY = "kr-dk-run", DK_VER = 2;
-let dk = null, dkBusy = false, dkPend = null, dkNew = 0, dkShopR = 0, dkShopG = "";
+const DK_KEY = "kr-dk-run", DK_VER = 3;
+let dk = null, dkBusy = false, dkPend = null, dkNew = 0, dkShopR = 0, dkShopG = "", dkIsleSel = -1;
 const dkWait = ms => new Promise(r => setTimeout(r, ms));
-function dkMeta() { const g = (S.game && S.game.dk) || {}; return { own: g.own || {}, hp: g.hp || 0, best: g.best || 0, runs: g.runs || 0, wins: g.wins || 0 }; }
+function dkMeta() { const g = (S.game && S.game.dk) || {}; return { own: g.own || {}, hp: g.hp || 0, best: g.best || 0, runs: g.runs || 0, wins: g.wins || 0, ship: g.ship || {}, clr: g.clr || {}, st: g.st || {} }; }
+const dkLvNow = () => { try { return levelOf(econ().totalMin).lv; } catch (e) { return 1; } };
+// 使えるカード：最初からの8種＋レベルで解放＋小判で買った
+function dkHas(id, m, lv) { m = m || dkMeta(); lv = lv || dkLvNow(); const c = DK_CARDS[id]; if (!c || c.r < 1) return false; return DK_FREE.includes(id) || !!m.own[id] || (dkLvOf(id) > 0 && lv >= dkLvOf(id)); }
+function dkOwned() { const m = dkMeta(), lv = dkLvNow(); return Object.keys(DK_CARDS).filter(id => dkHas(id, m, lv)); }
+// 島に行けるか：1つ目はいつでも。2つ目からは前の島の灯をともして、船賃を払う
+function dkIsleState(i, m) { m = m || dkMeta(); if (i === 0) return "open"; if (!m.clr[i - 1]) return "lock"; return m.ship[i] ? "open" : "ship"; }
 function dkLoad() { if (dk) return; try { dk = JSON.parse(localStorage.getItem(DK_KEY) || "null"); } catch (e) { dk = null; } if (dk && dk.v !== DK_VER) dk = null; }
 function dkSave() { try { if (dk) localStorage.setItem(DK_KEY, JSON.stringify(dk)); else localStorage.removeItem(DK_KEY); } catch (e) {} }
 const dkHpCost = lv => 100 * (lv + 1);
@@ -101,6 +107,8 @@ const DK_NODE_ICON = {
   elite: '<path d="M12 10c2 10 6 14 10 16M52 10c-2 10-6 14-10 16"/><path d="M32 16c11 0 18 8 18 18 0 7-4 11-8 13v8H22v-8c-4-2-8-6-8-13 0-10 7-18 18-18z" fill="currentColor" fill-opacity=".25"/><path d="M32 16c11 0 18 8 18 18 0 7-4 11-8 13v8H22v-8c-4-2-8-6-8-13 0-10 7-18 18-18z"/><circle cx="25" cy="34" r="4" fill="currentColor"/><circle cx="39" cy="34" r="4" fill="currentColor"/>',
   rest: '<path d="M32 8c3 8 12 12 12 22a12 12 0 01-24 0c0-6 3-9 6-12 0 5 2 7 4 8-1-8 2-13 2-18z" fill="currentColor" fill-opacity=".3"/><path d="M32 8c3 8 12 12 12 22a12 12 0 01-24 0c0-6 3-9 6-12 0 5 2 7 4 8-1-8 2-13 2-18z"/><path d="M12 54l40-10M12 44l40 10" stroke-width="4"/>',
   shrine: '<path d="M6 14c14 3 38 3 52 0M12 24h40M18 14v42M46 14v42" stroke-width="4"/><path d="M28 24v8h8v-8"/>',
+  chest: '<path d="M8 28h48v24H8z" fill="currentColor" fill-opacity=".25"/><path d="M8 28h48v24H8zM8 28c0-10 6-16 24-16s24 6 24 16M8 36h48"/><rect x="28" y="32" width="8" height="9" rx="2" fill="currentColor"/>',
+  event: '<circle cx="32" cy="32" r="24" fill="currentColor" fill-opacity=".2"/><circle cx="32" cy="32" r="24"/><path d="M25 25a7 7 0 1114 1c0 5-7 6-7 11"/><circle cx="32" cy="45" r="2.5" fill="currentColor"/>',
   boss: '<path d="M8 48l4-28 12 12 8-18 8 18 12-12 4 28z" fill="currentColor" fill-opacity=".3"/><path d="M8 48l4-28 12 12 8-18 8 18 12-12 4 28zM8 56h48"/><circle cx="32" cy="38" r="3" fill="currentColor"/>'
 };
 // 追加の絵（新しいカード用）
@@ -186,8 +194,10 @@ const DK_INT_ICON = {
 };
 // 階ごとの背景（冒険の背景画像。無ければ色だけ）
 const DK_BG = [[4, ["ruins", "village", "forest"]], [8, ["cave", "cellar"]], [12, ["canal", "harbor", "gate"]], [14, ["storm", "sea", "gate"]], [99, ["throne", "castle", "night_hall", "hall"]]];
-function dkBgSrc(f) {
+function dkBgSrc(f, isle) {
   if (typeof RPG_BG === "undefined") return "";
+  if (isle == null && typeof dk !== "undefined" && dk) isle = dk.isle;
+  if (isle != null && DK_ISLES[isle]) { for (const k of DK_ISLES[isle].bg[f <= 6 ? 0 : 1]) if (RPG_BG[k]) return RPG_BG[k]; }
   for (const [mx, ks] of DK_BG) if (f <= mx) { for (const k of ks) if (RPG_BG[k]) return RPG_BG[k]; return ""; }
   return "";
 }
@@ -257,19 +267,44 @@ function dkFlush() {
 
 
 /* ---------- 冒険の進行 ---------- */
-function dkStart() {
+function dkStart(isle) {
   if (!ready()) return;
-  const m = dkMeta(), max = DK_HP0 + m.hp * DK_HP_STEP, bk = Object.keys(DK_BOSSES);
-  dk = { v: DK_VER, floor: 0, hp: max, max, deck: [...Array(5).fill("utsu"), ...Array(4).fill("mamoru"), "fumikomi"], seen: [], path: [], boss: bk[dkR(bk.length)], scr: "map", opts: dkeOpts(1) };
-  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.runs = (v.dk.runs || 0) + 1; });
-  dkSave(); dkOpen(); dkFx("ribbon", "1階から", "start"); dkDraw();
+  const m = dkMeta(); isle = isle || 0;
+  if (dkIsleState(isle, m) !== "open") return;
+  const kb = econ().koban;
+  if (kb < DK_PLAY_COST) { toast("小判が足りません（あと" + (DK_PLAY_COST - kb) + "枚）"); sfx("ng"); return; }
+  const max = DK_HP0 + m.hp * DK_HP_STEP;
+  dk = { v: DK_VER, isle, floor: 0, hp: max, max, deck: [...Array(5).fill("utsu"), ...Array(4).fill("mamoru"), "fumikomi"], seen: [], path: [], boss: DK_ISLES[isle].boss, scr: "map", opts: dkeOpts(1) };
+  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.runs = (v.dk.runs || 0) + 1; v.spend = [...(v.spend || []), { kind: "card", id: "play", cost: DK_PLAY_COST, at: Date.now() }]; });
+  sfx("coin"); dkOpen();
+  dkStory(0, "pick");
 }
-const DK_NODE = { fight: ["戦い", "ふつうの敵"], elite: ["強敵", "勝つと最大HP+5"], rest: ["休む", "HPを3割回復"], shrine: ["祠", "カードを1枚外せる"], boss: ["塔の主", "最後の戦い"] };
+// 物語。初めての所は必ず見る。読んだ所は「スキップ」でこの挑戦のあいだ飛ばせる
+function dkStory(fi, then) {
+  const seen = dkMeta().st[dk.isle];
+  if (dk.skipSt && seen != null && fi <= seen) return dkThen(then);
+  dk.scr = "story"; dk.stF = fi; dk.stThen = then; dkSave(); dkDraw();
+}
+function dkThen(t) {
+  if (t === "pick") { dk.rew = dkeRewards(dkOwned(), false); dk.rewKind = "start"; dk.scr = "reward"; dkSave(); dkDraw(); if (!dk.rew.length) dkThen("map"); return; }
+  if (t === "end") return dkEnd(true);
+  dk.scr = "map"; dkSave(); dkDraw();
+  if (dk.floor === 0) dkFx("ribbon", DK_ISLES[dk.isle].ja, "start");
+}
+function dkStoryDone(skip) {
+  const fi = dk.stF, isle = dk.isle;
+  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.st = { ...(v.dk.st || {}) }; v.dk.st[isle] = Math.max(v.dk.st[isle] == null ? -1 : v.dk.st[isle], fi); });
+  if (skip) dk.skipSt = 1;
+  dkThen(dk.stThen);
+}
+const DK_NODE = { fight: ["戦い", "ふつうの敵"], elite: ["強敵", "勝つと最大HP+5"], rest: ["休む", "HPを3割回復"], shrine: ["祠", "カードを1枚外せる"], chest: ["宝箱", "めずらしいカードが入っている"], event: ["ふしぎな出来事", "何が起きるかは行ってみないとわからない"], boss: ["塔の主", "灯を取り戻す"] };
 function dkGo(i) {
   const k = dk.opts[i]; if (!k) return;
   dk.floor++; (dk.path = dk.path || []).push(k);
   if (k === "rest") dk.scr = "rest";
-  else if (k === "shrine") dk.scr = "shrine";
+  else if (k === "shrine") { dk.scr = "shrine"; dk.shMode = "rm"; }
+  else if (k === "chest") { dk.rew = dkeRewards(dkOwned(), true); dk.rewKind = "chest"; dk.scr = "reward"; dkSnd("win"); }
+  else if (k === "event") { dk.ev = dkR(DK_EVENTS.length); dk.scr = "event"; }
   else {
     dkFxQ = []; dkNew = 0; dkPend = null;
     dkeBattle(dk, k); dk.scr = "battle";
@@ -278,12 +313,22 @@ function dkGo(i) {
   dkSave(); dkDraw();
 }
 function dkNext() {
-  if (dk.floor >= DK_FLOORS) return dkEnd(true);
-  dk.opts = dkeOpts(dk.floor + 1); dk.scr = "map"; dk.rew = null; dkSave(); dkDraw();
+  dk.rew = null;
+  if (dk.floor >= DK_FLOORS) return dkStory(DK_FLOORS + 1, "end");
+  dk.opts = dkeOpts(dk.floor + 1); dkStory(dk.floor + 1, "map");
+}
+function dkEvent(o) {
+  const E = DK_EVENTS[dk.ev];
+  if (o === "heal") { dk.hp = Math.min(dk.max, dk.hp + Math.round(dk.max * 0.25)); dkSnd("heal"); return dkNext(); }
+  if (o === "maxhp") { dk.max += 4; dk.hp += 4; dkSnd("heal"); return dkNext(); }
+  if (o === "rare") { dk.hp = Math.max(1, dk.hp - 8); const hi = dkOwned().filter(id => DK_CARDS[id].r >= 2); dk.rew = hi.length ? dkShuffle(hi).slice(0, 3) : dkeRewards(dkOwned(), false); dk.rewKind = "event"; dk.scr = "reward"; dkSnd("hit"); dkSave(); return dkDraw(); }
+  if (o === "card") { dk.rew = dkeRewards(dkOwned(), false); dk.rewKind = "event"; dk.scr = "reward"; dkSave(); return dkDraw(); }
+  if (o === "swap" || o === "dup") { dk.scr = "shrine"; dk.shMode = o; dkSave(); return dkDraw(); }
+  return dkNext();
 }
 function dkEnd(win) {
-  const fl = dk.floor;
-  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.best = Math.max(v.dk.best || 0, fl); if (win) v.dk.wins = (v.dk.wins || 0) + 1; });
+  const fl = dk.isle * DK_FLOORS + dk.floor, isle = dk.isle;
+  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.best = Math.max(v.dk.best || 0, fl); if (win) { v.dk.wins = (v.dk.wins || 0) + 1; v.dk.clr = { ...(v.dk.clr || {}) }; v.dk.clr[isle] = (v.dk.clr[isle] || 0) + 1; } });
   dk.b = null; dk.scr = "end"; dk.win = win; dkPend = null; dkBusy = false;
   dkSnd(win ? "win" : "lose"); dkSave(); dkDraw();
 }
@@ -308,9 +353,9 @@ async function dkVictory() {
   if (!dk || !dk.b) return;
   const kind = dk.b.kind; dk.b = null; dkPend = null;
   dkSnd("win");
-  if (kind === "boss") return dkEnd(true);
+  if (kind === "boss") return dkStory(DK_FLOORS + 1, "end");
   if (kind === "elite") { dk.max += 5; dk.hp += 5; }
-  dk.rew = dkeRewards(Object.keys(dkMeta().own), kind === "elite"); dk.rewKind = kind;
+  dk.rew = dkeRewards(dkOwned(), kind === "elite"); dk.rewKind = kind;
   dk.scr = "reward"; dkSave(); dkDraw();
 }
 async function dkEndTurn() {
@@ -413,16 +458,17 @@ function dkMapHtml() {
   const bossSrc = typeof rpgMonSrc === "function" ? rpgMonSrc(DK_BOSSES[dk.boss].mon) : "";
   return dkHead() + `<div class="dk-pane dk-map">
     <div class="dk-mcol"><div class="dk-path">${rows.join("")}</div></div>
-    <div class="dk-choose"><div class="dk-bossbox">${bossSrc ? `<img src="${bossSrc}" alt="">` : ""}<div><small>${DK_FLOORS}階の塔の主</small><b>${esc(DK_BOSSES[dk.boss].ja)}</b></div></div>
-      <div class="dk-h">${nf}階<small>${nf === DK_FLOORS ? "塔の主がいる" : "どちらへ進む？"}</small></div>
+    <div class="dk-choose"><div class="dk-bossbox">${bossSrc ? `<img src="${bossSrc}" alt="">` : ""}<div><small>${DK_ISLES[dk.isle].ja}・${DK_FLOORS}階の塔の主</small><b>${esc(DK_BOSSES[dk.boss].ja)}</b></div></div>
+      <div class="dk-h">${nf}階<small>${nf === DK_FLOORS ? "塔の主がいる" : "どちらへ進む？"}</small><button type="button" class="dk-storyb" data-dk="restory">この階の話</button></div>
       <div class="dk-opts">${dk.opts.map((k, i) => `<button type="button" class="dk-opt o-${k}" data-dk="go" data-i="${i}" style="--d:${i * 90}ms"><i>${dkSvg(DK_NODE_ICON[k])}</i><b>${DK_NODE[k][0]}</b><small>${DK_NODE[k][1]}</small></button>`).join("")}</div></div></div>`;
 }
 function dkScreenHtml() {
   if (dk.scr === "map") return dkMapHtml();
   if (dk.scr === "reward") {
     const r = dk.rew || [];
-    return dkHead() + `<div class="dk-pane dk-rew"><div class="dk-rays"></div><div class="dk-h glow">勝利</div>${dk.rewKind === "elite" ? `<div class="dk-gain">最大HP <b>+5</b></div>` : ""}
-      ${r.length ? `<p class="dk-p">1枚えらんでデッキに入れる</p><div class="dk-pick">${r.map((id, i) => `<button type="button" data-dk="take" data-id="${id}" style="--d:${i * 120}ms">${dkCardHtml(id)}</button>`).join("")}</div>` : `<p class="dk-p">ここで選べるのは、小判で買ったカードだけです。</p>`}
+    const RT = { start: "相棒のカード", chest: "宝箱", event: DK_EVENTS[dk.ev] ? DK_EVENTS[dk.ev].ja : "" }[dk.rewKind] || "勝利";
+    return dkHead() + `<div class="dk-pane dk-rew"><div class="dk-rays"></div><div class="dk-h glow">${RT}</div>${dk.rewKind === "elite" ? `<div class="dk-gain">最大HP <b>+5</b></div>` : ""}
+      ${r.length ? `<p class="dk-p">${dk.rewKind === "start" ? "最初のデッキに1枚入れて出発する" : "1枚えらんでデッキに入れる"}</p><div class="dk-pick">${r.map((id, i) => `<button type="button" data-dk="take" data-id="${id}" style="--d:${i * 120}ms">${dkCardHtml(id)}</button>`).join("")}</div>` : `<p class="dk-p">ここで選べるのは、小判で買ったカードだけです。</p>`}
       <button type="button" class="dk-link" data-dk="skip">${r.length ? "入れない" : "次へ"}</button></div>`;
   }
   if (dk.scr === "rest") {
@@ -430,9 +476,22 @@ function dkScreenHtml() {
     return dkHead() + `<div class="dk-pane dk-camp"><div class="dk-fire">${dkSvg(DK_NODE_ICON.rest)}<i></i><i></i><i></i></div><div class="dk-h">たき火</div><p class="dk-p">ひと休みして、HPを<b>${hl}</b>回復する</p><button type="button" class="dk-go" data-dk="rest">休む</button></div>`;
   }
   if (dk.scr === "shrine") {
-    return dkHead() + `<div class="dk-pane"><div class="dk-sicon">${dkSvg(DK_NODE_ICON.shrine)}</div><div class="dk-h">祠</div><p class="dk-p">外すカードを1枚えらぶ${dk.deck.length <= 5 ? "（これ以上は外せません）" : ""}</p>
-      <div class="dk-list">${dk.deck.map((id, i) => `<button type="button" data-dk="rm" data-i="${i}"${dk.deck.length <= 5 ? " disabled" : ""}>${dkCardHtml(id)}</button>`).join("")}</div>
-      <button type="button" class="dk-link" data-dk="skip">外さない</button></div>`;
+    const md = dk.shMode || "rm", lock = md === "rm" && dk.deck.length <= 5;
+    const T = { rm: ["祠", "外すカードを1枚えらぶ" + (lock ? "（これ以上は外せません）" : ""), "外さない"], swap: ["旅の商人", "取りかえるカードを1枚えらぶ", "やめる"], dup: ["くもった鏡", "写すカードを1枚えらぶ", "やめる"] }[md];
+    return dkHead() + `<div class="dk-pane"><div class="dk-sicon">${dkSvg(DK_NODE_ICON[md === "rm" ? "shrine" : "event"])}</div><div class="dk-h">${T[0]}</div><p class="dk-p">${T[1]}</p>
+      <div class="dk-list">${dk.deck.map((id, i) => `<button type="button" data-dk="rm" data-i="${i}"${lock ? " disabled" : ""}>${dkCardHtml(id)}</button>`).join("")}</div>
+      <button type="button" class="dk-link" data-dk="skip">${T[2]}</button></div>`;
+  }
+  if (dk.scr === "event") {
+    const E = DK_EVENTS[dk.ev];
+    return dkHead() + `<div class="dk-pane dk-evp"><div class="dk-sicon">${dkSvg(DK_NODE_ICON.event)}</div><div class="dk-h">${esc(E.ja)}</div><p class="dk-p">${esc(E.txt)}</p>
+      <div class="dk-evo">${E.opt.map(([k, l]) => `<button type="button" class="dk-opt" data-dk="ev" data-k="${k}"><b>${esc(l)}</b></button>`).join("")}</div></div>`;
+  }
+  if (dk.scr === "story") {
+    const fi = dk.stF, seen = dkMeta().st[dk.isle], read = seen != null && fi <= seen, I = DK_ISLES[dk.isle];
+    const lab = fi === 0 ? I.ja : fi > DK_FLOORS ? "灯がともった" : fi + "階";
+    return `<div class="dk-pane dk-story"><div class="dk-stisle">${esc(I.ja)}</div><div class="dk-h">${lab}</div><p class="dk-sttxt">${esc(DK_STORY[dk.isle][fi] || "")}</p>
+      <button type="button" class="dk-go" data-dk="stok">${fi > DK_FLOORS ? "島をあとにする" : "進む"}</button>${read && fi <= DK_FLOORS ? `<button type="button" class="dk-link" data-dk="stskip">読んだ話はスキップ</button>` : ""}</div>`;
   }
   if (dk.scr === "deck" || dk.scr === "pile") {
     const B = dk.b, list = dk.scr === "deck" ? dk.deck : dk.pileK === "draw" ? B.draw : B.disc;
@@ -441,9 +500,9 @@ function dkScreenHtml() {
   }
   if (dk.scr === "end") {
     return `<div class="dk-pane dk-endp ${dk.win ? "win" : "lose"}"><div class="dk-rays"></div>${dk.win ? `<div class="dk-crown">${dkSvg(DK_NODE_ICON.boss)}</div>` : ""}
-      <div class="dk-h big">${dk.win ? "制覇" : "力尽きた"}</div>
-      <p class="dk-p">${dk.win ? DK_FLOORS + "階の" + esc(DK_BOSSES[dk.boss].ja) + "をたおした" : dk.floor + "階まで到達"}</p>
-      <div class="dk-endst"><span><b>${dk.floor}</b>到達</span><span><b>${dk.deck.length}</b>デッキ</span><span><b>${Math.max(dkMeta().best, dk.floor)}</b>最高</span></div>
+      <div class="dk-h big">${dk.win ? "灯がともった" : "力尽きた"}</div>
+      <p class="dk-p">${dk.win ? esc(DK_ISLES[dk.isle].ja) + "の" + esc(DK_BOSSES[dk.boss].ja) + "をたおした" + (DK_ISLES[dk.isle + 1] ? "。次は" + esc(DK_ISLES[dk.isle + 1].ja) + "（船賃" + DK_SHIP_COST + "小判）" : "") : esc(DK_ISLES[dk.isle].ja) + " " + dk.floor + "階まで到達"}</p>
+      <div class="dk-endst"><span><b>${dk.floor}</b>到達</span><span><b>${dk.deck.length}</b>デッキ</span><span><b>${dk.isle + 1}</b>島目</span></div>
       <button type="button" class="dk-go" data-dk="done">もどる</button></div>`;
   }
   return "";
@@ -530,31 +589,49 @@ function dkClose() { const o = $("dk"); if (o) o.hidden = true; document.body.cl
 /* ---------- 入口（冒険タブの「カード」） ---------- */
 function dkLobbyHtml() {
   dkLoad();
-  const m = dkMeta(), kb = econ().koban, ids = Object.keys(DK_CARDS).filter(id => DK_CARDS[id].r > 0);
-  const own = ids.filter(id => m.own[id]).length, cost = dkHpCost(m.hp);
+  const m = dkMeta(), kb = econ().koban, lv = dkLvNow(), ids = Object.keys(DK_CARDS).filter(id => DK_CARDS[id].r > 0);
+  const own = ids.filter(id => dkHas(id, m, lv)).length, cost = dkHpCost(m.hp);
+  if (dkIsleSel < 0) { dkIsleSel = 0; DK_ISLES.forEach((_, i) => { if (dkIsleState(i, m) !== "lock") dkIsleSel = i; }); }
   const RJ = ["すべて", "ふつう", "めずらしい", "伝説"], GO = ["", "psn", "str", "blk", "exh", "spd", "neu"];
   const list = ids.filter(id => (!dkShopR || DK_CARDS[id].r === dkShopR) && (!dkShopG || DK_CARDS[id].g === dkShopG))
     .sort((a, b) => DK_CARDS[a].r - DK_CARDS[b].r || GO.indexOf(DK_CARDS[a].g) - GO.indexOf(DK_CARDS[b].g) || DK_CARDS[a].c - DK_CARDS[b].c);
   const shop = list.map(id => {
-    const has = m.own[id], p = DK_PRICE[DK_CARDS[id].r];
-    return `<div class="dk-item${has ? " own" : ""}"><button type="button" class="dk-cardb" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}</button>${has ? `<span class="dk-owned">${dkSvg('<path d="M14 33l12 12 24-26" stroke-width="6"/>')}所持</span>` : `<button type="button" class="dk-buy${kb < p ? " short" : ""}" data-dk="buy" data-id="${id}"><i class="kb"></i>${p}</button>`}</div>`;
+    const has = dkHas(id, m, lv), p = DK_PRICE[DK_CARDS[id].r], lvn = dkLvOf(id);
+    const tag = has ? `<span class="dk-owned">${dkSvg('<path d="M14 33l12 12 24-26" stroke-width="6"/>')}${DK_FREE.includes(id) ? "最初から" : m.own[id] ? "所持" : "Lv." + lvn + "で解放"}</span>`
+      : `<button type="button" class="dk-buy${kb < p ? " short" : ""}" data-dk="buy" data-id="${id}"><i class="kb"></i>${p}</button>${lvn ? `<small class="dk-lvn">Lv.${lvn}で解放</small>` : ""}`;
+    return `<div class="dk-item${has ? " own" : ""}"><button type="button" class="dk-cardb" data-dk="zoom" data-id="${id}">${dkCardHtml(id)}</button>${tag}</div>`;
   }).join("");
-  const fan = ["dotou", "kongo", "fukutsu"].map((id, i) => `<div class="f${i}">${dkCardHtml(id)}</div>`).join("");
-  const bg = dkBgSrc(DK_FLOORS);
+  const I = DK_ISLES[dkIsleSel], st = dkIsleState(dkIsleSel, m), cont = dk && dk.scr !== "end";
+  const isles = DK_ISLES.map((x, i) => { const s2 = dkIsleState(i, m); return `<button type="button" class="dk-isl ${s2}" data-dk="isle" data-i="${i}" aria-pressed="${dkIsleSel === i}"><b>${i + 1}</b><small>${s2 === "lock" ? "？？？" : esc(x.ja)}</small>${m.clr[i] ? '<i class="lit"></i>' : ""}</button>`; }).join("");
+  const bg = dkBgSrc(DK_FLOORS, dkIsleSel);
+  const btn = cont ? `<button type="button" class="dk-go" data-dk="start">つづきから<small>${esc(DK_ISLES[dk.isle || 0].ja)} ${dk.floor}階</small></button><button type="button" class="dk-link" data-dk="quit">この挑戦をやめる</button>`
+    : st === "open" ? `<button type="button" class="dk-go" data-dk="start" data-i="${dkIsleSel}">塔にのぼる<small><i class="kb"></i>${DK_PLAY_COST}</small></button>`
+    : st === "ship" ? `<button type="button" class="dk-go ship" data-dk="ship" data-i="${dkIsleSel}">船で渡る<small><i class="kb"></i>${DK_SHIP_COST}</small></button>`
+    : `<p class="dk-lockp">${esc(DK_ISLES[dkIsleSel - 1].ja)}の灯をともすと、船が出る</p>`;
   return `<div class="dk-lobby">
-    <div class="dk-hero"${bg ? ` style="--hero:url('${bg}')"` : ""}><div class="dk-fan">${fan}</div>
-      <div class="dk-htxt"><div class="dk-title">カードの塔</div><div class="dk-sub">小判でカードを買って、15階を目指す</div></div>
-      <div class="dk-stats"><span><b>${m.best}</b>最高到達</span><span><b>${m.runs}</b>挑戦</span><span><b>${m.wins}</b>制覇</span></div>
-      <button type="button" class="dk-go" data-dk="start">${dk ? `つづきから<small>${dk.floor}階</small>` : "塔にのぼる"}</button>${dk ? `<button type="button" class="dk-link" data-dk="quit">最初からやり直す</button>` : ""}</div>
+    <div class="dk-hero"${bg ? ` style="--hero:url('${bg}')"` : ""}>
+      <div class="dk-htxt"><div class="dk-title">${st === "lock" ? "霧の向こう" : esc(I.ja)}</div><div class="dk-sub">${st === "lock" ? "まだ見えない島" : `塔の主：${esc(DK_BOSSES[I.boss].ja)}${m.clr[dkIsleSel] ? `・灯をともした回数 ${m.clr[dkIsleSel]}` : ""}`}</div></div>
+      <div class="dk-isles">${isles}</div>
+      <div class="dk-stats"><span><b>${own}</b>使えるカード</span><span><b>${m.runs}</b>挑戦</span><span><b>${Object.keys(m.clr).length}</b>/${DK_ISLES.length} 灯</span></div>
+      ${btn}</div>
     <div class="dk-up"><i class="dk-upi">${dkSvg('<path d="M32 54C14 42 6 32 6 21A12 12 0 0132 14a12 12 0 0126 7c0 11-8 21-26 33z" fill="currentColor" fill-opacity=".3"/><path d="M32 54C14 42 6 32 6 21A12 12 0 0132 14a12 12 0 0126 7c0 11-8 21-26 33z"/>')}</i><div><b>体力</b><small>最大HP ${DK_HP0 + m.hp * DK_HP_STEP}${m.hp < DK_HP_MAX ? ` → <em>${DK_HP0 + (m.hp + 1) * DK_HP_STEP}</em>` : ""}</small><div class="dk-lv">${Array.from({ length: DK_HP_MAX }, (_, k) => `<i class="${k < m.hp ? "on" : ""}"></i>`).join("")}</div></div>${m.hp >= DK_HP_MAX ? `<span class="dk-owned">最大</span>` : `<button type="button" class="dk-buy${kb < cost ? " short" : ""}" data-dk="hpup"><i class="kb"></i>${cost}</button>`}</div>
     <div class="dk-shead"><b>カード</b><small>${own}/${ids.length}</small><div class="dk-own"><i style="width:${own / ids.length * 100}%"></i></div></div>
+    <p class="dk-shopnote">塔で手に入るのは、使えるカードだけ。強い島ほど、めずらしいカードがないと勝てない。</p>
     <div class="dk-rtabs">${RJ.map((l, r) => `<button type="button" data-dk="shopr" data-i="${r}" aria-pressed="${dkShopR === r}">${l}</button>`).join("")}</div>
     <div class="dk-gtabs">${GO.map(g => `<button type="button" data-dk="shopg" data-k="${g}" aria-pressed="${dkShopG === g}" class="g-${g || "all"}">${g ? DK_GROUP[g] : "全系統"}</button>`).join("")}</div>
     <div class="dk-shop">${shop || `<p class="note">この条件のカードはありません</p>`}</div></div>`;
 }
+function dkShip(i) {
+  if (!ready()) return;
+  if (dkIsleState(i) !== "ship") return;
+  const kb = econ().koban;
+  if (kb < DK_SHIP_COST) { toast("小判が足りません（あと" + (DK_SHIP_COST - kb) + "枚）"); sfx("ng"); return; }
+  patchDoc("game", v => { v.dk = v.dk || {}; v.dk.ship = { ...(v.dk.ship || {}), [i]: Date.now() }; v.spend = [...(v.spend || []), { kind: "card", id: "ship" + i, cost: DK_SHIP_COST, at: Date.now() }]; });
+  sfx("coin"); toast(DK_ISLES[i].ja + "への船が出る");
+}
 function dkBuy(id) {
   if (!ready()) return;
-  const c = DK_CARDS[id]; if (!c || c.r < 1 || dkMeta().own[id]) return;
+  const c = DK_CARDS[id]; if (!c || c.r < 1 || dkHas(id)) return;
   const cost = DK_PRICE[c.r], kb = econ().koban;
   if (kb < cost) { toast("小判が足りません（あと" + (cost - kb) + "枚）"); sfx("ng"); return; }
   patchDoc("game", v => { v.dk = v.dk || {}; v.dk.own = { ...(v.dk.own || {}), [id]: Date.now() }; v.spend = [...(v.spend || []), { kind: "card", id, cost, at: Date.now() }]; });
@@ -578,8 +655,10 @@ function dkOpenView(id) {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-dk]"); if (!b || b.disabled) return;
   const k = b.dataset.dk, i = +b.dataset.i;
-  if (k === "start") { dkLoad(); if (dk) dkOpen(); else dkStart(); return; }
-  if (k === "quit") { if (confirm("いまの挑戦をやめて、最初からやり直しますか？")) { if (dk && dk.scr !== "end") { const fl = dk.floor; patchDoc("game", v => { v.dk = v.dk || {}; v.dk.best = Math.max(v.dk.best || 0, fl); }); } dk = null; dkSave(); renderRPG(); } return; }
+  if (k === "start") { dkLoad(); if (dk) dkOpen(); else dkStart(i || 0); return; }
+  if (k === "ship") return dkShip(i);
+  if (k === "isle") { dkIsleSel = i; sfx("tap"); return renderRPG(); }
+  if (k === "quit") { if (confirm("いまの挑戦をやめますか？（払った小判は戻りません）")) { if (dk && dk.scr !== "end") { const fl = (dk.isle || 0) * DK_FLOORS + dk.floor; patchDoc("game", v => { v.dk = v.dk || {}; v.dk.best = Math.max(v.dk.best || 0, fl); }); } dk = null; dkSave(); renderRPG(); } return; }
   if (k === "buy") return dkBuy(b.dataset.id);
   if (k === "hpup") return dkHpUp();
   if (k === "shopr") { dkShopR = i; sfx("tap"); return renderRPG(); }
@@ -597,10 +676,20 @@ document.addEventListener("click", e => {
   }
   if (k === "pwinfo") { const fn = DK_PW[b.dataset.k]; if (fn && dk.b) toast(fn(dk.b.pw[b.dataset.k])); return; }
   if (k === "pile") { if (dkBusy) return; dk.back = dk.scr; dk.pileK = b.dataset.k; dk.scr = "pile"; return dkDraw(); }
-  if (k === "take") { dk.deck.push(b.dataset.id); dkSnd("card"); return dkNext(); }
-  if (k === "skip") return dkNext();
+  if (k === "take") { dk.deck.push(b.dataset.id); dkSnd("card"); return dk.rewKind === "start" && dk.scr === "reward" ? (dk.rewKind = "", dkThen("map")) : dkNext(); }
+  if (k === "skip") return dk.scr === "reward" && dk.rewKind === "start" ? (dk.rewKind = "", dkThen("map")) : dkNext();
+  if (k === "ev") return dkEvent(b.dataset.k);
+  if (k === "stok") return dkStoryDone(false);
+  if (k === "stskip") return dkStoryDone(true);
+  if (k === "restory") { dk.scr = "story"; dk.stF = dk.floor + 1; dk.stThen = "map"; return dkDraw(); }
   if (k === "rest") { const hl = Math.min(Math.round(dk.max * 0.3), dk.max - dk.hp); dk.hp += hl; dkSnd("heal"); return dkNext(); }
-  if (k === "rm") { if (dk.deck.length > 5) { dk.deck.splice(i, 1); dkSnd("swoosh"); } return dkNext(); }
+  if (k === "rm") {
+    const md = dk.shMode || "rm";
+    if (md === "rm" && dk.deck.length > 5) { dk.deck.splice(i, 1); dkSnd("swoosh"); }
+    else if (md === "swap") { const pool = dkOwned().filter(id => id !== dk.deck[i]); if (pool.length) { const nw = pool[dkR(pool.length)]; dk.deck[i] = nw; toast("「" + DK_CARDS[nw].n + "」になった"); dkSnd("card"); } }
+    else if (md === "dup") { dk.deck.push(dk.deck[i]); dkSnd("card"); }
+    dk.shMode = "rm"; return dkNext();
+  }
   if (k === "deck") { if (dkBusy) return; dk.back = dk.scr; dk.scr = "deck"; return dkDraw(); }
   if (k === "back") { dk.scr = dk.back || "map"; return dkDraw(); }
   if (k === "done") { dk = null; dkSave(); return dkClose(); }
