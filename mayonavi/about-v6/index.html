@@ -14,9 +14,11 @@
 <meta property="og:image" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/img/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.webp">
+<link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://p.typekit.net" crossorigin>
 <link rel="preload" href="img/sheep-guide.webp" as="image">
 <script>
-(function(d){var config={kitId:'kww7zub',scriptTimeout:3000,async:true},h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,'')+' wf-inactive'},config.scriptTimeout),tk=d.createElement('script'),f=false,s=d.getElementsByTagName('script')[0],a;h.className+=' wf-loading';tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!='complete'&&a!='loaded')return;f=true;clearTimeout(t);try{Typekit.load(Object.assign({},config,{active:function(){document.dispatchEvent(new Event('fontsready'))}}))}catch(e){}};s.parentNode.insertBefore(tk,s)})(document);
+(function(d){var shown=false;function done(){if(shown)return;shown=true;d.documentElement.classList.add('fshow');d.dispatchEvent(new Event('fontsready'))}setTimeout(done,3500);var config={kitId:'kww7zub',scriptTimeout:3000,async:true},h=d.documentElement,t=setTimeout(function(){h.className=h.className.replace(/\bwf-loading\b/g,'')+' wf-inactive';done()},config.scriptTimeout),tk=d.createElement('script'),f=false,s=d.getElementsByTagName('script')[0],a;h.className+=' wf-loading';tk.src='https://use.typekit.net/'+config.kitId+'.js';tk.async=true;tk.onload=tk.onreadystatechange=function(){a=this.readyState;if(f||a&&a!='complete'&&a!='loaded')return;f=true;clearTimeout(t);try{Typekit.load(Object.assign({},config,{active:done,inactive:done}))}catch(e){done()}};s.parentNode.insertBefore(tk,s)})(document);
 </script>
 <style>
 :root{
@@ -29,7 +31,8 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:500;font-size:16px;line-height:1.9;font-feature-settings:"palt" 1;letter-spacing:.02em}
+html.wf-loading:not(.fshow) body{opacity:0}
+body{transition:opacity .35s;margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:500;font-size:16px;line-height:1.9;font-feature-settings:"palt" 1;letter-spacing:.02em}
 h1,h2,h3,p,dl,dd{margin:0}
 h1,h2{font-weight:900;letter-spacing:-.02em}
 h3{font-weight:700}
@@ -389,7 +392,8 @@ build();
 
 // タイトルの文字
 document.querySelectorAll('.hero h1 .ch').forEach((c,i)=>c.style.transitionDelay=(i*55)+'ms');
-requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
+const go=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('ready')));
+if(document.documentElement.classList.contains('fshow'))go();else document.addEventListener('fontsready',go,{once:true});
 
 // 攻略画面は、見えている間だけ自動で切り替わる
 const imgs=[...document.querySelectorAll('.phonewrap .ph img')];let cur=0,timer=0;
