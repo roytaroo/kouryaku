@@ -84,7 +84,7 @@ img{display:block;max-width:100%;height:auto}
 
 /* ヘッダー */
 .top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 var(--side);padding-top:env(safe-area-inset-top,0px)}
-.logo{display:inline-flex;align-items:center;gap:9px}.logo .mk{width:38px;height:38px}.logo .wm{height:24px;width:auto}
+.logo{display:inline-flex;align-items:center;gap:9px}.logo .mk{width:38px;height:38px}.logo .wm{height:30px;width:auto;transform:rotate(-4deg)}
 
 /* 道 */
 main{position:relative}
@@ -114,20 +114,19 @@ section{position:relative}
 
 /* 1. ファーストビュー */
 .hero{text-align:center;padding:0 var(--side) 0}
-.hero h1{font-weight:900;line-height:1.2;margin:14px calc(var(--gut) - var(--side)) 0;white-space:nowrap;font-size:clamp(22px,calc(6.6*var(--vw)),30px);letter-spacing:.02em}
+.hero h1{font-weight:900;line-height:1.35;margin:18px calc(var(--gut) - var(--side)) 0;white-space:nowrap;font-size:clamp(20px,calc(6*var(--vw)),26px);letter-spacing:.06em}
 .hero h1 span{display:inline-block}
-.hero h1 .l2{color:var(--ink);background:linear-gradient(transparent 62%,var(--sun) 62%,var(--sun) 92%,transparent 92%);padding:0 .08em}
-.kv{position:relative;width:min(100%,400px);aspect-ratio:1/1.04;margin:0 auto}
-.kv::before{content:"";position:absolute;left:3%;right:3%;top:15%;aspect-ratio:1;border-radius:50%;background:var(--sun);animation:blob 10s ease-in-out infinite}
+.kv{position:relative;width:min(84%,320px);aspect-ratio:1/1.24;margin:22px auto 0}
+/* ADAYの縦長のアーチ。ふちがゆっくり揺れる */
+.kv::before{content:"";position:absolute;inset:0;background:var(--sun);border-radius:50% 50% 22% 22%/40% 40% 18% 18%;animation:arch 9s ease-in-out infinite}
+@keyframes arch{0%,100%{border-radius:50% 50% 22% 22%/40% 40% 18% 18%}30%{border-radius:56% 44% 26% 18%/43% 37% 21% 15%}65%{border-radius:44% 56% 18% 26%/37% 43% 15% 21%}}
 /* 英字ロゴは羊の後ろ。羊の頭がロゴに重なる */
-.kv .ttl{position:absolute;left:1%;right:1%;top:9%;z-index:2;transform:rotate(-7deg)}
-.kv .ttl img{width:100%;filter:drop-shadow(0 8px 0 #171f2e1f)}
-.kv .ttl.pop{transform:rotate(-7deg) scale(.4)}.kv .ttl.pop.in{transform:rotate(-7deg)}
-.kv .sheep{position:absolute;left:13%;right:13%;bottom:0;z-index:3}
+.kv .sheep{position:absolute;left:5%;right:5%;bottom:2%;z-index:3}
 .kv .sheep img{width:100%}
 .kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
 .hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100*var(--vw) - 116px));font-size:16px;font-weight:700;line-height:1.9}
-.hero .go{margin-top:22px}
+.hero .go{position:relative;margin-top:24px}
+.free{position:absolute;left:-14px;top:-16px;width:44px;height:44px;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:.04em;color:var(--ink);background:var(--sun);transform:rotate(-14deg);clip-path:polygon(50% 0,61% 11%,75% 6%,79% 21%,94% 25%,89% 39%,100% 50%,89% 61%,94% 75%,79% 79%,75% 94%,61% 89%,50% 100%,39% 89%,25% 94%,21% 79%,6% 75%,11% 61%,0 50%,11% 39%,6% 25%,21% 21%,25% 6%,39% 11%)}
 
 /* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
 .ask{padding:40px 0 40px}
@@ -267,7 +266,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 
 <div class="col">
 <header class="top">
-  <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="38" height="38"><img class="wm" src="img/wordmark.svg" alt="まよナビ" width="93" height="24"></a>
+  <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="38" height="38"><img class="wm" src="img/title-en.webp" alt="まよナビ" width="1200" height="269"></a>
   <a class="go sm" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
 </header>
 
@@ -276,13 +275,12 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
   <div class="head" aria-hidden="true"><div class="bob"><img src="img/mark-face.webp" alt=""><img class="eyes" src="img/mark-eyes.webp" alt=""></div></div>
 
   <section class="hero">
+    <h1><span class="l1">まよったら、</span><span class="l2">まよナビ。</span></h1>
     <div class="kv">
-      <div class="ttl pop"><img src="img/title-en.webp" alt="" width="1200" height="269"></div>
       <div class="sheep pop"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
     </div>
-    <h1><span class="l1">まよったら、</span><span class="l2">まよナビ。</span></h1>
     <p class="lead"><span class="nb">ボスの倒し方も、</span><span class="nb">次の目的地も、</span><span class="nb">アイテムの使い道も。</span><span class="nb">遊びながら</span><span class="nb">すぐ調べられる</span><span class="nb">ゲーム攻略です。</span></p>
-    <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+    <a class="go" href="../"><b class="free" aria-hidden="true">無料</b>攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
   </section>
 
   <section class="ask" aria-labelledby="h-ask">
@@ -456,14 +454,14 @@ function build(){
   for(let t=0;t<=L;t+=6){const p=w1.getPointAtLength(t);pts.push([+p.x.toFixed(1),+p.y.toFixed(1)])}
   const ep=w1.getPointAtLength(L);pts.push([ep.x,ep.y]);
   [w1,w2].forEach(w=>w.style.strokeDasharray=L+' '+(L+10));total=L;
-  y1=P[P.length-1].y;cur=-1;update();
+  y1=P[P.length-1].y;y0=P[0].y;off0=Math.max(0,Math.min(innerHeight,860)*.62-(mr.top+scrollY)-y0);cur=-1;update();
 }
 // 画面の6割の高さが目標。羊は道に沿ってなめらかに追いかける
-let goal=0,cur=-1,total=0,tilt=0,anim=0,vel=0;
+let goal=0,cur=-1,total=0,tilt=0,anim=0,vel=0,y0=0,off0=0;
 function update(){
   if(!pts.length)return;
   const mt=main.getBoundingClientRect().top+scrollY;
-  const target=still?1e9:scrollY+Math.min(innerHeight,860)*.62-mt;
+  const target=still?1e9:Math.max(y0,scrollY+Math.min(innerHeight,860)*.62-mt-off0);
   let n=0;
   for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
   if(target>=y1||scrollY+innerHeight>=root.scrollHeight-4)n=pts.length-1;
