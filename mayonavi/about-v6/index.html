@@ -129,7 +129,7 @@ section{position:relative}
 .hero .go{margin-top:22px}
 
 /* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
-.ask{padding:120px 0 40px}
+.ask{padding:190px 0 40px}
 .ask .sh{margin-bottom:70px}
 .qgrid{display:grid;gap:170px}
 .qtop{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
@@ -161,11 +161,12 @@ section{position:relative}
 .ph img{position:absolute;left:3.6%;top:8.4%;width:92.8%;height:88%;object-fit:cover;object-position:top;border-radius:0 0 10.5% 10.5%/0 0 4.6% 4.6%;opacity:0}
 .ph img.show{opacity:1}
 .ph.out{transform:translateY(40%) rotate(14deg);opacity:0;transition:transform .28s cubic-bezier(.5,0,.8,.4),opacity .2s .08s}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.tabs button{position:relative;overflow:hidden;font:inherit;font-weight:700;font-size:13.5px;letter-spacing:.04em;color:var(--ink);background:#ffffff8c;border:0;border-radius:99px;padding:10px 16px;cursor:pointer;transition:background .2s,color .2s,transform .35s var(--spring)}
+.tabs{display:flex;gap:8px;margin-top:6px}
+.tabs button{position:relative;overflow:hidden;width:28px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .45s var(--spring),transform .35s var(--spring)}
+.tabs button::before{content:"";position:absolute;inset:-14px -4px}
 .tabs button:active{transform:scale(.94)}
-.tabs button.on{background:var(--ink);color:#fff}
-.tabs button i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sun);transform:scaleX(0);transform-origin:left}
+.tabs button.on{width:64px}
+.tabs button i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform:scaleX(0);transform-origin:left}
 .tabs button.on i{animation:fill 3.8s linear forwards}
 .tabs.wait button.on i{animation-play-state:paused}
 @keyframes fill{to{transform:scaleX(1)}}
@@ -222,13 +223,14 @@ section{position:relative}
   body{background:var(--paper)}
   .col{box-shadow:none}
   .top{padding-left:var(--side)}
-  .hero{display:grid;grid-template-columns:1.05fr 1fr;grid-template-areas:"h kv" "l kv" "g kv";align-content:center;column-gap:24px;text-align:left;padding:30px var(--side) 0 var(--gut)}
-  .hero h1{grid-area:h;align-self:end}
+  .hero{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;grid-template-areas:"x kv" "h kv" "l kv" "g kv";align-items:center;column-gap:32px;text-align:left;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);padding:0 var(--side) 48px var(--gut)}
+  .hero h1{grid-area:h}
   .hero h1 .l1{font-size:46px}
   .hero h1 .l2{font-size:clamp(96px,8.2vw,118px);margin-top:6px;white-space:nowrap}
-  .kv{grid-area:kv;width:100%;max-width:520px;margin:0 0 0 auto}
+  .kv{grid-area:kv;width:100%;max-width:min(600px,72vh);margin:0 auto}
   .hero .lead{grid-area:l;margin:26px 0 0;max-width:24em;font-size:18px}
   .hero .go{grid-area:g;justify-self:start;align-self:start;margin-top:30px}
+  .ask{padding-top:260px}
   .sh h2{font-size:clamp(40px,3.8vw,48px)}
   .ask{padding-top:220px}
   .qgrid{grid-template-columns:repeat(3,1fr);gap:56px}
@@ -343,9 +345,9 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
         </div>
       </div>
       <div class="tabs" aria-label="場面を切り替える">
-        <button type="button" class="on" aria-pressed="true">ボスで詰まった<i></i></button>
-        <button type="button" aria-pressed="false">行き先に迷った<i></i></button>
-        <button type="button" aria-pressed="false">素材が足りない<i></i></button>
+        <button type="button" class="on" aria-pressed="true" aria-label="ボス戦の場面"><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="探索の場面"><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="クラフトの場面"><i></i></button>
       </div>
     </div>
     <div class="lane tools" data-road>
@@ -444,18 +446,12 @@ function build(){
   // 指先から左へ出て、ヒーローの文の横を通らないよう、ヒーローの下で通り道に入る
   const hb=main.querySelector('.hero').getBoundingClientRect().bottom-mr.top;
   let d,y;
-  if(start.x>W*.45){
-    // PC:羊の手から真下へ。ヒーローの下で左の通り道へ大きく曲がる
-    d=`M${start.x} ${start.y} L${start.x} ${hb} C${start.x} ${hb+90} ${x} ${hb+40} ${x} ${hb+150}`;y=hb+150;
-  }else{
-    d=`M${start.x} ${start.y} C${start.x-80} ${start.y} ${x} ${start.y+40} ${x} ${start.y+160}`;y=start.y+160;
-    // ヒーローの文と重ならない高さまでは通り道のまま
-    if(hb>y){d+=` L${x} ${hb}`;y=hb}
-  }
+  // 「攻略をひらく」ボタンの下から出て、左の通り道へなめらかに入る
+  const sb=main.querySelector('.hero .go').getBoundingClientRect(),sx=sb.left-mr.left+sb.width/2,sy=sb.bottom-mr.top+4;
+  d=`M${sx} ${sy} C${sx} ${sy+70} ${x} ${sy+50} ${x} ${sy+150}`;y=sy+150;
   const room=(W-gut-20);
   blocks.forEach(([t,b],i)=>{
-    // 間が広い所だけ大きく張り出す。狭い所はまっすぐ(小さいこぶは作らない)
-    if(t>y+2){const g=t-y;if(g>=90){const bu=Math.min(room*.62,g*1.15,420);d+=` C${x+bu} ${y+g*.1} ${x+bu} ${t-g*.1} ${x} ${t}`}else d+=` L${x} ${t}`;y=t}
+    if(t>y+2){d+=` L${x} ${t}`;y=t}
     if(b>y){d+=` L${x} ${b}`;y=b}
   });
   // 最後は真ん中の羊へ
