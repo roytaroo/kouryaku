@@ -162,7 +162,7 @@ section{position:relative}
 .tabs button.on i{animation:fill 3.8s linear forwards}
 .tabs.wait button.on i{animation-play-state:paused}
 @keyframes fill{to{transform:scaleX(1)}}
-.tools{display:flex;gap:16px;align-items:flex-start;margin-top:72px;margin-right:0;padding-right:var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);scrollbar-width:none;padding-bottom:30px}
+.tools{display:flex;gap:16px;align-items:flex-start;margin-top:72px;margin-right:0;padding-right:var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);scrollbar-width:none;padding-bottom:30px;clip-path:inset(-40px 0 -40px calc(var(--gut) - 6px))}
 .tools::-webkit-scrollbar{display:none}
 .tool{flex:0 0 84%;scroll-snap-align:start}
 .tool .shot{border-radius:20px;overflow:hidden;background:#0b0f17;box-shadow:0 22px 34px -22px #171f2e8c}
