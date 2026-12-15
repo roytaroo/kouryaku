@@ -129,22 +129,17 @@ section{position:relative}
 .ask{padding:190px 0 40px}
 .ask .sh{margin-bottom:70px}
 .qgrid{display:grid;gap:170px}
-.qtop{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.qtop{display:flex;flex-direction:column-reverse}
 .qi h3{font-weight:900;font-size:clamp(25px,7.4vw,30px);line-height:1.32;padding-bottom:4px}
-.qv{position:relative;flex:0 0 42%;max-width:180px;margin-right:-6px}
+.qv{position:relative;width:42%;max-width:180px;margin:0 -6px 0 auto}
+.qtop h3{position:relative;margin-top:-1.4em}
 .qv::before{content:"";position:absolute;left:6%;right:2%;top:14%;bottom:2%;background:var(--sun);animation:blob 9s ease-in-out infinite}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi p{margin-top:12px;color:var(--muted);font-size:14.5px}
 .qi .shot{margin:20px 4px 0 8px;border-radius:16px;overflow:hidden;background:#120e0b;transform:rotate(-1.4deg);box-shadow:0 18px 30px -16px #171f2e99}
 .qi:nth-child(2) .shot{transform:rotate(1.4deg)}
 .qi .shot img{width:100%}
-.qi .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.qi .links a{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;background:#fff;font-size:12.5px;letter-spacing:.02em;font-weight:700;transition:transform .35s var(--spring),background .2s}
-.qi .links a::after{content:"";width:6px;height:6px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
-.qi .links a:hover{background:var(--sun)}
-.qi .links a:active{transform:scale(.94)}
 
 /* 3. ゲームの横に(黄色の面) */
 .side{margin-top:120px;padding:calc(var(--arc) + 40px) 0 110px}
@@ -224,7 +219,6 @@ section{position:relative}
   .sh h2{font-size:44px}
   .qv{max-width:220px}
   .qi h3{font-size:36px}
-  .qi p{font-size:16px}
   .qi .shot{max-width:560px}
   .desk{max-width:none}
   .tool{flex-basis:60%}
@@ -296,22 +290,16 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     </div>
     <div class="qgrid">
       <article class="qi lane" data-road="l">
-        <div class="qtop"><h3>次、<span class="nb">どこ行けば</span><span class="nb">いい？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
-        <p>ストーリーの順に、<span class="nb">次の目的地を</span><span class="nb">ひとつずつ。</span></p>
-        <div class="shot"><img src="img/z_story.webp" alt="コアキーパー攻略の「次の目標」" width="724" height="412" loading="lazy"></div>
-        <div class="links"><a href="../corekeeper/#story">コアキーパー</a><a href="../arcadia/#intro">アルカディアRPG</a></div>
+        <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
+        <div class="shot"><img src="img/z_story.webp" alt="コアキーパー攻略の「次の目標」" width="724" height="599" loading="lazy"></div>
       </article>
       <article class="qi lane r" data-road="r">
-        <div class="qtop"><h3>このボス、<span class="nb">どう倒す？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
-        <p>出る場所と呼び出し方、<span class="nb">準備と立ち回りまで。</span></p>
-        <div class="shot"><img src="img/z_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="724" height="550" loading="lazy"></div>
-        <div class="links"><a href="../corekeeper/#bosses">コアキーパー</a><a href="../arcadia/#boss">アルカディアRPG</a></div>
+        <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
+        <div class="shot"><img src="img/z_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="724" height="881" loading="lazy"></div>
       </article>
       <article class="qi lane" data-road="l">
-        <div class="qtop"><h3>これ、<span class="nb">何に使うの？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
-        <p>名前から、<span class="nb">手に入れ方と</span><span class="nb">使い道を。</span></p>
-        <div class="shot"><img src="img/z_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="724" height="320" loading="lazy"></div>
-        <div class="links"><a href="../corekeeper/#items">コアキーパー</a><a href="../arcadia/#item">アルカディアRPG</a></div>
+        <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
+        <div class="shot"><img src="img/z_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="724" height="1023" loading="lazy"></div>
       </article>
     </div>
   </section>
@@ -440,13 +428,17 @@ function build(){
   // 指から左へ出て、羊の左側を下り、ヒーローの文の横を通り道のまま下りる
   {const r=main.querySelector('.hero .sheep').getBoundingClientRect(),hb=main.querySelector('.hero').getBoundingClientRect().bottom-mr.top;
    const x0=Math.min(g0/2,r.left-mr.left-g0/2+10);P.push({x:Math.max(g0/2,x0),y:r.bottom-mr.top});P.push({x:Math.max(g0/2,x0),y:hb+M})}
-  main.querySelectorAll('[data-road]').forEach(el=>{
-    const r=el.getBoundingClientRect();if(!r.height)return;
+  const els=[...main.querySelectorAll('[data-road]')];els.forEach(el=>el.style.marginTop='');
+  els.forEach(el=>{
+    let r=el.getBoundingClientRect();if(!r.height)return;
     const cs=getComputedStyle(el),R=el.dataset.road==='r';
     const g=parseFloat(R?cs.paddingRight:cs.paddingLeft);
     const x=R?r.right-mr.left-g/2:r.left-mr.left+g/2;
-    const top={x,y:r.top-mr.top-M};
     const pv=P[P.length-1];
+    // 反対側へ渡る所は、なだらかなS字になるだけの間をあける(直角に見せない)
+    if(Math.abs(pv.x-x)>1){const need=Math.min(260,Math.max(130,Math.abs(pv.x-x)*.38)),now=r.top-mr.top-M-pv.y;
+      if(now<need){el.style.marginTop=(parseFloat(cs.marginTop)+need-now)+'px';r=el.getBoundingClientRect()}}
+    const top={x,y:r.top-mr.top-M};
     if(Math.abs(pv.x-x)>1)P.push({x,y:Math.max(top.y,pv.y+1)}); // 反対側へ渡る時は、ブロックの手前で渡り切る
     else if(top.y>pv.y+1)P.push(top);
     let bot=r.bottom-mr.top+M;
