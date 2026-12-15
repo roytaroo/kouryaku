@@ -137,9 +137,9 @@ section{position:relative}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi .shot{position:relative;flex:0 0 min(46%,170px);aspect-ratio:355/716;filter:drop-shadow(0 18px 18px #171f2e40)}
-.qi .shot::after,.ph::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
-.qi .shot img{position:absolute;left:6.2%;top:2.5%;width:87.9%;height:95%;object-fit:cover;object-position:top;border-radius:12.8%/5.9%}
+.qi .shot{position:relative;flex:0 0 min(46%,170px);aspect-ratio:355/716;background:#000;border-radius:14%/7%;filter:drop-shadow(0 18px 18px #171f2e40)}
+.qi .shot::after,.tool .shot::after,.ph::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.qi .shot img{position:absolute;left:5.6%;top:2.2%;width:88.8%;height:95.6%;object-fit:cover;object-position:top;border-radius:13%/6.4%;background:#000}
 
 /* 3. ゲームの横に(黄色の面) */
 .side{margin-top:120px;padding:calc(var(--arc) + 40px) 0 110px}
@@ -148,9 +148,9 @@ section{position:relative}
 .mon::after{content:"";position:absolute;inset:0;background:url(img/frame-mon.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
 .mon img{position:absolute;left:2.93%;top:5.24%;width:94.06%;height:68.69%;object-fit:cover;opacity:0;transition:opacity .5s;background:#000}
 .mon img.show{opacity:1}
-.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);aspect-ratio:355/716;z-index:3;filter:drop-shadow(0 18px 18px #171f2e40)}
+.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);aspect-ratio:355/716;background:#000;border-radius:14%/7%;z-index:3;filter:drop-shadow(0 18px 18px #171f2e40)}
 
-.ph img{position:absolute;left:6.2%;top:2.5%;width:87.9%;height:95%;object-fit:cover;object-position:top;border-radius:12.8%/5.9%;opacity:0;transition:opacity .5s;background:#120e0b}
+.ph img{opacity:0;transition:opacity .5s}
 .ph img.show{opacity:1}
 .tabs{display:flex;gap:8px;margin-top:6px}
 .tabs button{position:relative;overflow:hidden;width:28px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .45s var(--spring),transform .35s var(--spring)}
@@ -163,14 +163,14 @@ section{position:relative}
 @keyframes fill{to{transform:scaleX(1)}}
 .tools{display:flex;gap:16px;align-items:flex-start;margin-top:72px;margin-right:0;padding-right:var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);scrollbar-width:none;padding-bottom:30px;clip-path:inset(-40px 0 -40px calc(var(--gut) - 6px))}
 .tools::-webkit-scrollbar{display:none}
-.tool{flex:0 0 84%;scroll-snap-align:start}
-.tool .shot{border-radius:20px;overflow:hidden;background:#0b0f17;box-shadow:0 22px 34px -22px #171f2e8c}
-.tool .shot img{width:100%}
+.tool{flex:0 0 58%;scroll-snap-align:start}
+.tool .shot{position:relative;aspect-ratio:355/716;background:#000;border-radius:14%/7%;filter:drop-shadow(0 18px 18px #171f2e40)}
+.tool .shot img,.ph img{position:absolute;left:5.6%;top:9%;width:88.8%;height:auto;border-radius:0 0 12.8% 12.8%/0 0 6.5% 6.5%}
 .swipe{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#171f2ec7}
 .swipe i{display:block;width:34px;height:3px;border-radius:3px;background:var(--ink);animation:sw 1.6s ease-in-out infinite}
 @keyframes sw{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
-.tool h3{font-weight:900;font-size:21px;line-height:1.45;margin-top:18px}
-.tool p{margin-top:4px;color:#171f2ec7}
+.tool h3{font-weight:900;font-size:17px;line-height:1.45;margin-top:18px}
+.tool p{margin-top:4px;font-size:13px;line-height:1.75;color:#171f2ec7}
 
 /* 4. 数字 */
 .nums{padding:120px 0 0}
@@ -304,10 +304,10 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
       </div>
     </div>
     <div class="lane tools" data-road="l">
-      <div class="tool"><div class="shot"><img src="img/f_search.webp" alt="" width="780" height="920" loading="lazy"></div><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/f_navi.webp" alt="" width="780" height="880" loading="lazy"></div><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/f_spoil.webp" alt="" width="780" height="786" loading="lazy" style="object-position:center"></div><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/f_cook.webp" alt="" width="780" height="800" loading="lazy"></div><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div>
+      <div class="tool"><div class="shot"><img src="img/p_search.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div>
+      <div class="tool"><div class="shot"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div>
+      <div class="tool"><div class="shot"><img src="img/p_spoil.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div>
+      <div class="tool"><div class="shot"><img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div>
     </div>
   </section>
 
@@ -439,10 +439,10 @@ let goal=0,cur=-1,total=0,tilt=0,anim=0,vel=0;
 function update(){
   if(!pts.length)return;
   const mt=main.getBoundingClientRect().top+scrollY;
-  const target=still?1e9:scrollY+innerHeight*.62-mt;
+  const target=still?1e9:scrollY+Math.min(innerHeight,860)*.62-mt;
   let n=0;
   for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
-  if(target>=y1)n=pts.length-1;
+  if(target>=y1||scrollY+innerHeight>=root.scrollHeight-4)n=pts.length-1;
   goal=n;
   if(cur<0||still)cur=n;
   if(!anim)anim=requestAnimationFrame(step);
