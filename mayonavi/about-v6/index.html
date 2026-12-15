@@ -137,19 +137,20 @@ section{position:relative}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi .shot{flex:0 0 min(46%,170px);border-radius:26px;overflow:hidden;background:#000;border:5px solid var(--ink);box-shadow:0 22px 34px -20px #171f2e99}
-.qi .shot img{width:100%}
+.qi .shot{position:relative;flex:0 0 min(46%,170px);aspect-ratio:355/716;filter:drop-shadow(0 18px 18px #171f2e40)}
+.qi .shot::after,.ph::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.qi .shot img{position:absolute;left:6.2%;top:2.5%;width:87.9%;height:95%;object-fit:cover;object-position:top;border-radius:12.8%/5.9%}
 
 /* 3. ゲームの横に(黄色の面) */
 .side{margin-top:120px;padding:calc(var(--arc) + 40px) 0 110px}
 .desk{position:relative;margin-top:40px;padding-bottom:64px;max-width:860px}
-.mon{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;background:#0b0f17;overflow:hidden;box-shadow:0 26px 40px -22px #171f2e8c}
-.mon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.mon{position:relative;width:100%;aspect-ratio:1432/955;filter:drop-shadow(0 22px 22px #171f2e40)}
+.mon::after{content:"";position:absolute;inset:0;background:url(img/frame-mon.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.mon img{position:absolute;left:2.93%;top:5.24%;width:94.06%;height:68.69%;object-fit:cover;opacity:0;transition:opacity .5s;background:#000}
 .mon img.show{opacity:1}
-.ph{position:absolute;right:-6px;bottom:0;width:36%;transform:rotate(4deg);aspect-ratio:9/19.5;border-radius:15.5%/7.2%;background:#0c0f15;z-index:2;box-shadow:inset 0 0 0 1.5px #3b4457,0 30px 44px -20px #171f2e99}
-.ph::before{content:"";position:absolute;inset:3.6%;border-radius:12.5%/5.8%;background:#120e0b}
-.ph::after{content:"";position:absolute;z-index:2;left:50%;top:2.9%;width:29%;height:3.1%;margin-left:-14.5%;border-radius:99px;background:#000}
-.ph img{position:absolute;left:3.6%;top:8.4%;width:92.8%;height:88%;object-fit:cover;object-position:top;border-radius:0 0 10.5% 10.5%/0 0 4.6% 4.6%;opacity:0;transition:opacity .5s}
+.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);aspect-ratio:355/716;z-index:3;filter:drop-shadow(0 18px 18px #171f2e40)}
+
+.ph img{position:absolute;left:6.2%;top:2.5%;width:87.9%;height:95%;object-fit:cover;object-position:top;border-radius:12.8%/5.9%;opacity:0;transition:opacity .5s;background:#120e0b}
 .ph img.show{opacity:1}
 .tabs{display:flex;gap:8px;margin-top:6px}
 .tabs button{position:relative;overflow:hidden;width:28px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .45s var(--spring),transform .35s var(--spring)}
@@ -237,7 +238,6 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 <body>
 <div class="boot" aria-hidden="true"><img src="img/icon-new.webp" alt="" width="104" height="104"><span class="bar"><i></i></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
-
 
 
 <div class="col">
