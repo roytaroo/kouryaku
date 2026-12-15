@@ -66,12 +66,12 @@ img{display:block;max-width:100%;height:auto}
 .ph img{position:absolute;left:3.6%;right:3.6%;top:8.4%;bottom:3.6%;width:92.8%;height:88%;object-fit:cover;object-position:top;border-radius:0 0 10.5% 10.5%/0 0 4.6% 4.6%}
 
 /* 読み込み中 */
-.boot{position:fixed;inset:0;z-index:100;background:var(--sky);display:grid;place-items:center;align-content:center;gap:26px;transition:transform .85s cubic-bezier(.76,0,.2,1),border-radius .85s cubic-bezier(.76,0,.2,1)}
+.boot{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center;align-content:center;gap:26px;transition:transform .85s cubic-bezier(.76,0,.2,1),border-radius .85s cubic-bezier(.76,0,.2,1)}
 .boot img{width:104px;height:104px;filter:drop-shadow(0 10px 14px #171f2e2e);animation:hop .62s cubic-bezier(.3,0,.5,1) infinite alternate}
 @keyframes hop{0%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.03)}100%{transform:translateY(-18px) scale(1)}}
 .boot .bar{width:120px;height:6px;border-radius:6px;background:#171f2e26;overflow:hidden}
 .boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
-.loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc)}
+.loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
 
 /* ヘッダー(追従しない) */
 .top{position:absolute;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
@@ -104,10 +104,9 @@ section{position:relative}
 .hero h1 .l2{display:block;font-size:clamp(64px,19vw,172px);margin-top:.03em;letter-spacing:-.03em}
 .hero .lead{margin-top:clamp(26px,3vw,36px);font-size:clamp(17px,1.7vw,21px);line-height:1.9}
 .hero .go{margin-top:28px}
-.kv{position:relative;margin-top:44px;height:min(112vw,520px)}
-.kv::before{content:"";position:absolute;left:12%;top:6%;width:min(92vw,430px);aspect-ratio:1;border-radius:50%;background:var(--sun)}
-.kv .ph{position:absolute;right:2%;top:0;width:min(44vw,206px);z-index:2;transform:rotate(5deg)}
-.hero .sheep{position:absolute;left:-1%;bottom:0;z-index:3;width:min(58vw,272px)}
+.kv{position:relative;margin-top:30px;height:min(80vw,380px)}
+.kv::before{content:"";position:absolute;right:-2%;top:4%;width:min(72vw,340px);aspect-ratio:1;border-radius:50%;background:var(--sun)}
+.hero .sheep{position:absolute;right:6%;bottom:0;z-index:3;width:min(60vw,290px)}
 .hero .sheep img{width:100%}
 .hero .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
 @media(min-width:900px){
@@ -115,9 +114,8 @@ section{position:relative}
   .hero h1 .l1{font-size:clamp(44px,7.6vw,112px)}
   .hero h1 .l2{font-size:clamp(64px,12vw,172px)}
   .kv{position:absolute;right:calc(var(--pad)*-.5);top:clamp(40px,4vw,70px);width:min(40vw,540px);height:min(42vw,570px);margin:0}
-  .kv::before{left:8%;top:4%;width:92%}
-  .kv .ph{width:40%;right:4%}
-  .hero .sheep{width:50%}
+  .kv::before{right:0;top:2%;width:86%}
+  .hero .sheep{right:10%;width:70%}
 }
 
 /* 2. 迷うとき */
@@ -127,9 +125,10 @@ section{position:relative}
 .q:last-child{margin-bottom:0}
 .q h3{font-weight:900;font-size:clamp(26px,5.4vw,46px);line-height:1.25}
 .q p{margin-top:10px;font-size:17px;color:var(--muted)}
-.duo{display:flex;align-items:flex-start;gap:5%;width:min(100%,480px)}
+.duo{position:relative;display:flex;align-items:flex-start;gap:5%;width:min(100%,480px)}
+.duo .pal{position:absolute;right:6%;top:0;z-index:3;width:31%;pointer-events:none}
 .duo .ph{flex:none;width:47.5%;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
-.duo .ph+.ph{margin-top:16%}
+.duo .ph+.ph{margin-top:31%}
 .duo .ph:hover{transform:translateY(-6px)}
 @media(min-width:900px){.q{max-width:980px}.duo{width:600px}}
 
@@ -235,7 +234,6 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
       </div>
       <div class="kv">
-        <a class="ph" href="../corekeeper/" aria-label="コアキーパー攻略"><img src="img/ck_guide.webp" alt="" width="780" height="1560"></a>
         <div class="sheep"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
       </div>
     </div>
@@ -254,6 +252,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         <div class="duo">
           <a class="ph" href="../corekeeper/#story" aria-label="コアキーパーの次にやること"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"></a>
           <a class="ph" href="../arcadia/#intro" aria-label="アルカディアRPGの始め方"><img src="img/ar_intro.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <img class="pal" src="img/sheep-sign.webp" alt="看板を持つ羊" width="743" height="772" loading="lazy">
         </div>
       </div>
       <div class="q flip on lane-r" data-road="r">
@@ -264,6 +263,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         <div class="duo">
           <a class="ph" href="../corekeeper/#bosses" aria-label="コアキーパーのボス図鑑"><img src="img/ck_bosses.webp" alt="" width="780" height="1560" loading="lazy"></a>
           <a class="ph" href="../arcadia/#boss" aria-label="アルカディアRPGのボス攻略"><img src="img/ar_boss.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <img class="pal" src="img/sheep-map.webp" alt="地図を広げる羊" width="672" height="700" loading="lazy">
         </div>
       </div>
       <div class="q on lane-l" data-road="l">
@@ -274,6 +274,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
         <div class="duo">
           <a class="ph" href="../corekeeper/#items" aria-label="コアキーパーのアイテム図鑑"><img src="img/ck_items.webp" alt="" width="780" height="1560" loading="lazy"></a>
           <a class="ph" href="../arcadia/#item" aria-label="アルカディアRPGの素材とアイテム"><img src="img/ar_item.webp" alt="" width="780" height="1560" loading="lazy"></a>
+          <img class="pal" src="img/sheep-loupe.webp" alt="虫めがねを持つ羊" width="599" height="777" loading="lazy">
         </div>
       </div>
     </div>
