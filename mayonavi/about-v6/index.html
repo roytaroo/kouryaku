@@ -31,17 +31,17 @@
 :root{
   --ink:#171f2e;--sun:#ffc538;--paper:#f7f4ec;--sky:#cee6ed;--muted:#5a6170;--line:#171f2e17;
   --font:"mpr","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
-  --col:460px;           /* PCでもスマホと同じ幅の1列 */
+  --col:460px;--vw:min(1vw,4.6px);           /* PCでもスマホと同じ幅の1列 */
   --side:20px;           /* 右の余白 */
-  --gut:clamp(52px,8.8vw,140px);  /* 通り道(羊が通る。ブロックごとに左右が入れ替わる) */
-  --road:clamp(18px,4.6vw,76px);
+  --gut:clamp(52px,calc(8.8*var(--vw)),140px);  /* 通り道(羊が通る。ブロックごとに左右が入れ替わる) */
+  --road:clamp(18px,calc(4.6*var(--vw)),76px);
   --arc:64px;
   --spring:cubic-bezier(.3,1.45,.5,1);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:500;font-size:15px;line-height:1.9;letter-spacing:.04em}
+body{margin:0;background:#ece6d6;color:var(--ink);font-family:var(--font);font-weight:500;font-size:15px;line-height:1.9;letter-spacing:.04em}
 h1,h2,h3,p,dl,dd,figure{margin:0}
 h1,h2,h3{font-feature-settings:"palt" 1;letter-spacing:.03em}
 a{color:inherit;text-decoration:none}
@@ -65,11 +65,11 @@ img{display:block;max-width:100%;height:auto}
 .boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
 .loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
 
-/* 1列。PCでも同じ並びで、背景は画面いっぱい同じ紙色(余白の色を変えない) */
+/* どの画面でもスマホと同じ幅・同じ縮尺の1列。左右は同系色 */
 .col{position:relative;width:min(100%,var(--col));margin-inline:auto;background:var(--paper)}
 .aside{display:none}
 @media(min-width:1180px){
-  .aside{display:flex;position:fixed;top:0;bottom:0;z-index:5;width:calc((100vw - var(--col))/2);padding:48px clamp(28px,3vw,56px);flex-direction:column}
+  .aside{display:flex;position:fixed;top:0;bottom:0;z-index:5;width:calc((100vw - var(--col))/2);padding:48px clamp(28px,calc(3*var(--vw)),56px);flex-direction:column}
   .aside.l{left:0;justify-content:space-between}
   .aside.r{right:0;align-items:flex-end;justify-content:space-between;text-align:right}
   .aside .brand img.mk{width:72px;height:72px}
@@ -92,7 +92,7 @@ main{position:relative}
 .road path{fill:none;stroke-width:var(--road);stroke-linecap:round;stroke-linejoin:round}
 .road .w1{stroke:var(--sun)}
 .road .w2{stroke:#fff}
-.head{position:absolute;left:0;top:0;z-index:3;--s:clamp(50px,7.4vw,108px);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);pointer-events:none;will-change:transform;transition:opacity .25s}
+.head{position:absolute;left:0;top:0;z-index:3;--s:clamp(50px,calc(7.4*var(--vw)),108px);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);pointer-events:none;will-change:transform;transition:opacity .25s}
 .head .bob{position:relative;width:100%;height:100%;animation:bob 2.6s ease-in-out infinite}
 .head img{position:absolute;inset:0;width:100%;height:100%}
 .head .eyes{transform-origin:50% 59.5%;transition:transform .4s cubic-bezier(.3,1.2,.5,1)}
@@ -104,7 +104,7 @@ section{position:relative}
 .sun{background:var(--sun);border-radius:50% 50% 0 0/var(--arc) var(--arc) 0 0}
 
 /* 見出し(全セクション共通) */
-.sh h2{font-weight:900;font-size:clamp(28px,8.4vw,33px);line-height:1.32}
+.sh h2{font-weight:900;font-size:clamp(28px,calc(8.4*var(--vw)),33px);line-height:1.32}
 .sh p{margin-top:12px;color:var(--muted)}
 .sun .sh p{color:#171f2ec7}
 
@@ -122,23 +122,22 @@ section{position:relative}
 .kv .sheep{position:absolute;left:12%;right:12%;bottom:0;z-index:3}
 .kv .sheep img{width:100%}
 .kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
-.hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100vw - 116px));font-size:16px;font-weight:700;line-height:1.9}
+.hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100*var(--vw) - 116px));font-size:16px;font-weight:700;line-height:1.9}
 .hero .go{margin-top:22px}
 
 /* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
 .ask{padding:190px 0 40px}
 .ask .sh{margin-bottom:70px}
-.qgrid{display:grid;gap:170px}
-.qtop{display:flex;flex-direction:column-reverse}
-.qi h3{font-weight:900;font-size:clamp(25px,7.4vw,30px);line-height:1.32;padding-bottom:4px}
-.qv{position:relative;width:42%;max-width:180px;margin:0 -6px 0 auto}
-.qtop h3{position:relative;margin-top:-1.4em}
+.qgrid{display:grid;gap:60px}
+.qi h3{font-weight:900;font-size:clamp(25px,calc(7.4*var(--vw)),30px);line-height:1.32;padding-bottom:4px}
+.qrow{display:flex;align-items:flex-end;gap:10px;margin-top:16px}
+.qi.r .qrow{flex-direction:row-reverse}
+.qv{position:relative;flex:1;min-width:0;max-width:150px}
 .qv::before{content:"";position:absolute;left:6%;right:2%;top:14%;bottom:2%;background:var(--sun);animation:blob 9s ease-in-out infinite}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi .shot{width:min(66%,250px);margin-top:22px;border-radius:30px;overflow:hidden;background:#000;border:5px solid var(--ink);box-shadow:0 22px 34px -20px #171f2e99}
-.qi.r .shot{margin-left:auto}
+.qi .shot{flex:0 0 min(62%,210px);border-radius:26px;overflow:hidden;background:#000;border:5px solid var(--ink);box-shadow:0 22px 34px -20px #171f2e99}
 .qi .shot img{width:100%}
 
 /* 3. ゲームの横に(黄色の面) */
@@ -209,35 +208,9 @@ section{position:relative}
 .qa details[open] summary::after{transform:rotate(45deg)}
 .qa .ans{padding:0 18px 18px;color:var(--muted);font-size:14px;line-height:1.85}
 
-/* 広い画面でも並びはスマホと同じ縦1列。幅と文字を大きくするだけ(横に並べない) */
-@media(min-width:700px){
-  :root{--col:760px;--side:48px}
-  .hero h1 .l1{font-size:44px}
-  .hero h1 .l2{font-size:104px}
-  .kv{width:min(100%,480px)}
-  .hero .lead{font-size:18px;max-width:22em}
-  .sh h2{font-size:44px}
-  .qv{max-width:220px}
-  .qi h3{font-size:36px}
-  .qi .shot{width:300px;border-radius:36px}
-  .desk{max-width:none}
-  .tool{flex-basis:60%}
-  .swipe{display:flex}
-  .stat b{font-size:56px}.stat.big b{font-size:96px}
-  .end h2{font-size:64px}
-  .end .play{width:400px}
-  /* 黄色の面と足元は画面の端まで */
-  .col{z-index:0}
-  .sun{background:none;z-index:auto}
-  .sun::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:var(--sun);border-radius:50% 50% 0 0/calc(var(--arc)*1.6) calc(var(--arc)*1.6) 0 0}
-  .sun.end{overflow:visible}
-  .tools{margin-right:min(0px,(var(--col) - 100vw)/2);padding-right:calc(max(0px,(100vw - var(--col))/2) + var(--side))}
-  footer{box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
-}
-
 /* 7. 最後(黄色の面) */
 .end{padding:calc(var(--arc) + 44px) 0 0;overflow:hidden;text-align:center}
-.end h2{font-weight:900;font-size:clamp(36px,11.4vw,46px);line-height:1.18;width:fit-content;margin-inline:auto}
+.end h2{font-weight:900;font-size:clamp(36px,calc(11.4*var(--vw)),46px);line-height:1.18;width:fit-content;margin-inline:auto}
 .end h2 span{display:block;white-space:nowrap}
 .end .go{margin-top:26px;min-height:64px;font-size:17px;padding-left:30px}
 .end .go i{width:48px;height:48px}
@@ -293,16 +266,16 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     </div>
     <div class="qgrid">
       <article class="qi lane" data-road="l">
-        <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_story.webp?v=785" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"></div>
+        <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3></div>
+        <div class="qrow"><div class="shot"><img src="img/z_story.webp?v=785" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
       </article>
       <article class="qi lane r" data-road="r">
-        <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_bosses.webp?v=785" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div>
+        <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3></div>
+        <div class="qrow"><div class="shot"><img src="img/z_bosses.webp?v=785" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
       </article>
       <article class="qi lane" data-road="l">
-        <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div>
+        <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3></div>
+        <div class="qrow"><div class="shot"><img src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
       </article>
     </div>
   </section>
