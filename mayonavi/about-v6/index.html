@@ -84,7 +84,7 @@ img{display:block;max-width:100%;height:auto}
 
 /* ヘッダー */
 .top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 var(--side);padding-top:env(safe-area-inset-top,0px)}
-.logo{display:inline-flex;align-items:center;gap:9px}.logo .mk{width:38px;height:38px}.logo .wm{height:30px;width:auto;transform:rotate(-4deg)}
+.logo{display:inline-flex;align-items:center;gap:9px}.logo .mk{width:38px;height:38px}.logo .wm{height:28px;width:auto}
 
 /* 道 */
 main{position:relative}
@@ -121,12 +121,11 @@ section{position:relative}
 .kv::before{content:"";position:absolute;inset:0;background:var(--sun);border-radius:50% 50% 22% 22%/40% 40% 18% 18%;animation:arch 9s ease-in-out infinite}
 @keyframes arch{0%,100%{border-radius:50% 50% 22% 22%/40% 40% 18% 18%}30%{border-radius:56% 44% 26% 18%/43% 37% 21% 15%}65%{border-radius:44% 56% 18% 26%/37% 43% 15% 21%}}
 /* 英字ロゴは羊の後ろ。羊の頭がロゴに重なる */
-.kv .sheep{position:absolute;left:5%;right:5%;bottom:2%;z-index:3}
+.kv .sheep{position:absolute;left:10%;right:0;bottom:2%;z-index:3} /* 絵の中で羊の体は左寄りなので、箱を右へずらして真ん中に見せる */
 .kv .sheep img{width:100%}
 .kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
 .hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100*var(--vw) - 116px));font-size:16px;font-weight:700;line-height:1.9}
 .hero .go{position:relative;margin-top:24px}
-.free{position:absolute;left:-14px;top:-16px;width:44px;height:44px;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:.04em;color:var(--ink);background:var(--sun);transform:rotate(-14deg);clip-path:polygon(50% 0,61% 11%,75% 6%,79% 21%,94% 25%,89% 39%,100% 50%,89% 61%,94% 75%,79% 79%,75% 94%,61% 89%,50% 100%,39% 89%,25% 94%,21% 79%,6% 75%,11% 61%,0 50%,11% 39%,6% 25%,21% 21%,25% 6%,39% 11%)}
 
 /* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
 .ask{padding:40px 0 40px}
@@ -257,6 +256,18 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
   .pop{transform:none}
   .mon img,.ph img{transition:none}
 }
+
+/* 右上のメニュー(3本線) */
+.menu{position:relative;width:46px;height:46px;border:0;border-radius:50%;background:#fff;display:grid;place-content:center;gap:5px;cursor:pointer;box-shadow:0 4px 14px #171f2e14;transition:transform .3s var(--spring)}
+.menu i{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .3s,opacity .2s}
+.menu:active{transform:scale(.92)}
+.menu[aria-expanded="true"] i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.menu[aria-expanded="true"] i:nth-child(2){opacity:0}
+.menu[aria-expanded="true"] i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.menu-panel{position:absolute;top:calc(100% - 4px);right:var(--side);display:grid;min-width:220px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 18px 40px #171f2e24}
+.menu-panel[hidden]{display:none}
+.menu-panel a{padding:13px 14px;border-radius:12px;font-weight:700;font-size:15px}
+.menu-panel a:hover{background:var(--paper)}
 </style>
 </head>
 <body>
@@ -267,7 +278,8 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 <div class="col">
 <header class="top">
   <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="38" height="38"><img class="wm" src="img/title-en.webp" alt="まよナビ" width="1200" height="269"></a>
-  <a class="go sm" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+  <button class="menu" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav class="menu-panel" id="menu" aria-label="メニュー" hidden><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
 </header>
 
 <main id="main">
@@ -280,7 +292,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
       <div class="sheep pop"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
     </div>
     <p class="lead"><span class="nb">ボスの倒し方も、</span><span class="nb">次の目的地も、</span><span class="nb">アイテムの使い道も。</span><span class="nb">遊びながら</span><span class="nb">すぐ調べられる</span><span class="nb">ゲーム攻略です。</span></p>
-    <a class="go" href="../"><b class="free" aria-hidden="true">無料</b>攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+    <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
   </section>
 
   <section class="ask" aria-labelledby="h-ask">
@@ -539,6 +551,13 @@ if(toc.length&&window.IntersectionObserver){const io3=new IntersectionObserver(e
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
   ph.addEventListener('dragstart',e=>e.preventDefault());
   go(0)}}
+
+// 右上のメニュー
+{const b=document.querySelector('.menu'),m=document.getElementById('menu');if(b&&m){
+  const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o};
+  b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});
+  document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}}
 </script>
 </body>
 </html>
