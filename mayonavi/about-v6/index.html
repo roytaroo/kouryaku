@@ -13,8 +13,9 @@
 <meta property="og:url" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/">
 <meta property="og:image" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/img/ogp.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo-mark.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/icon.webp">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="img/icon-new.webp" as="image">
 <link rel="preload" href="img/sheep-guide.webp" as="image">
 <link rel="preload" href="fonts/mpr-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/mpr-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,17 +64,17 @@ img{display:block;max-width:100%;height:auto}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
 
 /* 読み込み中 */
-.boot{position:fixed;inset:0;z-index:100;background:var(--ink);display:grid;place-items:center;transition:transform .8s cubic-bezier(.76,0,.2,1)}
-.boot svg{width:120px;height:120px;overflow:visible}
-.boot .bl{fill:none;stroke:var(--sun);stroke-width:80;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset .4s cubic-bezier(.3,0,.2,1)}
-.boot .bd{fill:var(--sun);transform-origin:780px 205px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.done .boot .bd{transform:scale(1)}
-.loaded .boot{transform:translateY(-100%)}
+.boot{position:fixed;inset:0;z-index:100;background:var(--sky);display:grid;place-items:center;align-content:center;gap:26px;transition:transform .85s cubic-bezier(.76,0,.2,1),border-radius .85s cubic-bezier(.76,0,.2,1)}
+.boot img{width:104px;height:104px;filter:drop-shadow(0 10px 14px #171f2e2e);animation:hop .62s cubic-bezier(.3,0,.5,1) infinite alternate}
+@keyframes hop{0%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.03)}100%{transform:translateY(-18px) scale(1)}}
+.boot .bar{width:120px;height:6px;border-radius:6px;background:#171f2e26;overflow:hidden}
+.boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
+.loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc)}
 
 /* ヘッダー(追従しない) */
 .top{position:absolute;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:78px}
-.logo img{height:34px;width:auto}
+.logo{display:inline-flex;align-items:center;gap:10px}.logo .mk{width:40px;height:40px}.logo .wm{height:26px;width:auto}
 
 /* 道 */
 main{position:relative}
@@ -113,8 +114,8 @@ section{position:relative}
 
 /* 2. 迷うとき */
 .ask{padding:clamp(130px,12vw,170px) 0 clamp(150px,16vw,230px)}
-.ask .sh{margin-bottom:clamp(110px,12vw,150px)}
-.q{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-bottom:clamp(110px,12vw,150px)}
+.ask .sh{margin-bottom:clamp(180px,17vw,230px)}
+.q{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-bottom:clamp(190px,17vw,240px)}
 .q:last-child{margin-bottom:0}
 .q h3{font-weight:900;font-size:clamp(26px,5.4vw,46px);line-height:1.25}
 .q p{margin-top:10px;font-size:17px;color:var(--muted)}
@@ -152,7 +153,7 @@ section{position:relative}
 .stat span{display:block;margin-top:8px;font-size:16px;color:var(--muted)}
 
 /* 5. 対応ゲーム */
-.games{padding:clamp(90px,11vw,150px) 0 clamp(70px,8vw,110px)}
+.games{padding:clamp(150px,14vw,200px) 0 clamp(70px,8vw,110px)}
 .glist{display:grid;gap:56px 40px;margin-top:clamp(34px,4vw,56px)}
 @media(min-width:900px){.glist{grid-template-columns:1fr 1fr}}
 .gcard{display:block}
@@ -168,7 +169,7 @@ section{position:relative}
 @media(min-width:900px){.gline h3{font-size:clamp(28px,3.2vw,44px)}}
 
 /* 6. よくある質問 */
-.faq{padding:clamp(40px,6vw,80px) 0 clamp(150px,16vw,230px)}
+.faq{padding:clamp(120px,12vw,170px) 0 clamp(150px,16vw,230px)}
 .faq .list{margin-top:clamp(30px,4vw,50px);display:grid;gap:0 48px}
 @media(min-width:900px){.faq .list{grid-template-columns:1fr 1fr}}
 .faq .qa{border-top:2px solid #171f2e1c;padding:20px 0 24px}
@@ -196,19 +197,19 @@ footer .flogo img{width:36px;height:36px}
 footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
 
 @media(prefers-reduced-motion:reduce){
-  .boot,.boot .bl,.boot .bd{transition:none}
+  .boot,.boot .bar i{transition:none}.boot img{animation:none}
   .head .bob{animation:none}
   .mon img,.desk .ph img{transition:none}
 }
 </style>
 </head>
 <body>
-<div class="boot" aria-hidden="true"><svg viewBox="0 0 1000 1000"><path class="bl" pathLength="1" d="M180 780 C 320 760 380 640 330 540 C 280 440 380 330 500 360 C 640 400 600 560 500 560 C 400 560 420 380 560 300 L 690 240"/><circle class="bd" cx="780" cy="205" r="78"/></svg></div>
+<div class="boot" aria-hidden="true"><img src="img/icon-new.webp" alt="" width="104" height="104"><span class="bar"><i></i></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="まよナビ"><img src="img/logo.svg" alt="まよナビ" width="176" height="34"></a>
+    <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="40" height="40"><img class="wm" src="img/wordmark.svg" alt="まよナビ" width="132" height="34"></a>
     <a class="go sm" href="../">攻略サイト<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
   </div>
 </header>
@@ -357,7 +358,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
 
 <footer>
   <div class="wrap">
-    <a class="flogo" href="./"><img src="img/logo-mark.svg" alt="" width="36" height="36">まよナビ</a>
+    <a class="flogo" href="./"><img src="img/icon-new.webp" alt="" width="36" height="36">まよナビ</a>
     <nav class="flinks" aria-label="攻略"><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
     <p>個人運営の非公式ゲーム攻略サイト。<br>ゲーム画像の権利は各権利者に帰属します。<br>&copy; 2026 まよナビ</p>
   </div>
@@ -367,7 +368,7 @@ footer p{font-size:12px;color:#f7f4ec99;line-height:1.8}
 (()=>{
 const main=document.getElementById('main'),svg=main.querySelector('.road'),w1=svg.querySelector('.w1'),w2=svg.querySelector('.w2'),clip=svg.querySelector('clipPath path'),head=main.querySelector('.head');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let pts=[],y1=0,last=-1,lastY=scrollY,moved=0;
+let pts=[],y1=0,moved=0;
 // 目:進む方向を見て、止まっている間はあちこちを見る。ときどきまばたき
 const eyes=head.querySelector('.eyes');
 function look(dx,dy){const l=Math.hypot(dx,dy)||1,k=4/l,x=(dx*k).toFixed(2)+'%',y=(dy*k*.7).toFixed(2)+'%';eyes.style.setProperty('--ex',x);eyes.style.setProperty('--ey',y);eyes.style.transform=`translate(${x},${y})`}
@@ -415,9 +416,12 @@ function build(){
   const L=w1.getTotalLength();pts=[];
   for(let t=0;t<=L;t+=6){const p=w1.getPointAtLength(t);pts.push([+p.x.toFixed(1),+p.y.toFixed(1)])}
   const e=w1.getPointAtLength(L);pts.push([e.x,e.y]);
-  y1=P[P.length-1].y;last=-1;update();
+  // 線は曲線のまま一度だけ描き、伸びた長さだけ見せる
+  w2.setAttribute('d',d);[w1,w2].forEach(w=>w.style.strokeDasharray=L+' '+(L+10));total=L;
+  y1=P[P.length-1].y;cur=-1;update();
 }
-// 画面の6割の高さまで道が伸びる。描いた分だけを線にするので、先の道は見えない
+// 画面の6割の高さが目標。羊は道に沿って一定の速さで追いかけるので、横に渡る所でも飛ばない
+let goal=0,cur=-1,total=0,tilt=0,anim=0,vel=0;
 function update(){
   if(!pts.length)return;
   const mt=main.getBoundingClientRect().top+scrollY;
@@ -425,15 +429,29 @@ function update(){
   let n=0;
   for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
   if(target>=y1)n=pts.length-1;
-  if(n!==last){last=n;let d='M'+pts[0][0]+' '+pts[0][1];for(let i=1;i<=n;i++)d+='L'+pts[i][0]+' '+pts[i][1];w1.setAttribute('d',d);w2.setAttribute('d',d)}
-  const p=pts[n],q=pts[Math.max(0,n-4)];
-  const tilt=n>4?Math.max(-22,Math.min(22,Math.atan2(p[0]-q[0],p[1]-q[1])*-40)):0; // 進む向きに少し傾く
-  head.style.transform=`translate(${p[0]}px,${p[1]}px) rotate(${tilt.toFixed(1)}deg)`;
-  // 進む先(戻る時は来た道)を見る
-  const down=scrollY>=lastY;lastY=scrollY;
-  const a=pts[Math.min(pts.length-1,n+(down?14:0))],c=pts[Math.max(0,n-(down?0:14))];
-  if(n>2){look(a[0]-c[0],a[1]-c[1]);moved=Date.now()}
-  head.style.opacity=n>2&&n<pts.length-3?1:0; // 遊ぶ羊の裏に入ったら見えなくなる
+  goal=n;
+  if(cur<0||still)cur=n;
+  if(!anim)anim=requestAnimationFrame(step);
+}
+function step(){
+  anim=0;
+  const d=goal-cur,ad=Math.abs(d);
+  if(ad>900)cur=goal-Math.sign(d)*900; // ページ内リンクなどで遠くへ飛んだ時は近くから
+  else if(ad>.02){const v=Math.min(ad,4+ad*.04,Math.max(.35,ad*.08));vel+=(v-vel)*.25;cur+=Math.sign(d)*Math.min(ad,vel)} // 速さはなめらかに変える
+  else vel=0;
+  if(ad<=.02)cur=goal;
+  const i=Math.min(pts.length-2,Math.floor(cur)),f=cur-i,A=pts[i],B=pts[i+1];
+  const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f;
+  const len=Math.min(total,cur*6);[w1,w2].forEach(w=>w.style.strokeDashoffset=total-len);
+  // 進む向きに少し傾き、目も進む方を見る(戻る時は来た道)
+  const k=Math.round(cur),fw=Math.sign(d)||1,a=pts[Math.max(0,Math.min(pts.length-1,k+fw*10))],c=pts[Math.max(0,Math.min(pts.length-1,k-fw*2))];
+  const q=pts[Math.max(0,k-6)],p=pts[Math.min(pts.length-1,k+6)];
+  const want=k>6?Math.max(-18,Math.min(18,Math.atan2(p[0]-q[0],p[1]-q[1])*-30)):0;
+  tilt+=(want-tilt)*.12;
+  head.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;
+  if(ad>.02&&k>2){look(a[0]-c[0],a[1]-c[1]);moved=Date.now()}
+  head.style.opacity=k>2&&k<pts.length-3?1:0; // 遊ぶ羊の裏に入ったら見えなくなる
+  if(Math.abs(goal-cur)>.02||Math.abs(want-tilt)>.1)anim=requestAnimationFrame(step);
 }
 let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
 let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
@@ -443,15 +461,15 @@ if(window.ResizeObserver){let lh=0;new ResizeObserver(()=>{const h=main.scrollHe
 build();
 
 // 読み込み画面:文字と最初の羊がそろうまで、ロゴの道が伸びていく(長くても3秒)
-const hero=document.querySelector('.hero .sheep img'),bl=document.querySelector('.boot .bl'),root=document.documentElement;
+const hero=document.querySelector('.hero .sheep img'),bar=document.querySelector('.boot .bar i'),root=document.documentElement;
 const jobs=[...[500,700,900].map(w=>document.fonts.load(w+' 1em mpr').catch(()=>0)),hero.complete?0:new Promise(r=>{hero.onload=hero.onerror=r})];
-let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bl.style.strokeDashoffset=1-got/jobs.length*.999}));
-let opened=false;const open=()=>{if(opened)return;opened=true;bl.style.strokeDashoffset=0;root.classList.add('done');setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
+let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bar.style.transform=`scaleX(${.06+.94*got/jobs.length*.9})`}));
+let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.transform='scaleX(1)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
 Promise.all([...jobs,new Promise(r=>setTimeout(r,still?0:400))]).then(open);setTimeout(open,3000);
 
 // ゲームの画面とスマホの画面は、見えている間だけそろって切り替わる
-const sets=[...document.querySelectorAll('[data-sync]')].map(el=>[...el.querySelectorAll('img')]);let cur=0,timer=0;
-if(!still&&window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(timer);if(e.isIntersecting)timer=setInterval(()=>{const nx=(cur+1)%sets[0].length;sets.forEach(s=>{s[cur].classList.remove('show');s[nx].classList.add('show')});cur=nx},3200)}),{threshold:.3}).observe(document.querySelector('.desk'));
+const sets=[...document.querySelectorAll('[data-sync]')].map(el=>[...el.querySelectorAll('img')]);let ci=0,timer=0;
+if(!still&&window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(timer);if(e.isIntersecting)timer=setInterval(()=>{const nx=(ci+1)%sets[0].length;sets.forEach(s=>{s[ci].classList.remove('show');s[nx].classList.add('show')});ci=nx},3200)}),{threshold:.3}).observe(document.querySelector('.desk'));
 })();
 </script>
 </body>
