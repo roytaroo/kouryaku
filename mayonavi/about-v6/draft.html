@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<title>まよナビ | 迷わないゲーム攻略(試作)</title>
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+@font-face{font-family:"cg";src:url(fonts/cg-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{
+  --ink:#171f2e;--sun:#ffc538;--paper:#f7f4ec;--gray:#6b7280;--line:#e8e8ec;--soft:#f5f5f7;
+  --font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  --col:460px;--pad:20px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:#fff;color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%;height:auto}
+.nb{display:inline-block}
+.col{width:min(100%,var(--col));margin:0 auto}
+@media (min-width:700px){body{background:#eceef2}.col{background:#fff;min-height:100vh}}
+
+/* 上のバー */
+.bar{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 var(--pad)}
+.logo{display:flex;align-items:center;gap:8px}
+.logo .mk{width:30px;height:30px;border-radius:8px}
+.logo .wm{height:20px;width:auto}
+.bar .lnk{font-size:14px;font-weight:700;color:var(--gray)}
+
+/* ボタン */
+.btn{display:flex;align-items:center;justify-content:center;height:54px;border-radius:14px;background:var(--sun);color:var(--ink);font-weight:800;font-size:16px;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+
+/* トップ */
+.hero{padding:28px var(--pad) 40px;text-align:center;background:linear-gradient(#fff,var(--paper))}
+.hero .pic{width:min(62%,240px);margin:0 auto}
+.hero h1{margin-top:18px;font-size:30px;line-height:1.35;font-weight:800;letter-spacing:.01em}
+.hero p{margin-top:12px;color:var(--gray);font-size:15px}
+.hero .btn{margin-top:26px}
+.hero small{display:block;margin-top:10px;color:var(--gray);font-size:12px}
+
+/* 見出し */
+.sec{padding:44px 0 8px}
+.sh{padding:0 var(--pad)}
+.sh h2{font-size:22px;line-height:1.4;font-weight:800}
+.sh p{margin-top:4px;color:var(--gray);font-size:14px}
+
+/* 横にスワイプするカード */
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px var(--pad) 10px;scroll-padding:0 var(--pad);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 72%;max-width:300px;scroll-snap-align:start}
+.card .im{aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#141a24}
+.card .im img{width:100%;height:100%;object-fit:cover;object-position:top}
+.card h3{margin-top:12px;font-size:16px;font-weight:800;line-height:1.45}
+.card p{margin-top:2px;color:var(--gray);font-size:13px;line-height:1.6}
+
+/* 一覧の行 */
+.rows{margin:14px var(--pad) 0;border-top:1px solid var(--line)}
+.row{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row .ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.row .ic svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row b{display:block;font-size:15px;font-weight:800;line-height:1.5}
+.row span{display:block;color:var(--gray);font-size:13px;line-height:1.6}
+
+/* 収録数(ここだけ黄色) */
+.big{margin-top:44px;background:var(--sun);padding:44px var(--pad) 32px;text-align:center;position:relative;overflow:hidden}
+.big .lbl{font-size:14px;font-weight:800}
+.big .n{font-family:"cg",var(--font);font-weight:800;font-size:112px;line-height:1;letter-spacing:-.02em;margin-top:6px}
+.big .u{font-size:20px;font-weight:800;margin-top:6px}
+.big .sub{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:26px}
+.big .sub div{background:#fff;border-radius:12px;padding:12px 4px 10px}
+.big .sub b{display:block;font-family:"cg",var(--font);font-weight:800;font-size:24px;line-height:1.1}
+.big .sub span{display:block;font-size:11px;font-weight:700;color:#4b5160;margin-top:4px;line-height:1.3}
+.big .note{margin-top:16px;font-size:12px;color:#5c4a12}
+
+/* ゲーム */
+.games{display:grid;gap:22px;padding:18px var(--pad) 0}
+.game .im{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#141a24}
+.game .im img{width:100%;height:100%;object-fit:cover}
+.game .tx{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.game h3{font-size:17px;font-weight:800}
+.game p{color:var(--gray);font-size:13px}
+.game .chev{flex:0 0 32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+.game .chev svg,.qa summary svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* よくある質問 */
+.qa{margin:14px var(--pad) 0;border-top:1px solid var(--line)}
+.qa details{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;font-weight:800;font-size:15px;cursor:pointer}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary svg{flex:0 0 16px;transition:transform .2s}
+.qa details[open] summary svg{transform:rotate(180deg)}
+.qa p{padding:0 0 16px;color:var(--gray);font-size:14px}
+
+/* 締め */
+.end{padding:56px var(--pad) 48px;text-align:center}
+.end .pic{width:min(50%,190px);margin:0 auto}
+.end h2{margin-top:16px;font-size:26px;font-weight:800;line-height:1.4}
+.end .btn{margin-top:22px}
+
+footer{background:var(--soft);padding:28px var(--pad) 36px;font-size:12px;color:var(--gray);line-height:1.8}
+footer nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:14px;font-weight:700;color:var(--ink);font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol></svg>
+<div class="col">
+<header class="bar">
+  <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="30" height="30"><img class="wm" src="img/wordmark.svg" alt="" width="78" height="20"></a>
+  <a class="lnk" href="../">攻略サイトへ</a>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="pic" src="img/sheep-guide.webp" alt="" width="648" height="700">
+    <h1>まよったら、<br>まよナビ</h1>
+    <p>ボスの倒し方も、次の目的地も、<br>アイテムの使い道も。<br>遊びながらすぐ調べられる攻略サイトです。</p>
+    <a class="btn" href="../">攻略をひらく</a>
+    <small>無料・登録なしで使えます</small>
+  </section>
+
+  <section class="sec" aria-labelledby="h-do">
+    <div class="sh"><h2 id="h-do">できること</h2><p>実際の攻略ページの画面です</p></div>
+    <div class="rail">
+      <a class="card" href="../corekeeper/#story"><div class="im"><img src="img/ck_story.webp" alt="ストーリーの画面" width="780" height="1560" loading="lazy"></div><h3>次の目的地がわかる</h3><p>ストーリーの順に、やることを1つずつ。</p></a>
+      <a class="card" href="../corekeeper/#bosses"><div class="im"><img src="img/ck_bosses.webp" alt="ボス一覧の画面" width="780" height="1560" loading="lazy"></div><h3>ボスの倒し方</h3><p>出る場所、呼び出し方、準備まで。</p></a>
+      <a class="card" href="../corekeeper/#items"><div class="im"><img src="img/ck_items.webp" alt="アイテム一覧の画面" width="780" height="1560" loading="lazy"></div><h3>アイテムの使い道</h3><p>名前から、手に入れ方と使い道を。</p></a>
+      <a class="card" href="../corekeeper/#cook"><div class="im"><img src="img/ck_cook.webp" alt="料理の画面" width="780" height="1560" loading="lazy"></div><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、できる料理と効果。</p></a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-easy">
+    <div class="sh"><h2 id="h-easy">ゲームの横で開くだけ</h2></div>
+    <div class="rows">
+      <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><div><b>スマホでもPCでも</b><span>ブラウザで開くだけ。アプリは要りません。</span></div></div>
+      <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></span><div><b>名前でまとめて検索</b><span>ボスもアイテムも、1つの検索欄から。</span></div></div>
+      <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 20L20 4"/></svg></span><div><b>ネタバレを隠せる</b><span>終盤のボスやエリアは、押すまで出ません。</span></div></div>
+    </div>
+  </section>
+
+  <section class="big" aria-labelledby="h-num">
+    <p class="lbl" id="h-num">コアキーパー攻略の収録数</p>
+    <p class="n">1870</p>
+    <p class="u">アイテム</p>
+    <div class="sub">
+      <div><b>20</b><span>ボス</span></div>
+      <div><b>133</b><span>モンスター</span></div>
+      <div><b>212</b><span>アクセサリー</span></div>
+      <div><b>70</b><span>防具と<br>セット</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-games">
+    <div class="sh"><h2 id="h-games">いま読める攻略</h2></div>
+    <div class="games">
+      <a class="game" href="../corekeeper/"><div class="im"><img src="img/g_area.webp" alt="" width="1600" height="900" loading="lazy"></div><div class="tx"><div><h3>コアキーパー</h3><p>地下を掘り進めて、ボスを倒すサンドボックス</p></div><span class="chev"><svg><use href="#chev"/></svg></span></div></a>
+      <a class="game" href="../arcadia/"><div class="im"><img src="../img/arcadia-hero.jpg" alt="" loading="lazy"></div><div class="tx"><div><h3>アルカディアRPG</h3><p>職業を選んで、敵やボスと戦うRPG</p></div><span class="chev"><svg><use href="#chev"/></svg></span></div></a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-faq">
+    <div class="sh"><h2 id="h-faq">よくある質問</h2></div>
+    <div class="qa">
+      <details><summary>公式の攻略サイトですか？<svg><use href="#down"/></svg></summary><p>いいえ。個人が運営している非公式の攻略サイトです。ゲームの開発元・販売元とは関係ありません。</p></details>
+      <details><summary>お金はかかりますか？<svg><use href="#down"/></svg></summary><p>かかりません。登録やアプリのインストールも要りません。</p></details>
+      <details><summary>ネタバレは見えてしまいますか？<svg><use href="#down"/></svg></summary><p>コアキーパー攻略では、終盤のボスやエリアを押すまで隠しています。</p></details>
+      <details><summary>どのゲームに対応していますか？<svg><use href="#down"/></svg></summary><p>今はコアキーパーとアルカディアRPGに対応しています。</p></details>
+    </div>
+  </section>
+
+  <section class="end">
+    <img class="pic" src="img/sheep-play.webp" alt="" width="695" height="700" loading="lazy">
+    <h2>攻略で、遊び倒そう。</h2>
+    <a class="btn" href="../">攻略をひらく</a>
+  </section>
+</main>
+
+<footer>
+  <nav aria-label="攻略"><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
+  <p>個人運営の非公式ゲーム攻略サイトです。ゲーム画像の権利は各権利者に帰属します。<br>&copy; 2026 まよナビ</p>
+</footer>
+</div>
+</body>
+</html>
