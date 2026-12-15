@@ -137,8 +137,8 @@ section{position:relative}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi .shot{margin:20px 4px 0 8px;border-radius:16px;overflow:hidden;background:#120e0b;transform:rotate(-1.4deg);box-shadow:0 18px 30px -16px #171f2e99}
-.qi:nth-child(2) .shot{transform:rotate(1.4deg)}
+.qi .shot{width:min(66%,250px);margin-top:22px;border-radius:30px;overflow:hidden;background:#000;border:5px solid var(--ink);box-shadow:0 22px 34px -20px #171f2e99}
+.qi.r .shot{margin-left:auto}
 .qi .shot img{width:100%}
 
 /* 3. ゲームの横に(黄色の面) */
@@ -219,7 +219,7 @@ section{position:relative}
   .sh h2{font-size:44px}
   .qv{max-width:220px}
   .qi h3{font-size:36px}
-  .qi .shot{max-width:560px}
+  .qi .shot{width:300px;border-radius:36px}
   .desk{max-width:none}
   .tool{flex-basis:60%}
   .swipe{display:flex}
@@ -227,8 +227,11 @@ section{position:relative}
   .end h2{font-size:64px}
   .end .play{width:400px}
   /* 黄色の面と足元は画面の端まで */
-  .sun{background:none;z-index:0}
+  .col{z-index:0}
+  .sun{background:none;z-index:auto}
   .sun::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:var(--sun);border-radius:50% 50% 0 0/calc(var(--arc)*1.6) calc(var(--arc)*1.6) 0 0}
+  .sun.end{overflow:visible}
+  .tools{margin-right:min(0px,(var(--col) - 100vw)/2);padding-right:calc(max(0px,(100vw - var(--col))/2) + var(--side))}
   footer{box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
 }
 
@@ -291,15 +294,15 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     <div class="qgrid">
       <article class="qi lane" data-road="l">
         <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_story.webp" alt="コアキーパー攻略の「次の目標」" width="724" height="599" loading="lazy"></div>
+        <div class="shot"><img src="img/z_story.webp" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"></div>
       </article>
       <article class="qi lane r" data-road="r">
         <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="724" height="881" loading="lazy"></div>
+        <div class="shot"><img src="img/z_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div>
       </article>
       <article class="qi lane" data-road="l">
         <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
-        <div class="shot"><img src="img/z_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="724" height="1023" loading="lazy"></div>
+        <div class="shot"><img src="img/z_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div>
       </article>
     </div>
   </section>
