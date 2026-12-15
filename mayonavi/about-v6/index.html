@@ -107,7 +107,7 @@ section{position:relative}
 .sun{background:var(--sun);border-radius:50% 50% 0 0/var(--arc) var(--arc) 0 0}
 
 /* 見出し(全セクション共通) */
-.sh h2{font-weight:900;font-size:30px;line-height:1.35}
+.sh h2{font-weight:900;font-size:clamp(28px,8.4vw,33px);line-height:1.32}
 .sh p{margin-top:12px;color:var(--muted)}
 .sun .sh p{color:#171f2ec7}
 
@@ -121,7 +121,7 @@ section{position:relative}
 .hero h1 .l1{display:block;font-size:34px;letter-spacing:.06em}
 .hero h1 .l2{display:block;font-size:76px;letter-spacing:-.01em;margin-top:2px}
 .kv{position:relative;width:min(100%,380px);aspect-ratio:1/.92;margin:18px auto 0}
-.kv::before{content:"";position:absolute;left:8%;right:8%;top:2%;aspect-ratio:1;border-radius:50%;background:var(--sun)}
+.kv::before{content:"";position:absolute;left:8%;right:8%;top:2%;aspect-ratio:1;border-radius:50%;background:var(--sun);animation:blob 10s ease-in-out infinite}
 .kv .sheep{position:absolute;left:12%;right:12%;bottom:0;z-index:3}
 .kv .sheep img{width:100%}
 .kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
@@ -136,10 +136,14 @@ section{position:relative}
 .qc{position:relative;background:#fff;border-radius:28px;padding:26px 22px 22px;box-shadow:0 1px 0 #171f2e0d,0 22px 40px -26px #171f2e59}
 .qc+.qc{margin-top:96px}
 .qc .chara{position:absolute;right:-4px;top:-80px;width:min(31vw,124px);z-index:3}
-.qc h3{font-weight:900;font-size:clamp(20px,5.6vw,22px);line-height:1.45;padding-right:min(21vw,92px)}
-.qc p{margin-top:8px;color:var(--muted)}
-.qc .shot{margin-top:18px;height:176px;border-radius:18px;overflow:hidden;background:#120e0b}
-.qc .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.qc::before{content:"";position:absolute;right:-14px;top:-58px;width:min(30vw,118px);aspect-ratio:1;background:var(--sun);z-index:2;animation:blob 9s ease-in-out infinite}
+.qc:nth-of-type(2)::before{animation-delay:-3s}.qc:nth-of-type(3)::before{animation-delay:-6s}
+@keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
+.qc h3{font-weight:900;font-size:clamp(20px,5.8vw,23px);line-height:1.45;padding-right:min(19vw,80px)}
+.qc p{margin-top:8px;color:var(--muted);font-size:14.5px}
+.qc .shot{margin:20px -6px 0;border-radius:16px;overflow:hidden;background:#120e0b;transform:rotate(-1.4deg);box-shadow:0 18px 30px -16px #171f2e99}
+.qc:nth-of-type(2) .shot{transform:rotate(1.4deg)}
+.qc .shot img{width:100%}
 .qc .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .qc .links a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:var(--paper);font-size:12.5px;letter-spacing:.02em;font-weight:700;transition:transform .35s var(--spring),background .2s}
 .qc .links a::after{content:"";width:6px;height:6px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
@@ -157,9 +161,14 @@ section{position:relative}
 .ph::after{content:"";position:absolute;z-index:2;left:50%;top:2.9%;width:29%;height:3.1%;margin-left:-14.5%;border-radius:99px;background:#000}
 .ph img{position:absolute;left:3.6%;top:8.4%;width:92.8%;height:88%;object-fit:cover;object-position:top;border-radius:0 0 10.5% 10.5%/0 0 4.6% 4.6%;opacity:0;transition:opacity .7s}
 .ph img.show{opacity:1}
-.tools{display:grid;gap:48px;margin-top:72px}
-.tool .shot{aspect-ratio:16/10;border-radius:20px;overflow:hidden;background:#0b0f17;box-shadow:0 26px 40px -24px #171f2e8c}
-.tool .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tools{display:flex;gap:16px;align-items:flex-start;margin-top:72px;margin-right:0;padding-right:var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);scrollbar-width:none;padding-bottom:30px}
+.tools::-webkit-scrollbar{display:none}
+.tool{flex:0 0 84%;scroll-snap-align:start}
+.tool .shot{border-radius:20px;overflow:hidden;background:#0b0f17;box-shadow:0 22px 34px -22px #171f2e8c}
+.tool .shot img{width:100%}
+.swipe{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#171f2ec7}
+.swipe i{display:block;width:34px;height:3px;border-radius:3px;background:var(--ink);animation:sw 1.6s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
 .tool h3{font-weight:900;font-size:21px;line-height:1.45;margin-top:18px}
 .tool p{margin-top:4px;color:#171f2ec7}
 
@@ -218,6 +227,7 @@ footer .flogo img{width:34px;height:34px}
 footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 
 @media(prefers-reduced-motion:reduce){
+  .kv::before,.qc::before,.swipe i{animation:none}
   .boot,.boot .bar i,.pop{transition:none}.boot img,.head .bob{animation:none}
   .pop{transform:none}
   .mon img,.ph img{transition:none}
@@ -272,21 +282,21 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
         <img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy">
         <h3>次、<span class="nb">どこ行けばいい？</span></h3>
         <p>ストーリーの順に、<span class="nb">次の目的地を</span><span class="nb">ひとつずつ。</span></p>
-        <div class="shot"><img src="img/ck_story.webp" alt="コアキーパー攻略の「次にやること」" width="780" height="1560" loading="lazy"></div>
+        <div class="shot"><img src="img/z_story.webp" alt="コアキーパー攻略の「次の目標」" width="724" height="412" loading="lazy"></div>
         <div class="links"><a href="../corekeeper/#story">コアキーパー</a><a href="../arcadia/#intro">アルカディアRPG</a></div>
       </article>
       <article class="qc">
         <img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy">
         <h3>このボス、<span class="nb">どう倒す？</span></h3>
         <p>出る場所と呼び出し方、<span class="nb">準備と立ち回りまで。</span></p>
-        <div class="shot"><img src="img/ck_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="780" height="1560" loading="lazy"></div>
+        <div class="shot"><img src="img/z_bosses.webp" alt="コアキーパー攻略のボス図鑑" width="724" height="550" loading="lazy"></div>
         <div class="links"><a href="../corekeeper/#bosses">コアキーパー</a><a href="../arcadia/#boss">アルカディアRPG</a></div>
       </article>
       <article class="qc">
         <img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy">
         <h3>これ、<span class="nb">何に使うの？</span></h3>
         <p>名前から、<span class="nb">手に入れ方と</span><span class="nb">使い道を。</span></p>
-        <div class="shot"><img src="img/ck_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="780" height="1560" loading="lazy"></div>
+        <div class="shot"><img src="img/z_items.webp" alt="コアキーパー攻略のアイテム図鑑" width="724" height="320" loading="lazy"></div>
         <div class="links"><a href="../corekeeper/#items">コアキーパー</a><a href="../arcadia/#item">アルカディアRPG</a></div>
       </article>
     </div>
@@ -296,7 +306,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     <div class="lane sh" data-road>
       <h2 id="h-side">ゲームの横に、<br>開いておける。</h2>
       <p>スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも</span><span class="nb">要りません。</span></p>
-    </div>
+    <p class="swipe">横にスワイプ<i></i></p></div>
     <div class="lane" data-road>
       <div class="desk" role="img" aria-label="コアキーパーのプレイ画面と、同じ場面の攻略ページを開いたスマホ">
         <div class="mon" data-sync>
@@ -313,7 +323,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     </div>
     <div class="lane tools" data-road>
       <div class="tool"><div class="shot"><img src="img/f_search.webp" alt="" width="780" height="920" loading="lazy"></div><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/f_navi.webp" alt="" width="780" height="880" loading="lazy"></div><h3>進み具合に合わせたおすすめ</h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div>
+      <div class="tool"><div class="shot"><img src="img/f_navi.webp" alt="" width="780" height="880" loading="lazy"></div><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div>
       <div class="tool"><div class="shot"><img src="img/f_spoil.webp" alt="" width="780" height="786" loading="lazy" style="object-position:center"></div><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div>
       <div class="tool"><div class="shot"><img src="img/f_cook.webp" alt="" width="780" height="800" loading="lazy"></div><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div>
     </div>
