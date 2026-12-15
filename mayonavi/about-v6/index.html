@@ -137,9 +137,14 @@ section{position:relative}
 .qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
 .qv img{position:relative;width:100%}
 @keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
-.qi .shot{position:relative;flex:0 0 min(46%,170px);aspect-ratio:355/716;background:#000;border-radius:14%/7%;filter:drop-shadow(0 18px 18px #171f2e40)}
-.qi .shot::after,.tool .shot::after,.ph::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
-.qi .shot img{position:absolute;left:5.6%;top:2.2%;width:88.8%;height:95.6%;object-fit:cover;object-position:top;border-radius:13%/6.4%;background:#000}
+.qi .shot{flex:0 0 min(46%,170px)}
+/* スマホ: 生成してもらった枠。画面は枠の穴の形で切り抜く(はみ出さない・足りなくならない) */
+.phone{position:relative;aspect-ratio:355/716;filter:drop-shadow(0 18px 18px #171f2e40)}
+.phone::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.scr{position:absolute;inset:0;overflow:hidden;background:#000;-webkit-mask:url(img/frame-phone-mask.png?v=2) center/100% 100% no-repeat;mask:url(img/frame-phone-mask.png?v=2) center/100% 100% no-repeat}
+.scr img{position:absolute;left:5.63%;width:89.01%;bottom:2.23%;height:auto;max-width:none}
+.scr img.full{top:2.37%;bottom:auto;height:95.39%;object-fit:cover;object-position:top}
+
 
 /* 3. ゲームの横に(黄色の面) */
 .side{margin-top:120px;padding:calc(var(--arc) + 40px) 0 110px}
@@ -148,7 +153,7 @@ section{position:relative}
 .mon::after{content:"";position:absolute;inset:0;background:url(img/frame-mon.webp) center/100% 100% no-repeat;pointer-events:none;z-index:2}
 .mon img{position:absolute;left:2.93%;top:5.24%;width:94.06%;height:68.69%;object-fit:cover;opacity:0;transition:opacity .5s;background:#000}
 .mon img.show{opacity:1}
-.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);aspect-ratio:355/716;background:#000;border-radius:14%/7%;z-index:3;filter:drop-shadow(0 18px 18px #171f2e40)}
+.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);z-index:3}
 
 .ph img{opacity:0;transition:opacity .5s}
 .ph img.show{opacity:1}
@@ -161,16 +166,32 @@ section{position:relative}
 .tabs button.on i{animation:fill 3.8s linear forwards}
 .tabs.wait button.on i{animation-play-state:paused}
 @keyframes fill{to{transform:scaleX(1)}}
-.tools{display:flex;gap:16px;align-items:flex-start;margin-top:72px;margin-right:0;padding-right:var(--side);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--gut);scrollbar-width:none;padding-bottom:30px;clip-path:inset(-40px 0 -40px calc(var(--gut) - 6px))}
-.tools::-webkit-scrollbar{display:none}
-.tool{flex:0 0 58%;scroll-snap-align:start}
-.tool .shot{position:relative;aspect-ratio:355/716;background:#000;border-radius:14%/7%;filter:drop-shadow(0 18px 18px #171f2e40)}
-.tool .shot img,.ph img{position:absolute;left:5.6%;top:9%;width:88.8%;height:auto;border-radius:0 0 12.8% 12.8%/0 0 6.5% 6.5%}
-.swipe{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;font-weight:700;color:#171f2ec7}
+
+
+
+
+
+.swipe{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#171f2ec7}
+/* 機能紹介: スマホ1台。画面の中だけ指かマウスでスワイプして切り替える */
+.swp{margin-top:64px}
+.swp-ph{width:min(62%,230px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swp-ph.drag{cursor:grabbing}
+.strip{position:absolute;left:5.63%;top:0;bottom:2.23%;width:89.01%;display:flex;align-items:flex-end;transition:transform .45s var(--spring)}
+.swp-ph.drag .strip{transition:none}
+.strip img{position:relative;flex:0 0 100%;width:100%;left:0;bottom:auto;pointer-events:none}
+.swp-cap{margin-top:20px;min-height:7.4em}
+.cap{display:none}.cap.on{display:block;animation:capin .4s ease}
+@keyframes capin{from{opacity:0}to{opacity:1}}
+.swp-cap h3{font-weight:900;font-size:20px;line-height:1.45}
+.swp-cap p{margin-top:4px;font-size:14px;line-height:1.8;color:#171f2ec7}
+.swp-nav{display:flex;align-items:center;gap:14px;margin-top:10px}
+.dots{display:flex;gap:6px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .4s var(--spring),background .2s}
+.dots button.on{width:24px;background:var(--ink)}
 .swipe i{display:block;width:34px;height:3px;border-radius:3px;background:var(--ink);animation:sw 1.6s ease-in-out infinite}
 @keyframes sw{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
-.tool h3{font-weight:900;font-size:17px;line-height:1.45;margin-top:18px}
-.tool p{margin-top:4px;font-size:13px;line-height:1.75;color:#171f2ec7}
+
+
 
 /* 4. 数字 */
 .nums{padding:120px 0 0}
@@ -266,15 +287,15 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     <div class="qgrid">
       <article class="qi lane" data-road="l">
         <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3></div>
-        <div class="qrow"><div class="shot"><img src="img/z_story.webp?v=785" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_story.webp?v=785" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
       </article>
       <article class="qi lane r" data-road="r">
         <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3></div>
-        <div class="qrow"><div class="shot"><img src="img/z_bosses.webp?v=785" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_bosses.webp?v=785" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
       </article>
       <article class="qi lane" data-road="l">
         <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3></div>
-        <div class="qrow"><div class="shot"><img src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
       </article>
     </div>
   </section>
@@ -282,8 +303,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
   <section class="side sun" aria-labelledby="h-side">
     <div class="lane sh" data-road="l">
       <h2 id="h-side">ゲームの横に、<br>開いておける。</h2>
-      <p>スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも</span><span class="nb">要りません。</span></p>
-    <p class="swipe">横にスワイプ<i></i></p></div>
+      <p>スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも</span><span class="nb">要りません。</span></p></div>
     <div class="lane" data-road="l">
       <div class="desk">
         <div class="mon">
@@ -291,11 +311,11 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
           <img src="img/g_area.webp" alt="コアキーパーの探索の画面" width="1600" height="900" loading="lazy">
           <img src="img/g_items.webp" alt="コアキーパーのクラフトの画面" width="1600" height="900" loading="lazy">
         </div>
-        <div class="ph">
+        <div class="ph phone"><div class="scr">
           <img class="show" src="img/ck_bosses.webp" alt="攻略のボスのページ" width="780" height="1560" loading="lazy">
           <img src="img/ck_areas.webp" alt="攻略のエリアのページ" width="780" height="1560" loading="lazy">
           <img src="img/ck_items.webp" alt="攻略のアイテムのページ" width="780" height="1560" loading="lazy">
-        </div>
+        </div></div>
       </div>
       <div class="tabs" aria-label="場面を切り替える">
         <button type="button" class="on" aria-pressed="true" aria-label="ボス戦の場面"><i></i></button>
@@ -303,11 +323,10 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
         <button type="button" aria-pressed="false" aria-label="クラフトの場面"><i></i></button>
       </div>
     </div>
-    <div class="lane tools" data-road="l">
-      <div class="tool"><div class="shot"><img src="img/p_search.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/p_spoil.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div>
-      <div class="tool"><div class="shot"><img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy"></div><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div>
+    <div class="lane swp" data-road="l">
+      <div class="swp-ph phone"><div class="scr"><div class="strip"><img src="img/p_search.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/p_spoil.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy"></div></div></div>
+      <div class="swp-cap"><div class="cap on"><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div><div class="cap"><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div><div class="cap"><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div><div class="cap"><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div></div>
+      <div class="swp-nav"><div class="dots"><button type="button" class="on" aria-label="名前で、まとめて検索"></button><button type="button" aria-label="進み具合に合わせたおすすめ"></button><button type="button" aria-label="ネタバレを隠せる"></button><button type="button" aria-label="料理を組み合わせて試す"></button></div><p class="swipe">画面をスワイプ<i></i></p></div>
     </div>
   </section>
 
@@ -502,6 +521,21 @@ if(window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>tbox.c
 const toc=[...document.querySelectorAll('.toc a')];
 if(toc.length&&window.IntersectionObserver){const io3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){toc.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(e.target.querySelector('h2')||{}).id))}}),{rootMargin:'-40% 0px -55% 0px'});toc.forEach(a=>{const h=document.querySelector(a.getAttribute('href'));h&&io3.observe(h.closest('section'))})}
 })();
+
+// 機能紹介のスマホ: 画面の中だけ、指かマウスでつかんで横にスワイプ
+{const ph=document.querySelector('.swp-ph');if(ph){
+  const strip=ph.querySelector('.strip'),caps=[...document.querySelectorAll('.swp-cap .cap')],dots=[...document.querySelectorAll('.swp .dots button')],N=caps.length;
+  let i=0,x0=0,y0=0,dx=0,on=false,lock=0;
+  const go=n=>{i=(n+N)%N;strip.style.transform=`translateX(${-i*100}%)`;caps.forEach((c,k)=>c.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  dots.forEach((d,k)=>d.addEventListener('click',()=>go(k)));
+  ph.addEventListener('pointerdown',e=>{on=true;lock=0;x0=e.clientX;y0=e.clientY;dx=0;if(e.pointerType==='mouse')e.preventDefault()});
+  addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!lock){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){lock=1;ph.classList.add('drag');try{ph.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(my)>8){on=false;return}}
+    if(lock){dx=mx;strip.style.transform=`translateX(calc(${-i*100}% + ${dx}px))`}});
+  const end=()=>{if(!on)return;on=false;ph.classList.remove('drag');if(lock){const w=strip.offsetWidth;go(dx<-w*.18?i+1:dx>w*.18?i-1:i)}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  ph.addEventListener('dragstart',e=>e.preventDefault());
+  go(0)}}
 </script>
 </body>
 </html>
