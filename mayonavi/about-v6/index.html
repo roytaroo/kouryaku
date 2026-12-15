@@ -65,12 +65,8 @@ img{display:block;max-width:100%;height:auto}
 .boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
 .loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
 
-/* 1列(PCでは中央に置き、両脇に看板と目次) */
+/* 1列。PCでも同じ並びで、背景は画面いっぱい同じ紙色(余白の色を変えない) */
 .col{position:relative;width:min(100%,var(--col));margin-inline:auto;background:var(--paper)}
-@media(min-width:700px){
-  body{background:#ece7da}
-  .col{box-shadow:0 0 0 1px #171f2e12,0 30px 80px #171f2e1f}
-}
 .aside{display:none}
 @media(min-width:1180px){
   .aside{display:flex;position:fixed;top:0;bottom:0;z-index:5;width:calc((100vw - var(--col))/2);padding:48px clamp(28px,3vw,56px);flex-direction:column}
@@ -124,7 +120,7 @@ section{position:relative}
 .kv::before{content:"";position:absolute;left:8%;right:8%;top:2%;aspect-ratio:1;border-radius:50%;background:var(--sun);animation:blob 10s ease-in-out infinite}
 .kv .sheep{position:absolute;left:12%;right:12%;bottom:0;z-index:3}
 .kv .sheep img{width:100%}
-.kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
+.kv .paw{position:absolute;left:16%;top:68%;width:2px;height:2px}
 .hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100vw - 116px));font-size:16px;font-weight:700;line-height:1.9}
 .hero .go{margin-top:22px}
 
@@ -217,35 +213,28 @@ section{position:relative}
 .qa details[open] summary::after{transform:rotate(45deg)}
 .qa .ans{padding:0 18px 18px;color:var(--muted);font-size:14px;line-height:1.85}
 
-/* PC:広い画面ではPC用の並び */
-@media(min-width:1024px){
-  :root{--col:1200px;--gut:132px;--side:72px}
-  body{background:var(--paper)}
-  .col{box-shadow:none}
-  .top{padding-left:var(--side)}
-  .hero{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto 1fr;grid-template-areas:"x kv" "h kv" "l kv" "g kv";align-items:center;column-gap:32px;text-align:left;min-height:calc(100vh - 72px);min-height:calc(100svh - 72px);padding:0 var(--side) 48px var(--gut)}
-  .hero h1{grid-area:h}
-  .hero h1 .l1{font-size:46px}
-  .hero h1 .l2{font-size:clamp(96px,8.2vw,118px);margin-top:6px;white-space:nowrap}
-  .kv{grid-area:kv;width:100%;max-width:min(600px,72vh);margin:0 auto}
-  .hero .lead{grid-area:l;margin:26px 0 0;max-width:24em;font-size:18px}
-  .hero .go{grid-area:g;justify-self:start;align-self:start;margin-top:30px}
-  .ask{padding-top:260px}
-  .sh h2{font-size:clamp(40px,3.8vw,48px)}
-  .ask{padding-top:220px}
-  .qgrid{grid-template-columns:repeat(3,1fr);gap:56px}
-  .side .lane{padding-right:var(--side)}
-  .desk{margin-top:48px;padding-bottom:40px}
-  .ph{width:25%;right:-2%}
-  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;overflow:visible;padding-bottom:0}
-  .tool{flex:none}
-  .swipe{display:none}
-  .stats{grid-template-columns:1.6fr repeat(4,1fr)}
-  .stat.big{grid-column:auto}
-  .glist{grid-template-columns:1fr 1fr;gap:32px}
-  .qa{max-width:860px}
-  .end h2{font-size:76px}
+/* 広い画面でも並びはスマホと同じ縦1列。幅と文字を大きくするだけ(横に並べない) */
+@media(min-width:700px){
+  :root{--col:760px;--gut:96px;--side:48px}
+  .hero h1 .l1{font-size:44px}
+  .hero h1 .l2{font-size:104px}
+  .kv{width:min(100%,480px)}
+  .hero .lead{font-size:18px;max-width:22em}
+  .sh h2{font-size:44px}
+  .qv{max-width:220px}
+  .qi h3{font-size:36px}
+  .qi p{font-size:16px}
+  .qi .shot{max-width:560px}
+  .desk{max-width:none}
+  .tool{flex-basis:60%}
+  .swipe{display:flex}
+  .stat b{font-size:56px}.stat.big b{font-size:96px}
+  .end h2{font-size:64px}
   .end .play{width:400px}
+  /* 黄色の面と足元は画面の端まで */
+  .sun{background:none;z-index:0}
+  .sun::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:var(--sun);border-radius:50% 50% 0 0/calc(var(--arc)*1.6) calc(var(--arc)*1.6) 0 0}
+  footer{box-shadow:0 0 0 100vmax var(--ink);clip-path:inset(0 -100vmax)}
 }
 
 /* 7. 最後(黄色の面) */
@@ -436,8 +425,10 @@ if(!still){
 function build(){
   const mr=main.getBoundingClientRect(),W=mr.width,H=main.scrollHeight;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
-  let cd='';main.querySelectorAll('section.sun').forEach(s=>{const r=s.getBoundingClientRect(),t=r.top-mr.top,b=r.bottom-mr.top,ry=parseFloat(getComputedStyle(s).borderTopLeftRadius.split(' ').pop())||0;
-    cd+=`M0 ${t+ry} A${W/2} ${ry} 0 0 1 ${W} ${t+ry} L${W} ${b} L0 ${b}Z`});
+  // 黄色の面の形(広い画面では画面幅いっぱいの弧)に合わせて、道を白くする範囲を作る
+  let cd='';main.querySelectorAll('section.sun').forEach(s=>{const r=s.getBoundingClientRect(),t=r.top-mr.top,b=r.bottom-mr.top,bf=getComputedStyle(s,'::before'),full=bf.content!=='none'&&bf.content!=='normal';
+    const ry=parseFloat((full?bf:getComputedStyle(s)).borderTopLeftRadius.split(' ').pop())||0,hw=full?innerWidth/2:W/2,l=W/2-hw,rr=W/2+hw;
+    cd+=`M${l} ${t+ry} A${hw} ${ry} 0 0 1 ${rr} ${t+ry} L${rr} ${b} L${l} ${b}Z`});
   clip.setAttribute('d',cd);
   const gut=parseFloat(getComputedStyle(main.querySelector('.lane')).paddingLeft),x=gut/2;
   const M=head.offsetWidth/2+8;
@@ -446,9 +437,9 @@ function build(){
   // 指先から左へ出て、ヒーローの文の横を通らないよう、ヒーローの下で通り道に入る
   const hb=main.querySelector('.hero').getBoundingClientRect().bottom-mr.top;
   let d,y;
-  // 「攻略をひらく」ボタンの下から出て、左の通り道へなめらかに入る
-  const sb=main.querySelector('.hero .go').getBoundingClientRect(),sx=sb.left-mr.left+sb.width/2,sy=sb.bottom-mr.top+4;
-  d=`M${sx} ${sy} C${sx} ${sy+70} ${x} ${sy+50} ${x} ${sy+150}`;y=sy+150;
+  // 羊の腕の後ろから出て、左の通り道へ。ヒーローの文の横は通り道のまま下りる
+  d=`M${start.x} ${start.y} C${start.x-60} ${start.y+10} ${x} ${start.y+30} ${x} ${start.y+140}`;y=start.y+140;
+  if(hb>y){d+=` L${x} ${hb}`;y=hb}
   const room=(W-gut-20);
   blocks.forEach(([t,b],i)=>{
     if(t>y+2){d+=` L${x} ${t}`;y=t}
