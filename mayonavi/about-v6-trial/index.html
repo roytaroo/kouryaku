@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="description" content="まよったら、まよナビ。ボスの倒し方、次の目的地、アイテムの使い道をすぐ調べられるゲーム攻略サイトです。">
+<title>まよナビ | 迷わないゲーム攻略</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="まよナビ | 迷わないゲーム攻略">
+<meta property="og:description" content="ボスの倒し方、次の目的地、アイテムの使い道。遊びながらすぐ調べられるゲームの攻略サイトです。">
+<meta property="og:url" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/">
+<meta property="og:image" content="https://roytaroo.github.io/kouryaku/mayonavi/about-v6/img/ogp.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="img/icon-new.webp" as="image">
+<link rel="preload" href="img/sheep-guide.webp" as="image">
+<link rel="preload" href="fonts/mpr-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mpr-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mpr-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cg-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* M PLUS Rounded 1c(OFL)。このページで使う文字だけに絞ってある。文章を変えたら作り直す */
+@font-face{font-family:"mpr";src:url(fonts/mpr-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"mpr";src:url(fonts/mpr-700.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"mpr";src:url(fonts/mpr-900.woff2) format("woff2");font-weight:900;font-display:block}
+/* 数字だけ Cabinet Grotesk(Fontshare) */
+@font-face{font-family:"zk";src:url(fonts/zk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"zk";src:url(fonts/zk-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"cg";src:url(fonts/cg-800.woff2) format("woff2");font-weight:800;font-display:block}
+:root{
+  --ink:#171f2e;--sun:#ffc538;--paper:#f7f4ec;--sky:#cee6ed;--muted:#5a6170;--line:#171f2e17;
+  --font:"mpr","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+  --col:460px;--vw:min(1vw,4.6px);           /* PCでもスマホと同じ幅の1列 */
+  --side:20px;           /* 右の余白 */
+  --gut:clamp(52px,calc(8.8*var(--vw)),140px);  /* 通り道(羊が通る。ブロックごとに左右が入れ替わる) */
+  --road:clamp(24px,calc(7*var(--vw)),34px);
+  --arc:64px;
+  --spring:cubic-bezier(.3,1.45,.5,1);
+  --out:cubic-bezier(.23,1,.32,1);
+  --pop:linear(0,.0652,.2009,.4131,.5425,.7015,.8355,.9398,1.0142,1.0616,1.0866,1.0943,1.0901,1.0783,1.0628,1.0464,1.0311,1.0179,1.0075,.9999,.9949,.9927,.9971,1,1);
+  --gentle:linear(0,.0264,.0819,.1731,.2329,.3135,.3919,.4658,.5338,.5954,.6505,.6993,.7421,.7795,.812,.84,.8641,.8847,.9024,.9175,.9303,.9412,.9525,.96,.9663,.9717,.9762,.9832,.9881,.993,.9959,.9986,1);
+}
+@supports not (transition-timing-function:linear(0,1)){:root{--pop:cubic-bezier(.34,1.4,.64,1);--gentle:var(--out)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{overflow-x:clip}
+body{margin:0;background:#ece6d6;color:var(--ink);font-family:var(--font);font-weight:500;font-size:15px;line-height:1.9;letter-spacing:.04em}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{font-feature-settings:"palt" 1;letter-spacing:.03em}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%;height:auto}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #2d86ad;outline-offset:3px;border-radius:8px}
+.nb{display:inline-block}
+
+/* ボタン */
+.go{display:inline-flex;align-items:center;gap:14px;min-height:58px;padding:8px 8px 8px 26px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;letter-spacing:.06em;transition:transform .35s var(--spring)}
+.go i{width:42px;height:42px;border-radius:50%;background:var(--sun);display:grid;place-items:center;transition:transform .35s var(--spring)}
+.go i svg{width:18px;height:18px;color:var(--ink)}
+@media (hover:hover) and (pointer:fine){.go:hover i{transform:translateX(4px) rotate(-8deg)}}
+.go:active,.menu:active{transform:scale(.97);transition-duration:.12s}
+.go.sm{min-height:44px;font-size:13px;padding:4px 4px 4px 16px;gap:10px}.go.sm i{width:36px;height:36px}
+
+/* 読み込み中 */
+.boot{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center;align-content:center;gap:26px;transition:transform .85s cubic-bezier(.76,0,.2,1),border-radius .85s cubic-bezier(.76,0,.2,1)}
+.boot img{width:104px;height:104px;filter:drop-shadow(0 10px 14px #171f2e2e);animation:hop .62s cubic-bezier(.3,0,.5,1) infinite alternate}
+@keyframes hop{0%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.03)}100%{transform:translateY(-18px) scale(1)}}
+.boot .bar{width:120px;height:6px;border-radius:6px;background:#171f2e1f;overflow:hidden}
+.boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
+.loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
+
+/* どの画面でもスマホと同じ幅・同じ縮尺の1列。左右は同系色 */
+.col{position:relative;width:min(100%,var(--col));margin-inline:auto;background:var(--paper)}
+.aside{display:none}
+@media(min-width:1180px){
+  .aside{display:flex;position:fixed;top:0;bottom:0;z-index:5;width:calc((100vw - var(--col))/2);padding:48px clamp(28px,calc(3*var(--vw)),56px);flex-direction:column}
+  .aside.l{left:0;justify-content:space-between}
+  .aside.r{right:0;align-items:flex-end;justify-content:space-between;text-align:right}
+  .aside .brand img.mk{width:72px;height:72px}
+  .aside .brand img.wm{height:46px;width:auto;margin-top:18px}
+  .aside .brand p{margin-top:14px;font-weight:700;color:var(--muted)}
+  .aside .pal{width:min(78%,300px);align-self:flex-start}
+  .toc{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .toc a{display:inline-block;padding:6px 0;font-weight:700;color:#171f2e80;transition:color .2s,transform .35s var(--spring)}
+  .toc a.on{color:var(--ink);transform:translateX(-6px)}
+  .toc a.on::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--sun);margin-right:10px;box-shadow:0 0 0 2px var(--ink)}
+}
+
+/* ヘッダー */
+.top{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;height:72px;padding:0 var(--side);padding-top:env(safe-area-inset-top,0px)}
+.logo{display:inline-flex;align-items:center;gap:9px}.logo .mk{width:38px;height:38px}.logo .wm{height:28px;width:auto}
+
+/* 道 */
+main{position:relative}
+.road{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:1;overflow:visible}
+.road path{fill:none;stroke-width:var(--road);stroke-linecap:round;stroke-linejoin:round}
+.road .w1{stroke:var(--sun)}
+.road .w2{stroke:#fff}
+.head{position:absolute;left:0;top:0;z-index:3;--s:clamp(50px,calc(7.4*var(--vw)),108px);width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);padding:0;border:0;background:none;cursor:pointer;will-change:transform;transition:opacity .25s}
+.head::after{content:"";position:absolute;inset:-7px;border-radius:50%} /* 見た目50px、押せる所64px */
+.head:focus-visible{outline-offset:6px;border-radius:50%}
+.head .gait,.head .bob{position:relative;display:block;width:100%;height:100%}
+.head .bob{transform-origin:50% 90%;transition:transform 800ms var(--gentle)}
+.head.idle .bob{transform:rotate(-8deg)}
+.head.tap .bob{animation:pop 590ms var(--pop)}
+@keyframes pop{0%{transform:scale(1.12,.84)}100%{transform:none}}
+.head.dizzy .bob{animation:dizzy 900ms cubic-bezier(.77,0,.175,1)}
+@keyframes dizzy{0%{transform:rotate(0)}70%{transform:rotate(720deg)}85%{transform:rotate(700deg)}100%{transform:rotate(720deg)}}
+.end .play.arrive img{transform-origin:50% 100%;animation:arrive 640ms var(--out)} /* 道の終わりに着いたら、最後の羊が1回跳ねる */
+@keyframes arrive{0%{transform:none}30%{transform:translateY(-14px) scale(.96,1.06)}55%{transform:translateY(0) scale(1.08,.92)}100%{transform:none}}
+.say{position:absolute;left:0;top:0;z-index:5;max-width:220px;padding:7px 13px;border-radius:14px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;line-height:1.5;letter-spacing:.04em;white-space:nowrap;box-shadow:0 6px 18px -8px #171f2e59;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .2s,transform .3s var(--out)}
+.say::after{content:"";position:absolute;left:var(--tx,50%);bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#fff;border-radius:2px;transform:rotate(45deg)}
+.say.on{opacity:1;transform:none}
+.head img{position:absolute;inset:0;width:100%;height:100%}
+.head .eyes{transform-origin:50% 59.5%;transition:transform .4s cubic-bezier(.3,1.2,.5,1)}
+.head.blink .eyes{transition:transform .07s;transform:translate(var(--ex,0),var(--ey,0)) scaleY(.1)!important}
+.lane{position:relative;z-index:2;padding-left:var(--gut);padding-right:var(--side)}
+.lane.r{padding-left:var(--side);padding-right:var(--gut)}
+section{position:relative}
+.sun{background:var(--sun);border-radius:50% 50% 0 0/var(--arc) var(--arc) 0 0}
+
+/* 見出し(全セクション共通) */
+.sh h2{font-weight:900;font-size:clamp(28px,calc(8.4*var(--vw)),33px);line-height:1.32}
+.sh p{margin-top:12px;color:var(--muted)}
+.sun .sh p{color:#171f2ec7}
+
+/* キャラの登場(ばねで弾む。文字や写真には使わない) */
+.pop{transform:scale(.4) rotate(-8deg);transition:transform .7s var(--spring)}
+.pop.in{transform:none}
+
+/* 1. ファーストビュー */
+.hero{text-align:center;padding:0 var(--side) 0}
+.hero h1{font-weight:900;line-height:1.35;margin:18px calc(var(--gut) - var(--side)) 0;white-space:nowrap;font-size:clamp(20px,calc(6*var(--vw)),26px);letter-spacing:.06em}
+.hero h1 span{display:inline-block}
+.kv{position:relative;width:min(84%,320px);aspect-ratio:1/1.24;margin:22px auto 0}
+/* ADAYの縦長のアーチ。ふちがゆっくり揺れる */
+.kv::before{content:"";position:absolute;inset:0;background:var(--sun);border-radius:50% 50% 22% 22%/40% 40% 18% 18%;animation:arch 9s ease-in-out infinite}
+@keyframes arch{0%,100%{border-radius:50% 50% 22% 22%/40% 40% 18% 18%}30%{border-radius:56% 44% 26% 18%/43% 37% 21% 15%}65%{border-radius:44% 56% 18% 26%/37% 43% 15% 21%}}
+/* 英字ロゴは羊の後ろ。羊の頭がロゴに重なる */
+.kv .sheep{position:absolute;left:10%;right:0;bottom:2%;z-index:3} /* 絵の中で羊の体は左寄りなので、箱を右へずらして真ん中に見せる */
+.kv .sheep img{width:100%}
+.kv .paw{position:absolute;left:14%;top:60%;width:2px;height:2px}
+.hero .lead{margin:22px auto 0;max-width:min(17.5em,calc(100*var(--vw) - 116px));font-size:16px;font-weight:700;line-height:1.9}
+.hero .go{position:relative;margin-top:24px}
+
+/* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
+.ask{padding:40px 0 40px}
+.ask .sh{margin-bottom:70px}
+.qgrid{display:grid;gap:0}
+.qi h3{font-weight:900;font-size:clamp(25px,calc(7.4*var(--vw)),30px);line-height:1.32;padding-bottom:4px}
+.qrow{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
+.qi.r .qrow{flex-direction:row-reverse}
+.qv{position:relative;flex:1;min-width:0;max-width:210px}
+.qv::before{content:"";position:absolute;left:6%;right:2%;top:14%;bottom:2%;background:var(--sun);animation:blob 9s ease-in-out infinite}
+.qi:nth-child(2) .qv::before{animation-delay:-3s}.qi:nth-child(3) .qv::before{animation-delay:-6s}
+.qv img{position:relative;width:100%}
+@keyframes blob{0%,100%{border-radius:48% 52% 44% 56%/54% 44% 56% 46%}33%{border-radius:58% 42% 54% 46%/44% 58% 42% 56%}66%{border-radius:42% 58% 60% 40%/56% 46% 54% 44%}}
+.qi .shot{flex:0 0 min(46%,170px)}
+/* スマホ: 生成してもらった枠。画面は枠の穴の形で切り抜く(はみ出さない・足りなくならない) */
+.phone{position:relative;aspect-ratio:355/716}
+.phone::after{content:"";position:absolute;inset:0;background:url(img/frame-phone.webp?v=3) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.scr{position:absolute;inset:0;overflow:hidden;background:#000;-webkit-mask:url(img/frame-phone-mask.png?v=2) center/100% 100% no-repeat;mask:url(img/frame-phone-mask.png?v=2) center/100% 100% no-repeat}
+.scr img{position:absolute;left:5.63%;width:89.01%;bottom:2.23%;height:auto;max-width:none}
+.scr img.full{top:2.37%;bottom:auto;height:95.39%;object-fit:cover;object-position:top}
+.scr img.full+.g-goal{position:absolute;left:5.63%;top:2.37%;width:89.01%;height:95.39%;container-type:inline-size;--u:calc(100cqw/600);pointer-events:none;font-family:"zk","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:500;letter-spacing:0;line-height:1}
+.g-card{position:absolute;left:calc(24*var(--u));top:calc(354*var(--u));width:calc(552*var(--u));height:calc(274*var(--u));border:calc(2*var(--u)) solid #4d4033;border-radius:calc(14*var(--u));background:#221a14}
+.g-ic{position:absolute;left:calc(22*var(--u));top:calc(62*var(--u));width:calc(138*var(--u));height:calc(144*var(--u));border-radius:calc(10*var(--u));background:radial-gradient(circle at 50% 55%,#1b2826,#15110c 72%);box-shadow:inset 0 0 0 calc(2*var(--u)) #0e0b08;display:grid;place-items:center}
+.g-ic img{position:static;width:calc(86*var(--u));height:calc(86*var(--u));object-fit:contain;image-rendering:pixelated}
+.g-tx{position:absolute;left:calc(184*var(--u));top:calc(24.5*var(--u));width:calc(352*var(--u))}
+.g-lb{font-size:calc(19.5*var(--u));line-height:calc(30*var(--u));font-weight:700;color:#65adcd}
+.g-n{display:inline-block;min-width:.6em}
+.g-tt{margin-top:calc(4.5*var(--u));font-size:calc(30*var(--u));line-height:calc(44*var(--u));font-weight:700;color:#f6eee0;white-space:nowrap}
+.g-ds{height:calc(86*var(--u));font-size:calc(20*var(--u));line-height:calc(43*var(--u));letter-spacing:calc(3.1*var(--u));color:#948c7d;transition:opacity .18s,transform .3s var(--out)}
+.g-ds b{color:#efe6d6;font-weight:700}
+.g-ds.out{opacity:0;transform:translateY(calc(6*var(--u)))}
+.g-done{display:flex;align-items:center;gap:calc(21*var(--u));margin-top:calc(3.5*var(--u));width:calc(132*var(--u));height:calc(58*var(--u));padding:0 0 0 calc(23*var(--u));border:calc(3*var(--u)) solid #5b4a35;border-radius:calc(10*var(--u));background:#2d231b;box-shadow:0 calc(3*var(--u)) 0 #0e0803;color:#faf0e6;font-family:inherit;font-size:calc(22*var(--u));line-height:1;font-weight:700;letter-spacing:.04em;cursor:pointer;pointer-events:auto;transition:transform .46s var(--out),opacity .3s}
+.g-done::after{content:"";position:absolute;inset:0} /* 小さい画面でも押せるように、カード全体を押せる所にする */
+.g-done:active{transform:scale(.97);transition-duration:.12s}
+.g-done i{position:relative;flex:none;width:calc(18*var(--u));height:calc(18*var(--u));border-radius:calc(3*var(--u));box-shadow:inset 0 0 0 calc(2.6*var(--u)) #faf0e6;transition:background .15s,box-shadow .15s}
+.g-done i::after{content:"";position:absolute;left:28%;top:2%;width:28%;height:62%;border:solid #221a14;border-width:0 calc(2.6*var(--u)) calc(2.6*var(--u)) 0;transform:rotate(45deg) scale(0);transition:transform .25s var(--pop)}
+.g-done.on i{background:#65adcd;box-shadow:none}.g-done.on i::after{transform:rotate(45deg) scale(1)}
+.g-done[disabled]{opacity:.45;cursor:default}
+.g-ic img.swap{animation:gic .5s var(--pop)}
+@keyframes gic{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.g-bar{position:absolute;left:calc(31*var(--u));top:calc(755.5*var(--u));width:calc(117*var(--u));height:calc(5*var(--u));border-radius:99px;background:#5bb5d9;transition:width .8s var(--out)}
+
+
+/* 3. ゲームの横に(黄色の面) */
+.side{margin-top:120px;padding:calc(var(--arc) + 40px) 0 110px}
+.desk{position:relative;margin-top:40px;padding-bottom:64px;max-width:860px}
+.mon{position:relative;width:100%;aspect-ratio:1432/955}
+.mon::after{content:"";position:absolute;inset:0;background:url(img/frame-mon.webp?v=3) center/100% 100% no-repeat;pointer-events:none;z-index:2}
+.mon img{position:absolute;left:2.93%;top:5.24%;width:94.06%;height:68.69%;object-fit:cover;opacity:0;transition:opacity .5s;background:#000}
+.mon img.show{opacity:1}
+.ph{position:absolute;right:-6px;bottom:0;width:34%;transform:rotate(4deg);z-index:3}
+
+.ph img{opacity:0;transition:opacity .5s}
+.ph img.show{opacity:1}
+.tabs{display:flex;gap:8px;margin-top:6px}
+.tabs button{position:relative;overflow:hidden;width:28px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .45s var(--spring),transform .35s var(--spring)}
+.tabs button::before{content:"";position:absolute;inset:-14px -4px}
+.tabs button:active{transform:scale(.94)}
+.tabs button.on{width:64px}
+.tabs button i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);transform:scaleX(0);transform-origin:left}
+.tabs button.on i{animation:fill 3.8s linear forwards}
+.tabs.wait button.on i{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+
+
+
+
+
+.swipe{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#171f2ec7}
+/* 機能紹介: スマホ1台。画面の中だけ指かマウスでスワイプして切り替える */
+.swp{margin-top:64px}
+.swp-ph{width:min(62%,230px);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.swp-ph.drag{cursor:grabbing}
+.strip{position:absolute;left:5.63%;top:0;bottom:2.23%;width:89.01%;display:flex;align-items:flex-end;transition:transform .5s cubic-bezier(.22,.7,.2,1)}
+.swp-ph.drag .strip{transition:none}
+.strip img{position:relative;flex:0 0 100%;width:100%;left:0;bottom:auto;pointer-events:none}
+.swp-cap{margin-top:20px;min-height:7.4em}
+.cap{display:none}.cap.on{display:block;animation:capin .4s ease}
+@keyframes capin{from{opacity:0}to{opacity:1}}
+.swp-cap h3{font-weight:900;font-size:20px;line-height:1.45}
+.swp-cap p{margin-top:4px;font-size:14px;line-height:1.8;color:#171f2ec7}
+.swp-nav{display:flex;align-items:center;gap:14px;margin-top:10px}
+.dots{display:flex;gap:6px}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#171f2e33;cursor:pointer;transition:width .4s var(--spring),background .2s}
+.dots button.on{width:24px;background:var(--ink)}
+.dots button{position:relative}.dots button::after{content:"";position:absolute;inset:-14px -3px}
+.swipe i{display:block;width:34px;height:3px;border-radius:3px;background:var(--ink);animation:sw 1.6s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+
+
+
+/* 4. 数字 */
+.nums{padding:120px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+.stat{background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 1px 0 #171f2e0d}
+.stat b{display:block;font-family:"cg",var(--font);font-weight:800;font-size:46px;line-height:1;letter-spacing:-.01em}
+.stat>span{display:block;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.stat.big{grid-column:1/-1;background:var(--ink);color:#fff}
+.stat.big b{font-size:72px;color:var(--sun)}
+.stat b.roll{display:flex}.rc{display:block;height:1em;overflow:hidden;text-align:center}.rb{display:block;white-space:pre;line-height:1}
+.stat.big>span{color:#ffffffb3}
+
+/* 5. 対応ゲーム */
+.games{padding:120px 0 0}
+.glist{display:grid;gap:22px;margin-top:32px}
+.gcard{display:block;background:#fff;border-radius:26px;overflow:hidden;transition:transform .4s var(--spring);box-shadow:0 22px 40px -28px #171f2e66}
+.gcard:active{transform:scale(.97);transition-duration:.12s}
+.gpic{aspect-ratio:16/9;overflow:hidden;background:#25353d}
+.gpic img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover) and (pointer:fine){.gcard:hover .gpic img{transform:scale(1.05)}}
+.gtx{padding:16px 18px 18px}
+.gline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gline h3{font-weight:900;font-size:22px;line-height:1.2;white-space:nowrap}
+.gline i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transition:transform .35s var(--spring)}
+.gline i svg{width:18px;height:18px;color:var(--sun)}
+@media (hover:hover) and (pointer:fine){.gcard:hover .gline i{transform:translateX(4px)}}
+.gtx p{margin-top:6px;font-size:14px;color:var(--muted)}
+
+/* 6. よくある質問(開閉) */
+.faq{padding:120px 0 140px}
+.qa{margin-top:32px;display:grid;gap:10px}
+.qa details{background:#fff;border-radius:20px;overflow:hidden}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;font-weight:700;font-size:15px;line-height:1.5}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";flex:none;width:26px;height:26px;border-radius:50%;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12h10M12 7v10' stroke='%23171f2e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .35s var(--spring)}
+.qa details[open] summary::after{transform:rotate(45deg)}
+.qa .ans{padding:0 18px 18px;color:var(--muted);font-size:14px;line-height:1.85}
+
+/* 7. 最後(黄色の面) */
+.end{padding:calc(var(--arc) + 44px) 0 0;overflow:hidden;text-align:center}
+.end h2{font-weight:900;font-size:clamp(36px,calc(11.4*var(--vw)),46px);line-height:1.18;width:fit-content;margin-inline:auto}
+.end h2 span{display:block;white-space:nowrap}
+.end .go{margin-top:26px;min-height:64px;font-size:17px;padding-left:30px}
+.end .go i{width:48px;height:48px}
+.end .play{position:relative;z-index:4;width:min(78%,330px);margin:34px auto -10px}
+.end .play img{width:100%}
+.end .seat{position:absolute;left:50%;top:58%;width:2px;height:2px}
+
+footer{background:var(--ink);color:#fff;position:relative;z-index:5}
+footer .in{padding:34px var(--side) calc(32px + env(safe-area-inset-bottom,0px));display:grid;gap:20px}
+footer .flogo{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
+footer .flogo img{width:34px;height:34px}
+.flinks{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;font-weight:700}
+@media (hover:hover) and (pointer:fine){.flinks a:hover{color:var(--sun)}}
+footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
+
+@media(prefers-reduced-motion:reduce){
+  .kv::before,.qv::before,.swipe i{animation:none}
+  .tabs button.on i{animation:none;transform:scaleX(1)}
+  .boot,.boot .bar i,.pop{transition:none}.boot img,.head .bob,.end .play img{animation:none!important;transition:none}
+  .g-goal *{transition:none!important}
+  .pop{transform:none}
+  .mon img,.ph img{transition:none}
+}
+
+/* 右上のメニュー(3本線) */
+.menu{position:relative;width:46px;height:46px;border:0;border-radius:50%;background:#fff;display:grid;place-content:center;gap:5px;cursor:pointer;box-shadow:0 4px 14px #171f2e14;transition:transform .3s var(--spring)}
+.menu i{display:block;width:20px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .3s,opacity .2s}
+.menu:active{transform:scale(.92)}
+.menu[aria-expanded="true"] i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+.menu[aria-expanded="true"] i:nth-child(2){opacity:0}
+.menu[aria-expanded="true"] i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+.menu-panel{position:absolute;top:calc(100% - 4px);right:var(--side);display:grid;min-width:220px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 18px 40px #171f2e24}
+.menu-panel[hidden]{display:none}
+.menu-panel a{padding:13px 14px;border-radius:12px;font-weight:700;font-size:15px}
+@media (hover:hover) and (pointer:fine){.menu-panel a:hover{background:var(--paper)}}
+</style>
+</head>
+<body>
+<div class="boot" aria-hidden="true"><img src="img/icon-new.webp" alt="" width="104" height="104"><span class="bar"><i></i></span></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
+
+<div class="col">
+<header class="top">
+  <a class="logo" href="./" aria-label="まよナビ"><img class="mk" src="img/icon-new.webp" alt="" width="38" height="38"><img class="wm" src="img/title-en.webp" alt="まよナビ" width="1200" height="269"></a>
+  <button class="menu" type="button" aria-label="メニュー" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <nav class="menu-panel" id="menu" aria-label="メニュー" hidden><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
+</header>
+
+<main id="main">
+  <svg class="road" aria-hidden="true"><defs><clipPath id="onsun"><path/></clipPath></defs><path class="w1"/><path class="w2" clip-path="url(#onsun)"/></svg>
+  <button class="head" type="button" aria-label="ひつじに話しかける"><span class="gait"><span class="bob"><img src="img/mark-face.webp" alt=""><img class="eyes" src="img/mark-eyes.webp" alt=""></span></span></button>
+  <div class="say" role="status" aria-live="polite"></div>
+
+  <section class="hero">
+    <h1><span class="l1">まよったら、</span><span class="l2">まよナビ。</span></h1>
+    <div class="kv">
+      <div class="sheep pop"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
+    </div>
+    <p class="lead"><span class="nb">ボスの倒し方も、</span><span class="nb">次の目的地も、</span><span class="nb">アイテムの使い道も。</span><span class="nb">遊びながら</span><span class="nb">すぐ調べられる</span><span class="nb">ゲーム攻略です。</span></p>
+    <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+  </section>
+
+  <section class="ask" aria-labelledby="h-ask">
+    <div class="lane r sh" data-road="r">
+      <h2 id="h-ask">迷うのは、<br>こんなとき。</h2>
+    </div>
+    <div class="qgrid">
+      <article class="qi lane" data-road="l">
+        <div class="qtop"><h3>次、<br><span class="nb">どこ行けばいい？</span></h3></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_story.webp?v=785" alt="コアキーパー攻略の「次の目標」" width="600" height="1301" loading="lazy"><div class="g-goal"><div class="g-card"><div class="g-ic"><img src="img/g_iron.png" alt="" width="64" height="64"></div><div class="g-tx"><p class="g-lb">次の目標 <span class="g-n">6</span>/23</p><p class="g-tt">鉄の装備</p><p class="g-ds">忘却の遺跡の石の壁から<b>鉄</b>。鉄の作業台で武器と防具を作る。</p><button class="g-done" type="button" aria-label="次の目標を完了にする"><i></i>完了</button></div></div><i class="g-bar"></i></div></div></div><div class="qv"><img class="chara pop" src="img/sheep-sign.webp" alt="" width="674" height="700" loading="lazy"></div></div>
+      </article>
+      <article class="qi lane r" data-road="r">
+        <div class="qtop"><h3>このボス、<br><span class="nb">どう倒す？</span></h3></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_bosses.webp?v=785" alt="コアキーパー攻略のボス図鑑" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-map.webp" alt="" width="672" height="700" loading="lazy"></div></div>
+      </article>
+      <article class="qi lane" data-road="l">
+        <div class="qtop"><h3>これ、<br><span class="nb">何に使うの？</span></h3></div>
+        <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="side sun" aria-labelledby="h-side">
+    <div class="lane sh" data-road="l">
+      <h2 id="h-side">ゲームの横に、<br>開いておける。</h2>
+      <p>スマホでもPCでも、<span class="nb">ブラウザで開くだけ。</span><span class="nb">登録もアプリも</span><span class="nb">要りません。</span></p></div>
+    <div class="lane" data-road="l">
+      <div class="desk">
+        <div class="mon">
+          <img class="show" src="img/g_boss.webp" alt="コアキーパーのボス戦の画面" width="1600" height="900" loading="lazy">
+          <img src="img/g_area.webp" alt="コアキーパーの探索の画面" width="1600" height="900" loading="lazy">
+          <img src="img/g_items.webp" alt="コアキーパーのクラフトの画面" width="1600" height="900" loading="lazy">
+        </div>
+        <div class="ph phone"><div class="scr">
+          <img class="show" src="img/ck_bosses.webp" alt="攻略のボスのページ" width="780" height="1560" loading="lazy">
+          <img src="img/ck_areas.webp" alt="攻略のエリアのページ" width="780" height="1560" loading="lazy">
+          <img src="img/ck_items.webp" alt="攻略のアイテムのページ" width="780" height="1560" loading="lazy">
+        </div></div>
+      </div>
+      <div class="tabs" aria-label="場面を切り替える">
+        <button type="button" class="on" aria-pressed="true" aria-label="ボス戦の場面"><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="探索の場面"><i></i></button>
+        <button type="button" aria-pressed="false" aria-label="クラフトの場面"><i></i></button>
+      </div>
+    </div>
+    <div class="lane swp" data-road="l">
+      <div class="swp-ph phone"><div class="scr"><div class="strip"><img src="img/p_search.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/p_spoil.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy"></div></div></div>
+      <div class="swp-cap"><div class="cap on"><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div><div class="cap"><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div><div class="cap"><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div><div class="cap"><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div></div>
+      <div class="swp-nav"><div class="dots"><button type="button" class="on" aria-label="名前で、まとめて検索"></button><button type="button" aria-label="進み具合に合わせたおすすめ"></button><button type="button" aria-label="ネタバレを隠せる"></button><button type="button" aria-label="料理を組み合わせて試す"></button></div><p class="swipe">画面をスワイプ<i></i></p></div>
+    </div>
+  </section>
+
+  <section class="nums" aria-labelledby="h-nums">
+    <div class="lane r" data-road="r">
+      <div class="sh"><h2 id="h-nums">コアキーパー攻略の<br>収録数</h2></div>
+      <div class="stats">
+        <div class="stat big"><b data-n="1870">1870</b><span>アイテム</span></div>
+        <div class="stat"><b data-n="20">20</b><span>ボス</span></div>
+        <div class="stat"><b data-n="133">133</b><span>モンスター</span></div>
+        <div class="stat"><b data-n="212">212</b><span>アクセサリー</span></div>
+        <div class="stat"><b data-n="70">70</b><span>防具とセット</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="games" aria-labelledby="h-games">
+    <div class="lane" data-road="l">
+      <div class="sh"><h2 id="h-games">いま読める攻略</h2></div>
+      <div class="glist">
+        <a class="gcard" href="../corekeeper/">
+          <div class="gpic"><img src="img/g_area.webp" alt="コアキーパーのプレイ画面" width="1600" height="900" loading="lazy"></div>
+          <div class="gtx"><div class="gline"><h3>コアキーパー</h3><i><svg aria-hidden="true"><use href="#ar"/></svg></i></div>
+          <p>地下を掘り進めて、<span class="nb">ボスを倒していく</span><span class="nb">サンドボックス。</span></p></div>
+        </a>
+        <a class="gcard" href="../arcadia/">
+          <div class="gpic"><img src="../img/arcadia-hero.jpg" alt="アルカディアRPGの画面" loading="lazy"></div>
+          <div class="gtx"><div class="gline"><h3>アルカディアRPG</h3><i><svg aria-hidden="true"><use href="#ar"/></svg></i></div>
+          <p>職業を選んで、<span class="nb">敵やボスと戦うRPG。</span></p></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" aria-labelledby="h-faq">
+    <div class="lane r" data-road="r">
+      <div class="sh"><h2 id="h-faq">よくある質問</h2></div>
+      <div class="qa">
+        <details><summary>公式の攻略サイトですか？</summary><p class="ans">いいえ。<span class="nb">個人が運営している</span><span class="nb">非公式の攻略サイトです。</span><span class="nb">ゲームの開発元・</span><span class="nb">販売元とは</span><span class="nb">関係ありません。</span></p></details>
+        <details><summary>お金はかかりますか？</summary><p class="ans">かかりません。<span class="nb">登録やアプリの</span><span class="nb">インストールも</span><span class="nb">要りません。</span></p></details>
+        <details><summary>ネタバレは見えてしまいますか？</summary><p class="ans">コアキーパー攻略では、<span class="nb">終盤のボスやエリアを</span><span class="nb">押すまで</span><span class="nb">隠しています。</span></p></details>
+        <details><summary>どのゲームに対応していますか？</summary><p class="ans">今は<span class="nb">コアキーパーと</span><span class="nb">アルカディアRPGに</span><span class="nb">対応しています。</span></p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end sun" aria-labelledby="h-end">
+    <div class="lane r" data-road="r">
+      <h2 id="h-end"><span>攻略で、</span><span>遊び倒そう。</span></h2>
+      <a class="go" href="../">攻略をひらく<i><svg aria-hidden="true"><use href="#ar"/></svg></i></a>
+    </div>
+    <div class="play pop"><img src="img/sheep-play.webp" alt="ゲームで遊ぶ羊" width="695" height="700" loading="lazy"><span class="seat" data-road-end></span></div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <a class="flogo" href="./"><img src="img/icon-new.webp" alt="" width="34" height="34">まよナビ</a>
+    <nav class="flinks" aria-label="攻略"><a href="../">攻略サイトのトップ</a><a href="../corekeeper/">コアキーパー攻略</a><a href="../arcadia/">アルカディアRPG攻略</a></nav>
+    <p>個人運営の非公式ゲーム攻略サイト。<br>ゲーム画像の権利は各権利者に帰属します。<br>&copy; 2026 まよナビ</p>
+  </div>
+</footer>
+</div>
+
+<script>
+(()=>{
+const main=document.getElementById('main'),svg=main.querySelector('.road'),w1=svg.querySelector('.w1'),w2=svg.querySelector('.w2'),clip=svg.querySelector('clipPath path'),head=main.querySelector('.head'),root=document.documentElement;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pts=[],y1=0,moved=0;
+const mid=(el,mr)=>{const r=el.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}};
+
+// 目:進む方向を見て、止まっている間はあちこちを見る。ときどきまばたき
+const eyes=head.querySelector('.eyes');
+function look(dx,dy){const l=Math.hypot(dx,dy)||1,k=4/l,x=(dx*k).toFixed(2)+'%',y=(dy*k*.7).toFixed(2)+'%';eyes.style.setProperty('--ex',x);eyes.style.setProperty('--ey',y);eyes.style.transform=`translate(${x},${y})`}
+if(!still){
+  (function glance(){setTimeout(()=>{if(Date.now()-moved>1400){const r=Math.random();if(r<.25)look(0,0);else{const t=Math.random()*Math.PI*2;look(Math.cos(t),Math.sin(t))}}glance()},1200+Math.random()*1800)})();
+  (function blink(){setTimeout(()=>{head.classList.add('blink');setTimeout(()=>head.classList.remove('blink'),130);blink()},2200+Math.random()*3500)})();
+}
+
+// 羊: スクロールしている間だけ歩く。止まって1.2秒で首をかしげる。押すと弾んでひとこと
+const gait=head.querySelector('.gait'),say=main.querySelector('.say');
+let amp=0,phase=0,lastT=0,spd=0,lsy=scrollY,lst=performance.now(),hx=0,hy=0,sayT=0,idleT=0,arrived=false,shown=null;
+const LINES={hero:['いっしょに行こう','下に進むと、道がのびるよ'],ask:['それ、よく迷うところ','画面の中も押せるよ'],side:['画面は横にめくれるよ','名前で探すと早いよ'],nums:['けっこう数えたよ','アイテムだけで1870'],games:['ほかのゲームもあるよ','気になるのはどれ？'],faq:['気になること、あった？','ここで解決するかも'],end:['おつかれさま','いってらっしゃい']},li={};
+function react(c){head.classList.remove('tap','dizzy');void head.offsetWidth;head.classList.add(c)}
+head.addEventListener('animationend',()=>head.classList.remove('tap','dizzy'));
+function wake(){clearTimeout(idleT);idleT=0;head.classList.remove('idle')}
+function idleLater(){if(still||idleT||head.classList.contains('idle'))return;idleT=setTimeout(()=>{idleT=0;if(!document.hidden)head.classList.add('idle')},1200)}
+function placeSay(){const W=main.clientWidth,w=say.offsetWidth,h=say.offsetHeight,l=Math.max(8,Math.min(W-w-8,hx-w/2));
+  say.style.left=l+'px';say.style.top=(hy-head.offsetHeight/2-h-12)+'px';say.style.setProperty('--tx',Math.max(14,Math.min(w-14,hx-l))+'px')}
+function talk(t){say.textContent=t;placeSay();say.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>say.classList.remove('on'),2200)}
+function scene(){let n='hero';main.querySelectorAll('section').forEach(x=>{if(x.offsetTop<=hy)n=x.classList[0]});return n}
+// 5回つづけて押す(間が0.6秒未満)と1回転。次まで9秒。4回目は「つかれた」で30秒休む
+let taps=0,lastTap=0,cool=0,rest=0,secrets=0;
+head.addEventListener('click',()=>{
+  const now=Date.now();wake();taps=now-lastTap<600?taps+1:1;lastTap=now;
+  if(taps>=5&&now>cool&&now>rest){taps=0;cool=now+9000;
+    if(++secrets%4===0){rest=now+30000;if(!still)react('tap');talk('つかれた')}else{if(!still)react('dizzy');talk('目がまわる…')}
+  }else{if(!still)react('tap');const k=scene(),a=LINES[k]||LINES.hero;li[k]=((li[k]??-1)+1)%a.length;talk(a[li[k]])}
+  idleLater();
+});
+
+// 道:案内する羊の指先から出て、左の通り道を下り、ブロックの間では少しふくらみ、最後の羊で終わる
+function build(){
+  const mr=main.getBoundingClientRect(),W=mr.width,H=main.scrollHeight;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  // 黄色の面の形(広い画面では画面幅いっぱいの弧)に合わせて、道を白くする範囲を作る
+  let cd='';main.querySelectorAll('section.sun').forEach(s=>{const r=s.getBoundingClientRect(),t=r.top-mr.top,b=r.bottom-mr.top,bf=getComputedStyle(s,'::before'),full=bf.content!=='none'&&bf.content!=='normal';
+    const ry=parseFloat((full?bf:getComputedStyle(s)).borderTopLeftRadius.split(' ').pop())||0,hw=full?innerWidth/2:W/2,l=W/2-hw,rr=W/2+hw;
+    cd+=`M${l} ${t+ry} A${hw} ${ry} 0 0 1 ${rr} ${t+ry} L${rr} ${b} L${l} ${b}Z`});
+  clip.setAttribute('d',cd);
+  const seat=mid(main.querySelector('[data-road-end]'),mr);
+  const P=[mid(main.querySelector('[data-road-start]'),mr)];
+  const M=head.offsetWidth/2+8; // 曲がり終わってからブロックの横に入る
+  const g0=parseFloat(getComputedStyle(main.querySelector('.lane:not(.r)')).paddingLeft)||52;
+  // 指から左へ出て、羊の左側を下り、ヒーローの文の横を通り道のまま下りる
+  {const r=main.querySelector('.hero .sheep').getBoundingClientRect(),hb=main.querySelector('.hero').getBoundingClientRect().bottom-mr.top;
+   const x0=Math.min(g0/2,r.left-mr.left-g0/2+10);P.push({x:Math.max(g0/2,x0),y:r.bottom-mr.top});P.push({x:Math.max(g0/2,x0),y:hb+M})}
+  const els=[...main.querySelectorAll('[data-road]')];els.forEach(el=>el.style.marginTop='');
+  els.forEach(el=>{
+    let r=el.getBoundingClientRect();if(!r.height)return;
+    const cs=getComputedStyle(el),R=el.dataset.road==='r';
+    const g=parseFloat(R?cs.paddingRight:cs.paddingLeft);
+    const x=R?r.right-mr.left-g/2:r.left-mr.left+g/2;
+    const pv=P[P.length-1];
+    // 反対側へ渡る所は、なだらかなS字になるだけの間をあける(直角に見せない)
+    if(Math.abs(pv.x-x)>1){const need=Math.min(260,Math.max(130,Math.abs(pv.x-x)*.38)),now=r.top-mr.top-M-pv.y;
+      if(now<need){el.style.marginTop=(parseFloat(cs.marginTop)+need-now)+'px';r=el.getBoundingClientRect()}}
+    const top={x,y:r.top-mr.top-M};
+    if(Math.abs(pv.x-x)>1)P.push({x,y:Math.max(top.y,pv.y+1)}); // 反対側へ渡る時は、ブロックの手前で渡り切る
+    else if(top.y>pv.y+1)P.push(top);
+    let bot=r.bottom-mr.top+M;
+    if(el.closest('.end'))bot=Math.min(bot,seat.y); // 最後は遊ぶ羊の高さで羊へ
+    if(bot>P[P.length-1].y+1)P.push({x,y:bot});
+  });
+  P.push(seat);
+  // 曲がるのはブロックとブロックの間だけ
+  let d=`M${P[0].x} ${P[0].y}`;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
+    if(i===1){const k=(b.y-a.y)*.6;d+=` C${a.x-Math.max(90,Math.abs(a.x-b.x)*.7)} ${a.y} ${b.x} ${b.y-k} ${b.x} ${b.y}`;continue} // 指から横に出る
+    if(Math.abs(a.x-b.x)<1){d+=` L${b.x} ${b.y}`;continue}
+    const k=(b.y-a.y)*.5;d+=` C${a.x} ${a.y+k} ${b.x} ${b.y-k} ${b.x} ${b.y}`}
+  w1.setAttribute('d',d);w2.setAttribute('d',d);
+  const L=w1.getTotalLength();pts=[];
+  for(let t=0;t<=L;t+=6){const p=w1.getPointAtLength(t);pts.push([+p.x.toFixed(1),+p.y.toFixed(1)])}
+  const ep=w1.getPointAtLength(L);pts.push([ep.x,ep.y]);
+  [w1,w2].forEach(w=>w.style.strokeDasharray=L+' '+(L+10));total=L;
+  y1=P[P.length-1].y;y0=P[0].y;off0=Math.max(0,Math.min(innerHeight,860)*.62-(mr.top+scrollY)-y0);cur=-1;update();
+}
+// 画面の6割の高さが目標。羊は道に沿ってなめらかに追いかける
+let goal=0,cur=-1,total=0,tilt=0,anim=0,vel=0,y0=0,off0=0;
+function update(){
+  if(!pts.length)return;
+  const mt=main.getBoundingClientRect().top+scrollY;
+  const target=still?1e9:Math.max(y0,scrollY+Math.min(innerHeight,860)*.62-mt-off0);
+  let n=0;
+  for(let i=0;i<pts.length;i++){if(pts[i][1]<=target)n=i;else if(pts[i][1]>target+400)break}
+  if(target>=y1||scrollY+innerHeight>=root.scrollHeight-4)n=pts.length-1;
+  goal=n;
+  if(cur<0||still)cur=n;
+  if(!anim)anim=requestAnimationFrame(step);
+}
+function step(){
+  anim=0;
+  const d=goal-cur,ad=Math.abs(d);
+  if(ad>900)cur=goal-Math.sign(d)*900;
+  else if(ad>.02){const v=Math.min(ad,4+ad*.04,Math.max(.35,ad*.08));vel+=(v-vel)*.25;cur+=Math.sign(d)*Math.min(ad,vel)}
+  else vel=0;
+  if(ad<=.02)cur=goal;
+  const i=Math.min(pts.length-2,Math.floor(cur)),f=cur-i,A=pts[i],B=pts[i+1];
+  const x=A[0]+(B[0]-A[0])*f,y=A[1]+(B[1]-A[1])*f;
+  const len=Math.min(total,cur*6);[w1,w2].forEach(w=>w.style.strokeDashoffset=total-len);
+  const k=Math.round(cur),fw=Math.sign(d)||1,a=pts[Math.max(0,Math.min(pts.length-1,k+fw*10))],c=pts[Math.max(0,Math.min(pts.length-1,k-fw*2))];
+  const q=pts[Math.max(0,k-6)],p=pts[Math.min(pts.length-1,k+6)];
+  const want=k>6?Math.max(-18,Math.min(18,Math.atan2(p[0]-q[0],p[1]-q[1])*-30)):0;
+  tilt+=(want-tilt)*.12;
+  head.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${tilt.toFixed(1)}deg)`;hx=x;hy=y;
+  if(ad>.02&&k>2){look(a[0]-c[0],a[1]-c[1]);moved=Date.now();if(idleT||head.classList.contains('idle'))wake()}
+  const on=k>2;if(on!==shown){shown=on;head.style.opacity=on?1:0;head.style.pointerEvents=on?'':'none';head.tabIndex=on?0:-1;if(!on)say.classList.remove('on')}
+  // 歩き: 動いている間だけ。速いほど足が速い(0.56秒→0.26秒)。止まって0.16秒で止める
+  const now=performance.now(),dt=Math.min(50,now-(lastT||now));lastT=now;
+  const walking=!still&&on&&Date.now()-moved<160;
+  amp+=((walking?1:0)-amp)*(walking?.2:.14);if(!walking)spd*=.9;
+  if(amp>.01){phase=(phase+dt/1000/(.56-.30*spd))%1;const sn=Math.sin(phase*2*Math.PI);gait.style.transform=`translateY(${(-6*Math.abs(sn)*amp).toFixed(2)}%) rotate(${(-3*sn*amp).toFixed(2)}deg)`}
+  else if(phase){phase=0;gait.style.transform=''}
+  if(say.classList.contains('on'))placeSay();
+  // 道の終わり(98.5%まで読んだ所)に着いたら1回だけ跳ねる
+  if(!arrived&&!still&&k>=pts.length-1&&ad<=.02&&scrollY+innerHeight>=root.scrollHeight*.985){arrived=true;const pl=main.querySelector('.end .play');if(pl){pl.classList.add('arrive');pl.addEventListener('animationend',()=>pl.classList.remove('arrive'),{once:true})}}
+  if(Math.abs(goal-cur)>.02||Math.abs(want-tilt)>.1||walking||amp>.01)anim=requestAnimationFrame(step);else{lastT=0;idleLater()}
+}
+let raf=0;addEventListener('scroll',()=>{const t=performance.now(),v=Math.abs(scrollY-lsy)/Math.max(1,t-lst);lsy=scrollY;lst=t;spd+=(Math.min(1,v/2.4)-spd)*.35;if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})},{passive:true});
+let rt,lw=innerWidth;const rebuild=()=>{clearTimeout(rt);rt=setTimeout(build,120)};
+addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;rebuild()}});
+addEventListener('load',build);
+if(window.ResizeObserver){let lh=0;new ResizeObserver(()=>{const h=main.scrollHeight;if(h!==lh){lh=h;rebuild()}}).observe(main)}
+build();
+
+// 読み込み画面:文字と最初の羊がそろうまで(長くても3秒)
+const hero=document.querySelector('.hero .sheep img'),bar=document.querySelector('.boot .bar i');
+const jobs=[...[500,700,900].map(w=>document.fonts.load(w+' 1em mpr').catch(()=>0)),document.fonts.load('800 1em cg').catch(()=>0),hero.complete?0:new Promise(r=>{hero.onload=hero.onerror=r})];
+let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bar.style.transform=`scaleX(${.06+.94*got/jobs.length*.9})`}));
+let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.transform='scaleX(1)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
+Promise.all([...jobs,new Promise(r=>setTimeout(r,still?0:400))]).then(open);setTimeout(open,3000);
+
+// キャラは画面に入った時に弾んで出る(最初の羊は読み込み画面がはけた後)
+const pops=[...document.querySelectorAll('.pop')];
+if(still||!window.IntersectionObserver)pops.forEach(p=>p.classList.add('in'));
+else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&root.classList.contains('loaded')){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -12% 0px'});
+  const go=()=>pops.forEach(p=>io.observe(p));const wait=setInterval(()=>{if(root.classList.contains('loaded')){clearInterval(wait);setTimeout(go,300)}},100)}
+
+// 数字は画面に入った時に数え上がる
+const nums=[...document.querySelectorAll('[data-n]')];
+// 1けたずつ回って止まる(0.9秒、左のけたから少しずつずらす)。けたの幅は最後の数字で固定して、横にずれない
+if(!still&&window.IntersectionObserver)document.fonts.ready.then(()=>{
+  const ST=[0,70,110,140,160,175],bands=new Map();
+  nums.forEach(el=>{const v=el.dataset.n,ws=[...v].map(d=>{const t=document.createElement('span');t.textContent=d;t.style.display='inline-block';return t});
+    el.textContent='';ws.forEach(t=>el.appendChild(t));const w=ws.map(t=>t.getBoundingClientRect().width);
+    el.setAttribute('aria-label',v);el.textContent='';el.classList.add('roll');
+    bands.set(el,[...v].map((d,i)=>{const c=document.createElement('span'),b=document.createElement('span');c.className='rc';c.setAttribute('aria-hidden','true');c.style.width=w[i]+'px';
+      b.className='rb';b.textContent=[...'0123456789','0123456789'.slice(0,+d+1)].join('').split('').join('\n');c.appendChild(b);el.appendChild(c);return[b,10+ +d,ST[i]??175+i*10]}))});
+  const io2=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io2.unobserve(e.target);
+    bands.get(e.target).forEach(([b,n,dl])=>b.animate([{transform:'translateY(0)'},{transform:`translateY(${-n}em)`}],{duration:900,delay:dl,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'}))}),{threshold:.4});
+  nums.forEach(n=>io2.observe(n))});
+
+// 場面のボタン:押すか、バーがたまると次へ。ゲームの画面が変わり、スマホは一度引っ込んで新しいページで戻る
+const tabs=[...document.querySelectorAll('.tabs button')],tbox=document.querySelector('.tabs'),monI=[...document.querySelectorAll('.mon img')],ph=document.querySelector('.ph'),phI=[...ph.querySelectorAll('img')];let ci=0;
+function show(n){if(n===ci)return;tabs.forEach((b,k)=>{b.classList.toggle('on',k===n);b.setAttribute('aria-pressed',k===n)});monI.forEach((m,k)=>m.classList.toggle('show',k===n));
+  phI.forEach((m,k)=>m.classList.toggle('show',k===n));ci=n}
+tabs.forEach((b,k)=>{b.addEventListener('click',()=>{if(k===ci){const i=b.querySelector('i');i.style.animation='none';i.offsetWidth;i.style.animation=''}show(k)});b.querySelector('i').addEventListener('animationend',()=>show((ci+1)%tabs.length))});
+tbox.classList.add('wait');
+if(window.IntersectionObserver)new IntersectionObserver(es=>es.forEach(e=>tbox.classList.toggle('wait',!e.isIntersecting)),{threshold:.35}).observe(document.querySelector('.desk'));
+
+// PCの目次:いま読んでいるところに印
+const toc=[...document.querySelectorAll('.toc a')];
+if(toc.length&&window.IntersectionObserver){const io3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){toc.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(e.target.querySelector('h2')||{}).id))}}),{rootMargin:'-40% 0px -55% 0px'});toc.forEach(a=>{const h=document.querySelector(a.getAttribute('href'));h&&io3.observe(h.closest('section'))})}
+})();
+
+// 機能紹介のスマホ: 画面の中だけ、指かマウスでつかんで横にスワイプ
+{const ph=document.querySelector('.swp-ph');if(ph){
+  const strip=ph.querySelector('.strip'),caps=[...document.querySelectorAll('.swp-cap .cap')],dots=[...document.querySelectorAll('.swp .dots button')],N=caps.length;
+  let i=0,x0=0,y0=0,dx=0,on=false,lock=0;
+  const go=n=>{i=Math.max(0,Math.min(N-1,n));strip.style.transform=`translateX(${-i*100}%)`;caps.forEach((c,k)=>c.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  dots.forEach((d,k)=>d.addEventListener('click',()=>go(k)));
+  ph.addEventListener('pointerdown',e=>{on=true;lock=0;x0=e.clientX;y0=e.clientY;dx=0;if(e.pointerType==='mouse')e.preventDefault()});
+  addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!lock){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){lock=1;ph.classList.add('drag');try{ph.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(my)>8){on=false;return}}
+    if(lock){dx=(i===0&&mx>0)||(i===N-1&&mx<0)?mx*.3:mx;strip.style.transform=`translateX(calc(${-i*100}% + ${dx}px))`}});
+  const end=()=>{if(!on)return;on=false;ph.classList.remove('drag');if(lock){const w=strip.offsetWidth;go(dx<-w*.18?i+1:dx>w*.18?i-1:i)}};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  ph.addEventListener('dragstart',e=>e.preventDefault());
+  go(0);
+  // 最初に見えた時に1回だけ、次の画面を16pxのぞかせる
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.IntersectionObserver){let touched=false;ph.addEventListener('pointerdown',()=>{touched=true;strip.style.transition=''});dots.forEach(d=>d.addEventListener('click',()=>{touched=true;strip.style.transition=''}));
+    const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();setTimeout(()=>{if(touched||i)return;strip.style.transition='transform .42s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(-16px)';
+      setTimeout(()=>{if(touched)return;strip.style.transition='transform .5s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(0%)';setTimeout(()=>{if(!touched)strip.style.transition=''},520)},540)},600)},{threshold:.6});io.observe(ph)}
+}}
+
+// 「次の目標」の見本: 完了を押すと次の目標へ(6/23→7/23→8/23で終わり)
+{const g=document.querySelector('.g-goal');if(g){
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S=[{n:6,t:'鉄の装備',i:'img/g_iron.png',d:'忘却の遺跡の石の壁から<b>鉄</b>。鉄の作業台で武器と防具を作る。'},
+    {n:7,t:'マルガズを倒す',i:'img/g_malugaz.png',d:'約300タイルの玉座の間。燃焼が効かない。'},
+    {n:8,t:'コアを起動する',i:'img/g_heart.png',d:'3つをコアの上・左・右の像に置き、コアと話す。'}];
+  const btn=g.querySelector('.g-done'),num=g.querySelector('.g-n'),tt=g.querySelector('.g-tt'),ds=g.querySelector('.g-ds'),ic=g.querySelector('.g-ic img'),bar=g.querySelector('.g-bar');
+  S.forEach(x=>{new Image().src=x.i});tt.setAttribute('aria-live','polite');
+  function morph(el,next){const prev=el.textContent;if(prev===next)return;if(still||!el.animate){el.textContent=next;return}
+    const split=t=>{el.textContent='';return[...t].map(ch=>{const x=document.createElement('span');x.textContent=ch;x.style.display='inline-block';x.style.whiteSpace='pre';el.appendChild(x);return x})};
+    const old=split(prev),or=old.map(x=>x.getBoundingClientRect()),base=el.getBoundingClientRect(),a=[...prev],b=[...next],m=a.length,n=b.length,L=[...Array(m+1)].map(()=>Array(n+1).fill(0));
+    for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+    const pair={},kept={};for(let i=0,j=0;i<m&&j<n;){if(a[i]===b[j]){pair[j]=i;kept[i]=1;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+    const gh=old.map((x,k)=>kept[k]?null:Object.assign(document.createElement('span'),{textContent:x.textContent})).map((x,k)=>{if(x){x.setAttribute('aria-hidden','true');x.style.cssText=`position:absolute;left:${or[k].left-base.left}px;top:${or[k].top-base.top}px;white-space:pre;pointer-events:none`}return x}).filter(Boolean);
+    const nw=split(next);if(getComputedStyle(el).position==='static')el.style.position='relative';
+    gh.forEach(x=>{el.appendChild(x);x.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:180,easing:'ease-in',fill:'forwards'}).onfinish=()=>x.remove()});
+    let e=0;nw.forEach((x,k)=>{if(pair[k]!=null){const r=x.getBoundingClientRect(),f=or[pair[k]],dx=f.left-r.left,dy=f.top-r.top;if(dx||dy)x.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:400,easing:'cubic-bezier(.19,1,.22,1)'})}
+      else x.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:400,delay:60+30*e++,easing:'cubic-bezier(.19,1,.22,1)',fill:'backwards'})})}
+  let at=0,busy=false;
+  btn.addEventListener('click',()=>{if(busy||at>=S.length-1)return;busy=true;btn.classList.add('on');
+    setTimeout(()=>{const x=S[++at];morph(num,String(x.n));morph(tt,x.t);ds.classList.add('out');
+      setTimeout(()=>{ds.innerHTML=x.d;ds.classList.remove('out')},still?0:180);
+      ic.src=x.i;if(!still){ic.classList.remove('swap');void ic.offsetWidth;ic.classList.add('swap')}
+      bar.style.width=`calc(${(538*(x.n-1)/23).toFixed(1)}*var(--u))`;
+      setTimeout(()=>{btn.classList.remove('on');busy=false;if(at>=S.length-1)btn.disabled=true},still?0:420)},still?0:380)})}}
+
+// iPhoneで押した時の沈み(:active)を効かせる
+document.addEventListener('touchstart',()=>{},{passive:true});
+
+// 右上のメニュー
+{const b=document.querySelector('.menu'),m=document.getElementById('menu');if(b&&m){
+  const set=o=>{b.setAttribute('aria-expanded',o);m.hidden=!o};
+  b.addEventListener('click',e=>{e.stopPropagation();set(m.hidden)});
+  document.addEventListener('click',e=>{if(!m.hidden&&!m.contains(e.target))set(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}}
+</script>
+</body>
+</html>

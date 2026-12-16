@@ -1,0 +1,12 @@
+M PLUS Rounded 1c
+Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+
+Zen Kaku Gothic New (zk-*.woff2、「次の目標」の見本だけで使用)
+Copyright 2021 Yoshimichi Ohira (https://github.com/googlefonts/zen-kakugothic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+https://openfontlicense.org
+
+The files here are subsets that contain only the characters used on this page.
+
+Cabinet Grotesk (cg-800.woff2, digits only) by Indian Type Foundry, from Fontshare (https://www.fontshare.com), used under the Fontshare (ITF) Free Font License.
