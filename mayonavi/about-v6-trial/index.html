@@ -70,7 +70,7 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .boot .chg{position:relative;width:104px;height:104px}
 .boot .chg img{position:absolute;inset:0;width:100%;height:100%}
 .boot .b0{opacity:.14;filter:grayscale(1)}
-.boot .b1{clip-path:inset(0 94% 0 0);transition:clip-path .35s cubic-bezier(.3,0,.2,1)}
+.boot .b1{clip-path:inset(0 94% 0 0)}
 @keyframes hop{0%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.03)}100%{transform:translateY(-18px) scale(1)}}
 .loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
 
@@ -644,9 +644,11 @@ build();
 // 読み込み画面:文字と最初の羊がそろうまで(長くても3秒)
 const hero=document.querySelector('.hero .sheep img'),bar=document.querySelector('.boot .b1');
 const jobs=[...[500,700,900].map(w=>document.fonts.load(w+' 1em mpr').catch(()=>0)),document.fonts.load('800 1em cg').catch(()=>0),hero.complete?0:new Promise(r=>{hero.onload=hero.onerror=r})];
-let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bar.style.clipPath=`inset(0 ${(94-94*got/jobs.length*.9).toFixed(1)}% 0 0)`}));
-let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.clipPath='inset(0 0 0 0)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
-Promise.all([...jobs,new Promise(r=>setTimeout(r,still?0:400))]).then(open);setTimeout(open,3000);
+// 読み込みが速くても、ロゴが左から右へ約1.1秒かけてたまるのを見せる(読み込みが遅ければ、それに合わせて進む)
+let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++}));
+let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.clipPath='inset(0 0 0 0)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:280)};
+if(still)Promise.all(jobs).then(open);else{const t0=performance.now();let v=.06;const tick=now=>{if(opened)return;const lim=Math.min(got/jobs.length,(now-t0)/1100);v+=(Math.max(v,lim)-v)*.25;if(lim>=1&&v>.995){open();return}bar.style.clipPath=`inset(0 ${(100-100*v).toFixed(1)}% 0 0)`;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+setTimeout(open,3000);
 
 // キャラは画面に入った時に弾んで出る(最初の羊は読み込み画面がはけた後)
 const pops=[...document.querySelectorAll('.pop')];
