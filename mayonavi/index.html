@@ -41,12 +41,13 @@ a{color:inherit}
 @keyframes hop{50%{transform:translateY(-4px)}}
 h1{margin:0;line-height:0}
 h1 img{display:block;width:auto;height:clamp(46px,12.4vw,88px);filter:drop-shadow(4px 4px 0 #000)}
-.catch{margin:16px 0 0;font-size:clamp(14px,4vw,17px);font-weight:700;color:var(--muted);letter-spacing:.08em}
-.catch b{color:var(--gold);font-weight:400}
-.about{display:inline-flex;align-items:center;margin-top:22px;font-size:14px;font-weight:700;color:var(--fg);text-decoration:none;padding:9px 16px 9px 18px;border:2px solid var(--gold);background:#0a0c10cc;box-shadow:4px 4px 0 #000;transition:transform .12s steps(2),box-shadow .12s steps(2)}
-.about::after{content:"";width:6px;height:10px;margin-left:10px;background:var(--gold);clip-path:polygon(0 0,100% 50%,0 100%)}
-.about:hover,.about:focus-visible{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #000;outline:none}
-.about:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.catch{margin:18px 0 0;font-size:clamp(17px,4.6vw,20px);font-weight:900;color:var(--fg);letter-spacing:.06em}
+.catch b{font-weight:900;color:inherit}
+.about{display:inline-flex;align-items:center;gap:12px;margin-top:24px;min-height:52px;padding:0 6px 0 24px;border-radius:999px;background:var(--gold);color:#171f2e;font-size:15px;font-weight:900;letter-spacing:.04em;text-decoration:none;transition:transform .15s ease}
+.about::after{content:"";width:40px;height:40px;border-radius:50%;background:#171f2e url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Cpath d=%27M5 10h9M10 5.5 14.5 10 10 14.5%27 fill=%27none%27 stroke=%27%23ffc83d%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/18px no-repeat}
+.about:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+@media (hover:hover){.about:hover{transform:translateY(-2px)}}
+.about:active{transform:scale(.97)}
 .down{position:absolute;z-index:2;left:50%;bottom:18px;width:14px;height:10px;margin-left:-7px;background:var(--gold);clip-path:polygon(0 0,100% 0,50% 100%);animation:hop 1s steps(2) infinite;opacity:.8}
 
 /* ===== ゲーム ===== */
