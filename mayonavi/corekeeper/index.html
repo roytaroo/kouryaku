@@ -286,6 +286,7 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
 /* まよナビ */
 .logo span{display:flex;flex-direction:column;line-height:1.15;gap:3px}
 .logo small{line-height:1}
+.logo .wm{display:block;height:19px;width:auto}
 .logo small{font-family:var(--body,inherit);font-size:10px;color:var(--muted);letter-spacing:.08em}
 .nvstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .nvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
@@ -640,7 +641,7 @@ body.noscroll{overflow:hidden}
 <header>
   <div class="wrap">
     <div class="top">
-      <a class="logo" href="../" aria-label="まよナビのトップへ"><img class="core" src="../img/mayo-64.png" alt=""><span>まよナビ<small>コアキーパー</small></span></a>
+      <a class="logo" href="../" aria-label="まよナビのトップへ"><img class="core" src="../img/mayo-64.png" alt=""><span><img class="wm" src="../img/wordmark-round.svg" alt="まよナビ" width="86" height="20"><small>コアキーパー</small></span></a>
       <div class="search">
         <input id="q" type="search" placeholder="ボス・アイテム・防具" autocomplete="off" aria-label="サイト内検索">
         <div class="results pn" id="results" hidden></div>
