@@ -152,7 +152,7 @@ section{position:relative}
 .ask{padding:40px 0 40px}
 .ask .sh{margin-bottom:70px}
 .bridge{margin-top:110px}
-.bridge p{font-weight:900;font-size:clamp(28px,calc(8.4*var(--vw)),33px);line-height:1.32}
+.bridge p{position:relative;left:calc((var(--side) - var(--gut))/2);text-align:center;font-weight:900;font-size:clamp(28px,calc(8.4*var(--vw)),33px);line-height:1.32}
 .qgrid{display:grid;gap:0}
 .qi h3{font-weight:900;font-size:clamp(25px,calc(7.4*var(--vw)),30px);line-height:1.32;padding-bottom:4px}
 .qrow{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
@@ -310,7 +310,7 @@ section{position:relative}
 
 /* 7. 最後(黄色の面) */
 .end{padding:calc(var(--arc) + 44px) 0 0;overflow:hidden;text-align:center}
-.end h2,.end .go,.end .play{position:relative;left:calc((var(--gut) - var(--side))/2)} /* 道の分の余白の差だけ右へ寄せ、画面の真ん中にそろえる */
+.end h2,.end .go{position:relative;left:calc((var(--gut) - var(--side))/2)} /* 道の分の余白の差だけ右へ寄せ、画面の真ん中にそろえる */
 .end h2{font-weight:900;font-size:clamp(36px,calc(11.4*var(--vw)),46px);line-height:1.18;width:fit-content;margin-inline:auto}
 .end h2 span{display:block;white-space:nowrap}
 .end .go{margin-top:26px;min-height:64px;font-size:17px;padding-left:30px}
