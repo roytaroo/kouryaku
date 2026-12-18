@@ -66,10 +66,12 @@ a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 
 /* 読み込み中 */
 .boot{position:fixed;inset:0;z-index:100;background:var(--paper);display:grid;place-items:center;align-content:center;gap:26px;transition:transform .85s cubic-bezier(.76,0,.2,1),border-radius .85s cubic-bezier(.76,0,.2,1)}
-.boot img{width:104px;height:104px;filter:drop-shadow(0 10px 14px #171f2e2e);animation:hop .62s cubic-bezier(.3,0,.5,1) infinite alternate}
+/* ロゴが左から右へたまっていく */
+.boot .chg{position:relative;width:104px;height:104px}
+.boot .chg img{position:absolute;inset:0;width:100%;height:100%}
+.boot .b0{opacity:.14;filter:grayscale(1)}
+.boot .b1{clip-path:inset(0 94% 0 0);transition:clip-path .35s cubic-bezier(.3,0,.2,1)}
 @keyframes hop{0%{transform:translateY(0) scale(1.06,.94)}35%{transform:translateY(-10px) scale(.97,1.03)}100%{transform:translateY(-18px) scale(1)}}
-.boot .bar{width:120px;height:6px;border-radius:6px;background:#171f2e1f;overflow:hidden}
-.boot .bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--ink);transform-origin:left;transform:scaleX(.06);transition:transform .35s cubic-bezier(.3,0,.2,1)}
 .loaded .boot{transform:translateY(-100%);border-radius:0 0 50% 50%/0 0 var(--arc) var(--arc);box-shadow:0 24px 48px #171f2e2e}
 
 /* どの画面でもスマホと同じ幅・同じ縮尺の1列。左右は同系色 */
@@ -136,6 +138,7 @@ section{position:relative}
 .hero{text-align:center;padding:0 var(--side) 0}
 .hero h1{font-weight:900;line-height:1.3;margin:44px 0 0;white-space:nowrap;font-size:clamp(34px,calc(10*var(--vw)),44px);letter-spacing:.04em}
 .hero h1 span{display:block}
+.hero h1 .pu{font-style:normal;margin-right:-.5em} /* 句読点の右の空きを詰めて、文字を見た目の真ん中に */
 .kv{position:relative;width:min(84%,320px);aspect-ratio:1/1.24;margin:22px auto 0}
 /* 羊の後ろの黄色。形を変えながらゆっくり回る */
 .kv::before{content:"";position:absolute;left:-3%;right:-3%;bottom:0;aspect-ratio:1;background:var(--sun);border-radius:46% 54% 42% 58%/55% 45% 55% 45%;animation:liq 7s ease-in-out infinite,spin 30s linear infinite}
@@ -330,7 +333,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 @media(prefers-reduced-motion:reduce){
   .kv::before,.qv::before,.swipe i{animation:none}
   .tabs button.on i{animation:none;transform:scaleX(1)}
-  .boot,.boot .bar i,.pop{transition:none}.boot img,.head .bob,.end .play img{animation:none!important;transition:none}
+  .boot,.boot .b1,.pop{transition:none}.head .bob,.end .play img{animation:none!important;transition:none}
   .g-goal *,.gx *{transition:none!important;animation:none!important}
   .pop{transform:none}
   .mon img,.ph img{transition:none}
@@ -350,7 +353,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
 </style>
 </head>
 <body>
-<div class="boot" aria-hidden="true"><img src="img/icon-new.webp" alt="" width="104" height="104"><span class="bar"><i></i></span></div>
+<div class="boot" aria-hidden="true"><span class="chg"><img class="b0" src="img/icon-new.webp" alt="" width="104" height="104"><img class="b1" src="img/icon-new.webp" alt="" width="104" height="104"></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ar" viewBox="0 0 24 24"><path d="M5 12h13m-5.5-5.5L18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
 
@@ -367,7 +370,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
   <div class="say" role="status" aria-live="polite"></div>
 
   <section class="hero">
-    <h1><span class="l1">まよったら、</span><span class="l2">まよナビ。</span></h1>
+    <h1><span class="l1">まよったら<i class="pu">、</i></span><span class="l2">まよナビ<i class="pu">。</i></span></h1>
     <div class="kv">
       <div class="sheep pop"><img src="img/sheep-guide.webp" alt="攻略本を持って道を指さす羊" width="648" height="700"><span class="paw" data-road-start></span></div>
     </div>
@@ -639,10 +642,10 @@ if(window.ResizeObserver){let lh=0;new ResizeObserver(()=>{const h=main.scrollHe
 build();
 
 // 読み込み画面:文字と最初の羊がそろうまで(長くても3秒)
-const hero=document.querySelector('.hero .sheep img'),bar=document.querySelector('.boot .bar i');
+const hero=document.querySelector('.hero .sheep img'),bar=document.querySelector('.boot .b1');
 const jobs=[...[500,700,900].map(w=>document.fonts.load(w+' 1em mpr').catch(()=>0)),document.fonts.load('800 1em cg').catch(()=>0),hero.complete?0:new Promise(r=>{hero.onload=hero.onerror=r})];
-let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bar.style.transform=`scaleX(${.06+.94*got/jobs.length*.9})`}));
-let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.transform='scaleX(1)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
+let got=0;jobs.forEach(j=>Promise.resolve(j).then(()=>{got++;bar.style.clipPath=`inset(0 ${(94-94*got/jobs.length*.9).toFixed(1)}% 0 0)`}));
+let opened=false;const open=()=>{if(opened)return;opened=true;bar.style.clipPath='inset(0 0 0 0)';setTimeout(()=>{root.classList.add('loaded');rebuild();setTimeout(()=>document.querySelector('.boot').remove(),900)},still?0:420)};
 Promise.all([...jobs,new Promise(r=>setTimeout(r,still?0:400))]).then(open);setTimeout(open,3000);
 
 // キャラは画面に入った時に弾んで出る(最初の羊は読み込み画面がはけた後)
