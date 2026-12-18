@@ -287,6 +287,7 @@ select.chip.sel{appearance:none;-webkit-appearance:none;padding-right:26px;backg
 .logo span{display:flex;flex-direction:column;line-height:1.15;gap:3px}
 .logo small{line-height:1}
 .logo .wm{display:block;height:19px;width:auto}
+.dlogo .wm{width:auto;height:22px}.flogo .wm{width:auto;height:20px}
 .logo small{font-family:var(--body,inherit);font-size:10px;color:var(--muted);letter-spacing:.08em}
 .nvstyle{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
 .nvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
@@ -657,7 +658,7 @@ body.noscroll{overflow:hidden}
 <div class="drawer" id="drawer" hidden>
   <div class="dback" data-dclose></div>
   <aside class="dpanel" aria-label="メニュー">
-    <a class="dlogo" href="../"><img src="../img/mayo-64.png" alt="">まよナビ</a>
+    <a class="dlogo" href="../" aria-label="まよナビのトップへ"><img src="../img/mayo-64.png" alt=""><img class="wm" src="../img/wordmark-round.svg" alt="まよナビ" width="95" height="22"></a>
     <div id="dlist"></div>
   </aside>
 </div>
@@ -771,7 +772,7 @@ body.noscroll{overflow:hidden}
     <p>データの出典: <a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">Core Keeper Wiki</a>(CC BY-SA)<br>和名の照合: ゲーム内表記、<a href="https://core-keeper.run-digital.com/" target="_blank" rel="noopener">Wikidom</a>、<a href="https://appmedia.jp/corekeeper" target="_blank" rel="noopener">AppMedia</a>、<a href="https://kamigame.jp/core-keeper/index.html" target="_blank" rel="noopener">神ゲー攻略</a>。※は未確認の名前</p>
   </div>
   <div class="fbot">
-    <a class="flogo" href="../"><img src="../img/mayo-64.png" alt="">まよナビ</a>
+    <a class="flogo" href="../" aria-label="まよナビのトップへ"><img src="../img/mayo-64.png" alt=""><img class="wm" src="../img/wordmark-round.svg" alt="まよナビ" width="95" height="22"></a>
     <div class="flinks"><a href="../">まよナビ</a><a href="#guide">攻略トップ</a><a href="https://core-keeper.fandom.com/" target="_blank" rel="noopener">データの出典</a></div>
     <div class="fcopy">&copy; 2026 まよナビ</div>
   </div>
