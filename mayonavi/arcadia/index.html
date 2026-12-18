@@ -461,7 +461,9 @@ img.hid{filter:brightness(0) blur(6px)!important;opacity:.85}
 .arm2.sp{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .acc.sp{font:inherit;color:inherit}
 dialog.spdlg{max-width:320px;width:calc(100% - 48px);padding:18px 16px 14px;border:2px solid var(--edge);border-radius:10px;color:var(--fg);background:var(--panel)}
-dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
+dialog.spw{cursor:pointer;letter-spacing:.05em}
+img.sil{filter:brightness(0) invert(.3) sepia(.3)!important;-webkit-touch-callout:none;user-select:none;pointer-events:none}
+.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .spdlg p{margin:0 0 14px;font-size:15px;line-height:1.6}
 .spbtns{display:flex;gap:8px;justify-content:flex-end}
 .spbtns .btn{min-width:84px;justify-content:center}
@@ -735,6 +737,7 @@ ol.steps>li::before{content:counter(st);position:absolute;left:0;top:0;width:26p
   </aside>
 </div>
 <main class="wrap" id="main"></main>
+<dialog class="spdlg pn" id="spoilDlg"><p>王と終の神の情報が含まれています。開きますか？</p><div class="spbtns"><button class="btn ghost" data-spno>やめる</button><button class="btn" data-spok>開く</button></div></dialog>
 <dialog class="sheet" id="sheet" aria-label="詳細"><div class="inner pn" id="sheetIn"></div></dialog>
 <footer>
   <div class="ftitle">権利表記</div>
@@ -762,7 +765,7 @@ const imgKeys=h=>[...h.matchAll(/data-i="([^"]+)"/g)].map(m=>m[1]);
 const isMob=k=>/_mob_/.test(k);
 let NAMES=null,NRE=null;
 function linkNames(root,self){
-  if(!NAMES){NAMES=new Map();Object.entries(CARDS).forEach(([n,C])=>{n=+n;const o=C.type==='sec'?C.c:C.r;if(o&&o.img&&o.name.length>=2&&!NAMES.has(o.name))NAMES.set(o.name,{n,img:o.img})});
+  if(!NAMES){NAMES=new Map();Object.entries(CARDS).forEach(([n,C])=>{n=+n;const o=C.type==='sec'?C.c:C.r;if(o&&o.img&&o.name.length>=2&&!NAMES.has(o.name)&&!SPN.has(o.name))NAMES.set(o.name,{n,img:o.img})});
     const ks=[...NAMES.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));NRE=new RegExp(ks.join('|'),'g')}
   root.querySelectorAll('.pn.txt p,.pn.txt li,.pn.txt dd,.pn.txt dt,.tw td,.kv dd').forEach(blk=>{
     const used=new Set();const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('a,.nm')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -866,6 +869,12 @@ const BUILT={};P.forEach(p=>BUILT[p.id]=build(p));
 {const pic={};const rows=[];Object.values(BUILT).forEach(L=>L.forEach(b=>{if(b.k==='rowdex')b.rows.forEach(r=>{rows.push(r);if(r.img&&!pic[r.name])pic[r.name]=r.img});if(b.k==='secdex')b.cards.forEach(c=>{if(c.img&&!pic[c.name])pic[c.name]=c.img})}));
  rows.forEach(r=>{if(!r.img&&pic[r.name])r.img=pic[r.name]})}
 
+/* ---- ネタバレ防止: 王と終の神は、押して確かめるまでシルエットと「？？？」 ---- */
+const SPN=new Set();(BUILT.boss||[]).forEach(b=>{if(b.k==='secdex'&&b.group)b.cards.forEach(c=>SPN.add(c.name))});
+const SPW=/屍霊王|双王|叡智王|終の神|ルクス|ミネルヴァ|パピルス|ドムドム|バムバム/;
+const revealed=new Set();
+const isSpN=n=>SPN.has(n)&&!revealed.has(n);
+const allRevealed=()=>[...SPN].every(n=>revealed.has(n));
 /* ---- 描画 ---- */
 const CARDS={};let cardN=0;
 function subOf(r){for(const k of SUBKEYS){const x=r.kv.find(([h])=>h===k);if(x&&strip(x[1])&&strip(x[1])!==r.name&&strip(x[1]).length<=10)return(k==='品'?'':k+' ')+strip(x[1])}return''}
@@ -920,7 +929,8 @@ function render(p){
     else if(b.k==='table')h+=tableHTML(b,id);
     else if(b.k==='secdex'){
       h+=`<div class="dex cardwrap">${b.cards.map(c=>{const n=cardN++;CARDS[n]={type:'sec',c,pid:p.id};
-        return `<button class="mon" data-card="${n}" id="${p.id}-${c.id}"><div class="pic"><img data-i="${c.img}" alt=""></div><b${c.name.length>8?' class="sm"':''}>${esc(c.name)}</b></button>`}).join('')}</div>`;
+        const sp=SPN.has(c.name);
+        return `<button class="mon${sp?' sp':''}" data-card="${n}"${sp?` data-sp="${esc(c.name)}"`:''} id="${p.id}-${c.id}"><div class="pic"><img${sp?' class="sil"':''} data-i="${c.img}" alt=""></div><b${c.name.length>8?' class="sm"':''}${sp?` data-n="${esc(c.name)}"`:''}>${sp?'？？？':esc(c.name)}</b></button>`}).join('')}</div>`;
     }
     else if(b.k==='rowdex'){
       if(b.mob) h+=`<div class="dex cardwrap" id="${id}">${b.rows.map(r=>{const n=cardN++;CARDS[n]={type:'row',r,pid:p.id};
@@ -942,7 +952,7 @@ function renderTop(){
   <h2>攻略メニュー</h2>
   <div class="igrid c4">${menu.map(p=>`<a class="icell" href="#${p.id}"><img data-i="${MENU_IC[p.id]}" alt="">${esc(p.short2||p.name)}</a>`).join('')}</div>
   <h2>ボス一覧</h2>
-  <div class="igrid c4">${bosses.map(c=>`<a class="icell" href="#boss-${c.id}"><img data-i="${c.img}" alt="">${esc(c.name)}</a>`).join('')}</div>
+  <div class="igrid c4">${bosses.map(c=>{const sp=SPN.has(c.name);return `<a class="icell" href="#boss-${c.id}"${sp?` data-sp="${esc(c.name)}"`:''}><img${sp?' class="sil"':''} data-i="${c.img}" alt=""><span${sp?` data-n="${esc(c.name)}"`:''}>${sp?'？？？':esc(c.name)}</span></a>`}).join('')}</div>
 `;
 }
 const main=$('#main');
@@ -981,7 +991,23 @@ function openCard(n){
   sheetIn.innerHTML=h;linkNames(sheetIn,n);fill(sheetIn);sheetIn.scrollTop=0;
   if(!sheet.open)sheet.showModal();
 }
-main.addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b)openCard(+b.dataset.card)});
+main.addEventListener('click',e=>{const b=e.target.closest('[data-card]');if(b){if(b.dataset.sp&&isSpN(b.dataset.sp)){askSp([b.dataset.sp]);return}openCard(+b.dataset.card)}});
+// ネタバレの確認
+let spNext=null;const spDlg=$('#spoilDlg');
+function askSp(names,then){spNext=[names,then];if(spDlg.showModal)spDlg.showModal();else spDlg.setAttribute('open','')}
+function revealSp(names){names.forEach(n=>revealed.add(n));document.querySelectorAll('[data-sp]').forEach(el=>{if(!revealed.has(el.dataset.sp))return;el.querySelectorAll('.sil').forEach(i=>i.classList.remove('sil'));const nb=el.querySelector('[data-n]');if(nb)nb.textContent=nb.dataset.n;el.classList.remove('sp');el.removeAttribute('data-sp')});
+  if(allRevealed()){document.querySelectorAll('details[data-spf]').forEach(d=>d.removeAttribute('data-spf'));document.querySelectorAll('.spw').forEach(w=>w.replaceWith(w.dataset.w))}}
+spDlg.addEventListener('click',e=>{if(e.target.closest('[data-spok]')){spDlg.close();const [n,t]=spNext||[];if(n){revealSp(n);if(t)t()}spNext=null;return}
+  if(e.target.closest('[data-spno]')||e.target===spDlg){spDlg.close();spNext=null}});
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-sp]');if(a&&isSpN(a.dataset.sp)){e.preventDefault();askSp([a.dataset.sp])}},true);
+// 折りたたみの外に出ている名前(武器・防具の見出しなど)は「？？？」にしておく
+const SPT=/屍霊王|双王|叡智王|ルクス＝エテルナ|ミネルヴァ|パピルス|ドムドム|バムバム/g;
+(()=>{const w=document.createTreeWalker(main,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode()){if(n.parentElement.closest('details.fold,[data-n],script,style'))continue;SPT.lastIndex=0;if(SPT.test(n.textContent))ns.push(n)}
+  ns.forEach(n=>{const f=document.createElement('span');f.innerHTML=esc(n.textContent).replace(SPT,m=>`<span class="spw" data-w="${m}">？？？</span>`);n.replaceWith(...f.childNodes)})})();
+document.addEventListener('click',e=>{const w=e.target.closest('.spw');if(w&&!allRevealed()){e.preventDefault();e.stopPropagation();askSp([...SPN])}},true);
+// 王や終の神に触れている折りたたみは、開く前に確かめる
+document.querySelectorAll('details.fold').forEach(d=>{if(SPW.test(d.textContent))d.dataset.spf='1';
+  d.querySelector('summary').addEventListener('click',e=>{if(d.dataset.spf&&!d.open&&!allRevealed()){e.preventDefault();askSp([...SPN],()=>{d.open=true})}})});
 sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('[data-close]'))sheet.close()});
 sheetIn.addEventListener('click',e=>{const c=e.target.closest('.nm[data-card]');if(c){openCard(+c.dataset.card);return}const a=e.target.closest('a[href^="#"]');if(a)sheet.close()});
 
@@ -1018,7 +1044,7 @@ const q=$('#q'),res=$('#results');
 q.addEventListener('input',()=>{
   const v=q.value.trim().toLowerCase();
   if(!v){res.hidden=true;return}
-  const hits=IDX.filter(e=>e.t.toLowerCase().includes(v)).sort((a,b)=>b.w-a.w).slice(0,40);
+  const hits=IDX.filter(e=>e.t.toLowerCase().includes(v)&&(allRevealed()||!SPW.test(e.t+' '+e.s))).sort((a,b)=>b.w-a.w).slice(0,40);
   res.innerHTML=hits.length?hits.map(e=>{const t=e.t.length>60?e.t.slice(0,60)+'…':e.t;return `<a href="${e.card!=null?'#':'#'+e.id}"${e.card!=null?` data-open="${e.card}" data-pid="${CARDS[e.card].pid}"`:''}>${esc(t)}<small>${esc(e.s)}</small></a>`}).join(''):'<p>見つかりません</p>';
   res.hidden=false;
 });

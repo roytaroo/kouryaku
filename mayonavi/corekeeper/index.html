@@ -460,7 +460,8 @@ img.hid{filter:brightness(0) blur(6px)!important;opacity:.85}
 .arm2.sp{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
 .acc.sp{font:inherit;color:inherit}
 dialog.spdlg{max-width:320px;width:calc(100% - 48px);padding:18px 16px 14px;border:2px solid var(--edge);border-radius:10px;color:var(--fg);background:var(--panel)}
-dialog.spdlg::backdrop{background:rgba(0,0,0,.6)}
+img.sil{filter:brightness(0) invert(.3) sepia(.3)!important;-webkit-touch-callout:none;user-select:none;pointer-events:none}
+.spdlg::backdrop{background:rgba(0,0,0,.6)}
 .spdlg p{margin:0 0 14px;font-size:15px;line-height:1.6}
 .spbtns{display:flex;gap:8px;justify-content:flex-end}
 .spbtns .btn{min-width:84px;justify-content:center}
@@ -1087,6 +1088,8 @@ const SPOIL_W=[[/コア・コマンダー|Core Commander/,"commander"],[/ウル�
 const isSpT=t=>SPOIL_W.some(([re,k])=>re.test(t)&&!revealed.has(k));
 const spKey=t=>{const f=SPOIL_W.find(([re,k])=>re.test(t)&&!revealed.has(k));return f?f[1]:""};
 const SECRET='<span class="secret"></span>';
+// ネタバレの絵は、形だけ見えるシルエットにする
+const SIL=u=>`<img class="sil" src="${u}" alt="" loading="lazy" draggable="false">`;
 let spoilNext=null;
 function askSpoil(k,then){spoilNext=[k,then];const d=$("#spoilDlg");if(d.showModal)d.showModal();else d.setAttribute("open","")}
 const RD=n=>`<span class="rd" style="width:${n}em"></span>`;
@@ -1102,7 +1105,7 @@ function renderGuide(){
     $("#hero").innerHTML=`<div class="stage"><img src="${bimg(bossById.oblidra)}" alt=""></div><div><div class="k">ルート完了</div><h3>残りのボス</h3><p>アイヴィー・モルファ・イグニアス・アトラスワーム${isSp("urschleim")?"":"・ウルシュライム"}${isSp("oblidra")?"":"・オブリドラ"}</p><a class="btn" href="#bosses">ボス</a></div>`;
   }else{
     const s=STEPS[i],sp=stepSp(s),b=s.boss&&bossById[s.boss];
-    $("#hero").innerHTML=`<div class="stage">${sp?SECRET:`<img src="${stepImg(i)}" alt="">`}</div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div><h3>${esc(s.t)}</h3><p>${s.d}</p>${b?`<button class="btn" data-open="${b.id}">攻略</button>`:`<button class="btn ghost" data-step="${i}"><i class="cb"></i>完了</button>`}</div>`;
+    $("#hero").innerHTML=`<div class="stage">${sp?SIL(stepImg(i)):`<img src="${stepImg(i)}" alt="">`}</div><div><div class="k">次の目標 ${i+1}/${STEPS.length}</div><h3>${esc(s.t)}</h3><p>${s.d}</p>${b?`<button class="btn" data-open="${b.id}">攻略</button>`:`<button class="btn ghost" data-step="${i}"><i class="cb"></i>完了</button>`}</div>`;
   }
   const core=["glurch","ghorm","malugaz"].filter(x=>beaten.includes(x)).length;
   const souls=["azeos","omoroth","raakar","druidra","crydra","pyrdra"].filter(x=>beaten.includes(x)).length;
@@ -1114,7 +1117,7 @@ function renderGuide(){
     const s=s0,sp=stepSp(s);
     const d=stepDone(k),cur=k===i;
     const link=s.boss?` <a href="#boss-${s.boss}">攻略</a>`:"";
-    return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" ${sp?`data-reveal="${sp}"`:`data-step="${k}"`} aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}">${sp?SECRET:`<img src="${stepImg(k)}" alt="">`}</button><div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div></li>`+
+    return `<li class="node${d?" done":""}${cur?" cur":""}"><button class="orb" ${sp?`data-reveal="${sp}"`:`data-step="${k}"`} aria-pressed="${d}" aria-label="${esc(s.t)}を${d?"未完了に戻す":"完了にする"}">${sp?SIL(stepImg(k)):`<img src="${stepImg(k)}" alt="">`}</button><div class="pn txt"><b>${esc(s.t)}</b><p>${s.d}${link}</p></div></li>`+
       (s.gate?`<li class="gate">${s.gate}</li>`:"");
   }).join("");
   if(typeof renderNavi==="function"&&typeof ENEMIES!=="undefined") try{renderNavi()}catch(e){}
@@ -1132,7 +1135,7 @@ function renderDex(){
   $("#bossFilter").innerHTML=Object.entries(opts).map(([k,v])=>`<button class="chip" data-f="${k}" aria-pressed="${k===bossFilter}">${v}</button>`).join("");
   const vis=b=>bossFilter==="all"||(bossFilter==="req"?b.req:bossFilter==="left"?!beaten.includes(b.id):b.st===bossFilter);
   $("#dex").innerHTML=BOSSES.filter(vis).map(b=>{const d=beaten.includes(b.id);
-    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic">${SECRET}</div><b>？？？</b><small>${esc(b.area)}</small></button>`;
+    if(isSp(b.id)) return `<button class="mon sp" data-reveal="${b.id}"><span class="no">${NO[b.id]}</span><div class="pic">${SIL(bimg(b))}</div><b>？？？</b><small>${esc(b.area)}</small></button>`;
     return `<button class="mon${d?" beat seen":""}" data-open="${b.id}"><span class="no">${NO[b.id]}</span>${b.req?`<span class="storyt">ストーリー</span>`:""}<div class="pic"><img src="${bimg(b)}" alt="" loading="lazy"></div><b${b.jp.length>7?' class="sm"':""}>${esc(b.jp)}</b><small>${esc(b.area)}</small></button>`}).join("")||`<p class="muted">該当するボスはいません。</p>`;
 }
 
@@ -1197,7 +1200,7 @@ let areaSel=store.get("area",0);
 function renderMap(){
   $("#map").innerHTML=`<div class="wmap"><img src="${IMG}worldmap.webp" alt="ワールドマップの例" width="900" height="975">${PINS.map((p,i)=>`<button class="pin${areaSel===i?" sel":""}" data-area="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-label="${AREAS[i].jp}"><img src="${IMG+PIN_ICON[i]}.png" alt=""></button>`).join("")}</div>`;
   const a=AREAS[areaSel];
-  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>isSp(id)?`<button class="mini" data-reveal="${id}">${SECRET}${RD(4)}</button>`:`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}${(()=>{const ms=ENEMIES.filter(m=>m.a===areaSel);return ms.length?`<div class="sub" style="margin-top:10px">出てくる敵</div><div class="bosses">${ms.map(m=>`<button class="mini" data-mob="${m.id}"><img src="${mimg(m)}" alt="">${esc(m.jp)}</button>`).join("")}</div>`:""})()}`;
+  $("#areaCard").innerHTML=`${BANNER[areaSel]?`<img class="banner" src="${IMG+BANNER[areaSel]}" alt="">`:""}<div class="row"><h3>${esc(a.jp)}</h3><span class="tag">${esc(a.ring)}</span>${a.ore?ore(a.ore):""}</div><div class="small muted">${esc(a.en)}</div><p class="small" style="margin:6px 0 0">${esc(a.note)}</p>${AREA_BOSS[areaSel].length?`<div class="bosses">${AREA_BOSS[areaSel].map(id=>isSp(id)?`<button class="mini" data-reveal="${id}">${SIL(bimg(bossById[id]))}${RD(4)}</button>`:`<button class="mini" data-open="${id}"><img src="${bimg(bossById[id])}" alt="">${esc(bossById[id].jp)}</button>`).join("")}</div>`:""}${(()=>{const ms=ENEMIES.filter(m=>m.a===areaSel);return ms.length?`<div class="sub" style="margin-top:10px">出てくる敵</div><div class="bosses">${ms.map(m=>`<button class="mini" data-mob="${m.id}"><img src="${mimg(m)}" alt="">${esc(m.jp)}</button>`).join("")}</div>`:""})()}`;
 }
 
 // ===== 防具 =====
@@ -1250,7 +1253,7 @@ function renderMobs(){
   const showArea=mobKind==="enemy";
   $("#mobFilter").hidden=!showArea;
   if(showArea) $("#mobFilter").innerHTML=[[-1,"全エリア"],...AREA_SHORT.map((a,i)=>[i,a])].map(([k,v])=>`<button class="chip" data-mf="${k}" aria-pressed="${k===mobFilter}">${v}</button>`).join("");
-  const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SECRET:`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
+  const card=(attr,img,name,sub,cls)=>{const L=name.replace(/&[a-z]+;/g,"_").length;return `<button class="mon seen mob${cls||""}" ${attr}><div class="pic">${cls&&cls.includes("sp")?SIL(img):`<img src="${img}" alt="" loading="lazy">`}</div><b${L>11?' class="xs"':L>7?' class="sm"':""}>${name}</b><small>${sub}</small></button>`};
   let h="";
   if(mobKind==="all"||mobKind==="enemy") h+=ENEMIES.filter(m=>!showArea||mobFilter<0||m.a===mobFilter).sort((a,b)=>a.a-b.a||(a.hp||0)-(b.hp||0))
     .map(m=>isSpM(m)?card(`data-reveal="mobs"`,mimg(m),"？？？",`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`," sp"):card(`data-mob="${m.id}"`,mimg(m),esc(m.jp),`HP ${m.hp?m.hp.toLocaleString():"-"} ・ ${AREA_SHORT[m.a]}`)).join("");
@@ -1317,7 +1320,7 @@ function renderAcc(){
     `<select class="chip sel" id="accStat" aria-label="効果で絞る">${Object.entries(STAT_G).map(([k,v])=>`<option value="${k}"${k===accStat?" selected":""}>${v}</option>`).join("")}</select>`;
   const list=ACCS.filter(a=>(accType==="all"||a.t===accType)&&(!accStat||a.st.some(([id])=>STAT_RE[accStat].test(id)))).sort((x,y)=>x.lv-y.lv||x.jp.localeCompare(y.jp,"ja"));
   $("#accCount").textContent=list.length===ACCS.length?ACCS.length+"種":list.length+" / "+ACCS.length+"種";
-  $("#accList").innerHTML=list.map(a=>spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))?`<button class="pn acc sp" data-reveal="${spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))}"><div class="well ico">${SECRET}</div><div class="body"><b>${RD(6)}</b><small>${RD(9)}</small></div></button>`:`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
+  $("#accList").innerHTML=list.map(a=>spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))?`<button class="pn acc sp" data-reveal="${spKey(a.jp+" "+a.en+" "+a.src.map(x=>x[0]).join(" "))}"><div class="well ico">${SIL(`${IMG}i-${a.s}.png`)}</div><div class="body"><b>${RD(6)}</b><small>${RD(9)}</small></div></button>`:`<button class="pn acc r-${a.r}" data-acc="${a.s}"><div class="well ico"><img src="${IMG}i-${a.s}.png" alt="" loading="lazy"></div><div class="body"><div class="lv">Lv.${a.lv} ・ ${ACC_T[a.t]}${a.se?" ・ イベント":""}</div><b>${esc(a.jp)}</b><ul>${a.st.slice(0,3).map(x=>`<li>${esc(statTxt(x))}</li>`).join("")}</ul><small>${esc(accSrc(a))}</small></div></button>`).join("")||`<p class="muted">該当するアクセサリーはありません。</p>`;
 }
 function openAcc(s){
   const a=accBySlug[s]; if(!a) return;
@@ -1412,7 +1415,7 @@ function renderItems(){
   $("#itemCat").innerHTML=Object.entries(ICAT).map(([k,v])=>`<button class="chip" data-ic="${k}" aria-pressed="${k===icat}">${v}</button>`).join("");
   const l=itemList();
   $("#itemN").textContent=l.length===ITEMS.length?ITEMS.length+"種":l.length+" / "+ITEMS.length+"種";
-  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>{const k=spKey(x.j+" "+x.e);return k?`<button class="it sp" data-reveal="${k}">${SECRET}<span>${RD(5)}</span></button>`:`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`}).join("")||`<p class="muted">該当なし</p>`;
+  $("#itemGrid").innerHTML=l.slice(0,ishow).map(x=>{const k=spKey(x.j+" "+x.e);return k?`<button class="it sp" data-reveal="${k}">${SIL(`${IMG}i-${x.s}.png`)}<span>${RD(5)}</span></button>`:`<button class="it r-${RARC[x.r??1]}" data-item="${x.s}" title="${esc(x.e)}"><img src="${IMG}i-${x.s}.png" alt="" loading="lazy"><span class="${x.j.length>11?"xs":x.j.length>8?"sm":""}">${esc(x.j)}</span>${isort==="lv"&&x.l?`<small>Lv.${x.l}</small>`:isort==="sell"&&x.v?`<small>${x.v.toLocaleString()}</small>`:""}</button>`}).join("")||`<p class="muted">該当なし</p>`;
   $("#itemMore").hidden=l.length<=ishow;
 }
 const icell=(s,n,pct)=>`<button class="drop" data-item="${s}" title="${esc((itemBySlug[s]||{}).e||s)}">${n&&n!==1?`<span class="amt">×${n}</span>`:""}<img src="${IMG}i-${s}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><small>${esc(iname(s))}</small>${pct?`<span class="pct">${esc(pct)}</span>`:""}</button>`;
@@ -1462,7 +1465,7 @@ const TOP_MENU=[["ストーリーの進め方","i-the-core","#story"],["ボス�
 function renderTop(){
   const ic=f=>IMG+(f.includes(".")?f:f+".png");
   $("#topMenu").innerHTML=TOP_MENU.map(([n,f,h,sc])=>`<a class="icell" href="${h}"${sc?` data-scroll="${sc}"`:""}><img src="${ic(f)}" alt=""><span>${n}</span></a>`).join("");
-  $("#topBoss").innerHTML=BOSSES.map(b=>isSp(b.id)?`<button class="icell" data-reveal="${b.id}">${SECRET}<span>？？？</span></button>`:`<a class="icell" href="#boss-${b.id}"><img src="${bimg(b)}" alt="" loading="lazy"><span>${esc(b.jp)}</span></a>`).join("");
+  $("#topBoss").innerHTML=BOSSES.map(b=>isSp(b.id)?`<button class="icell" data-reveal="${b.id}">${SIL(bimg(b))}<span>？？？</span></button>`:`<a class="icell" href="#boss-${b.id}"><img src="${bimg(b)}" alt="" loading="lazy"><span>${esc(b.jp)}</span></a>`).join("");
   $("#topArea").innerHTML=AREAS.map((a,i)=>`<a href="#areas" data-goarea="${i}">${esc(a.jp)}</a>`).join("")+(AREAS.length%3?"<span>-</span>".repeat(3-AREAS.length%3):"");
   const ik=Object.entries(ICAT).filter(([k])=>k!=="all");
   $("#topItem").innerHTML=ik.map(([k,v])=>`<a href="#items" data-ic="${k}">${v}</a>`).join("")+(ik.length%3?"<span>-</span>".repeat(3-ik.length%3):"");
@@ -1531,7 +1534,7 @@ function renderArmor(){
   const list=SETS.filter(S=>armorFilter==="all"||(armorFilter==="arm"?S.arm:armorFilter==="acc"?!S.arm:S.st===armorFilter)).sort((a,b)=>(a.lv||0)-(b.lv||0)||a.n.localeCompare(b.n,"ja"));
   const tiers=[["Lv.1〜9",0,9],["Lv.10〜16",10,16],["Lv.17〜",17,99]];
   $("#armors").innerHTML=tiers.map(([t,lo,hi])=>{const xs=list.filter(S=>(S.lv||0)>=lo&&(S.lv||0)<=hi);if(!xs.length)return"";
-    return `<div class="tier">${t}</div>`+xs.map(S=>spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))?`<button class="pn arm2 sp" data-reveal="${spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))}"><div class="ah"><b>${RD(6)}</b></div><div class="pcs">${S.p.map(()=>SECRET).join("")}</div><ul class="bon"><li>${RD(12)}</li></ul></button>`:`<div class="pn arm2" id="set-${S.id}">
+    return `<div class="tier">${t}</div>`+xs.map(S=>spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))?`<button class="pn arm2 sp" data-reveal="${spKey(S.nm+" "+S.src+" "+S.p.map(([p])=>iname(p)).join(" "))}"><div class="ah"><b>${RD(6)}</b></div><div class="pcs">${S.p.map(([s])=>SIL(`${IMG}i-${s}.png`)).join("")}</div><ul class="bon"><li>${RD(12)}</li></ul></button>`:`<div class="pn arm2" id="set-${S.id}">
       <div class="ah"><b>${esc(S.nm)}</b><span class="lv">Lv.${S.lv||"-"}${S.st!=="misc"?" ・ "+SETK[S.st]:""}</span></div>
       <div class="pcs">${S.p.map(([s])=>`<button data-item="${s}" title="${esc(iname(s))}"><img src="${IMG}i-${s}.png" alt="" loading="lazy"></button>`).join("")}${S.ar||S.hp?`<span class="tot">${S.ar?`防具 +${S.ar}`:""}${S.ar&&S.hp?" ・ ":""}${S.hp?`体力 +${S.hp}`:""}</span>`:""}</div>
       <ul class="bon">${S.b.map(([n,id,v])=>`<li><span class="pn2">${n}部位</span>${esc(setStat([id,v]))}</li>`).join("")}</ul>
