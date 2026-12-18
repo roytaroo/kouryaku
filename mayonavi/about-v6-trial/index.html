@@ -137,9 +137,10 @@ section{position:relative}
 .hero h1{font-weight:900;line-height:1.35;margin:18px calc(var(--gut) - var(--side)) 0;white-space:nowrap;font-size:clamp(20px,calc(6*var(--vw)),26px);letter-spacing:.06em}
 .hero h1 span{display:inline-block}
 .kv{position:relative;width:min(84%,320px);aspect-ratio:1/1.24;margin:22px auto 0}
-/* ADAYの縦長のアーチ。ふちがゆっくり揺れる */
-.kv::before{content:"";position:absolute;inset:0;background:var(--sun);border-radius:50% 50% 22% 22%/40% 40% 18% 18%;animation:arch 9s ease-in-out infinite}
-@keyframes arch{0%,100%{border-radius:50% 50% 22% 22%/40% 40% 18% 18%}30%{border-radius:56% 44% 26% 18%/43% 37% 21% 15%}65%{border-radius:44% 56% 18% 26%/37% 43% 15% 21%}}
+/* 羊の後ろの黄色。形を変えながらゆっくり回る */
+.kv::before{content:"";position:absolute;left:-3%;right:-3%;bottom:0;aspect-ratio:1;background:var(--sun);border-radius:46% 54% 42% 58%/55% 45% 55% 45%;animation:liq 7s ease-in-out infinite,spin 30s linear infinite}
+@keyframes liq{0%,100%{border-radius:46% 54% 42% 58%/55% 45% 55% 45%;scale:1}25%{border-radius:58% 42% 52% 48%/46% 58% 42% 54%;scale:1.03}50%{border-radius:44% 56% 60% 40%/58% 44% 56% 42%;scale:.98}75%{border-radius:54% 46% 40% 60%/42% 54% 46% 58%;scale:1.02}}
+@keyframes spin{to{rotate:360deg}}
 /* 英字ロゴは羊の後ろ。羊の頭がロゴに重なる */
 .kv .sheep{position:absolute;left:10%;right:0;bottom:2%;z-index:3} /* 絵の中で羊の体は左寄りなので、箱を右へずらして真ん中に見せる */
 .kv .sheep img{width:100%}
@@ -150,6 +151,8 @@ section{position:relative}
 /* 2. 迷うとき(箱なし。羊は見出しの横に大きく) */
 .ask{padding:40px 0 40px}
 .ask .sh{margin-bottom:70px}
+.bridge{margin-top:110px}
+.bridge p{font-weight:900;font-size:clamp(28px,calc(8.4*var(--vw)),33px);line-height:1.32}
 .qgrid{display:grid;gap:0}
 .qi h3{font-weight:900;font-size:clamp(25px,calc(7.4*var(--vw)),30px);line-height:1.32;padding-bottom:4px}
 .qrow{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
@@ -269,6 +272,7 @@ section{position:relative}
 
 /* 4. 数字 */
 .nums{padding:120px 0 0}
+.kick{font-weight:700;font-size:15px;color:var(--muted);margin-bottom:6px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
 .stat{background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 1px 0 #171f2e0d}
 .stat b{display:block;font-family:"cg",var(--font);font-weight:800;font-size:46px;line-height:1;letter-spacing:-.01em}
@@ -306,6 +310,7 @@ section{position:relative}
 
 /* 7. 最後(黄色の面) */
 .end{padding:calc(var(--arc) + 44px) 0 0;overflow:hidden;text-align:center}
+.end h2,.end .go,.end .play{position:relative;left:calc((var(--gut) - var(--side))/2)} /* 道の分の余白の差だけ右へ寄せ、画面の真ん中にそろえる */
 .end h2{font-weight:900;font-size:clamp(36px,calc(11.4*var(--vw)),46px);line-height:1.18;width:fit-content;margin-inline:auto}
 .end h2 span{display:block;white-space:nowrap}
 .end .go{margin-top:26px;min-height:64px;font-size:17px;padding-left:30px}
@@ -398,6 +403,7 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
         <div class="qrow"><div class="shot phone"><div class="scr"><img class="full" src="img/z_items.webp?v=785" alt="コアキーパー攻略のアイテム図鑑" width="600" height="1301" loading="lazy"></div></div><div class="qv"><img class="chara pop" src="img/sheep-loupe.webp" alt="" width="540" height="700" loading="lazy"></div></div>
       </article>
     </div>
+    <div class="lane bridge"><p>こんなときは、<br>まよナビ。</p></div>
   </section>
 
   <section class="side sun" aria-labelledby="h-side">
@@ -425,14 +431,14 @@ footer p{font-size:12px;color:#ffffff8c;line-height:1.8}
     </div>
     <div class="lane swp" data-road="l">
       <div class="swp-ph phone"><div class="scr"><div class="strip"><img src="img/p_search.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_story.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/p_spoil.webp" alt="" width="780" height="1560" loading="lazy"><img src="img/ck_cook.webp" alt="" width="780" height="1560" loading="lazy"></div></div></div>
-      <div class="swp-cap"><div class="cap on"><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div><div class="cap"><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>戦い方を選ぶと、<span class="nb">今作れる装備が</span><span class="nb">並びます。</span></p></div><div class="cap"><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div><div class="cap"><h3>料理を組み合わせて試す</h3><p>食材を2つ選ぶと、<span class="nb">できる料理と</span><span class="nb">効果がわかります。</span></p></div></div>
-      <div class="swp-nav"><div class="dots"><button type="button" class="on" aria-label="名前で、まとめて検索"></button><button type="button" aria-label="進み具合に合わせたおすすめ"></button><button type="button" aria-label="ネタバレを隠せる"></button><button type="button" aria-label="料理を組み合わせて試す"></button></div><p class="swipe">画面をスワイプ<i></i></p></div>
+      <div class="swp-cap"><div class="cap on"><h3>名前で、まとめて検索</h3><p>ボスもアイテムも防具も、<span class="nb">ひとつの検索欄から。</span></p></div><div class="cap"><h3>進み具合に合わせた<span class="nb">おすすめ</span></h3><p>今いる場所や進み具合から、<span class="nb">次に役立つものが</span><span class="nb">並びます。</span></p></div><div class="cap"><h3>ネタバレを隠せる</h3><p>終盤のボスやエリアは、<span class="nb">押すまで</span><span class="nb">表示しません。</span></p></div><div class="cap"><h3>ゲームに合わせた<span class="nb">ツール</span></h3><p>料理の組み合わせのように、<span class="nb">そのゲームで役立つ</span><span class="nb">道具を用意しています。</span></p></div></div>
+      <div class="swp-nav"><div class="dots"><button type="button" class="on" aria-label="名前で、まとめて検索"></button><button type="button" aria-label="進み具合に合わせたおすすめ"></button><button type="button" aria-label="ネタバレを隠せる"></button><button type="button" aria-label="ゲームに合わせたツール"></button></div><p class="swipe">画面をスワイプ<i></i></p></div>
     </div>
   </section>
 
   <section class="nums" aria-labelledby="h-nums">
     <div class="lane r" data-road="r">
-      <div class="sh"><h2 id="h-nums">コアキーパー攻略の<br>収録数</h2></div>
+      <div class="sh"><p class="kick">たとえば</p><h2 id="h-nums">コアキーパー攻略の<br>収録数</h2></div>
       <div class="stats">
         <div class="stat big"><b data-n="1870">1870</b><span>アイテム</span></div>
         <div class="stat"><b data-n="20">20</b><span>ボス</span></div>
@@ -672,20 +678,24 @@ if(toc.length&&window.IntersectionObserver){const io3=new IntersectionObserver(e
 {const ph=document.querySelector('.swp-ph');if(ph){
   const strip=ph.querySelector('.strip'),caps=[...document.querySelectorAll('.swp-cap .cap')],dots=[...document.querySelectorAll('.swp .dots button')],N=caps.length;
   let i=0,x0=0,y0=0,dx=0,on=false,lock=0;
-  const go=n=>{i=Math.max(0,Math.min(N-1,n));strip.style.transform=`translateX(${-i*100}%)`;caps.forEach((c,k)=>c.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i))};
+  // 両端に反対側の画面の写しを置き、最後の次は最初へ(一周するように)。写しに着いたら本物へ瞬時に戻す
+  const im=[...strip.children];strip.prepend(im[N-1].cloneNode());strip.append(im[0].cloneNode());let wrap=null;
+  const snap=()=>{if(wrap===null)return;strip.style.transition='none';strip.style.transform=`translateX(${-(wrap+1)*100}%)`;strip.offsetWidth;strip.style.transition='';wrap=null};
+  strip.addEventListener('transitionend',e=>{if(e.target===strip&&e.propertyName==='transform')snap()});
+  const go=n=>{snap();i=(n+N)%N;if(n!==i)wrap=i;strip.style.transform=`translateX(${-(n+1)*100}%)`;caps.forEach((c,k)=>c.classList.toggle('on',k===i));dots.forEach((d,k)=>d.classList.toggle('on',k===i))};
   dots.forEach((d,k)=>d.addEventListener('click',()=>go(k)));
-  ph.addEventListener('pointerdown',e=>{on=true;lock=0;x0=e.clientX;y0=e.clientY;dx=0;if(e.pointerType==='mouse')e.preventDefault()});
+  ph.addEventListener('pointerdown',e=>{snap();on=true;lock=0;x0=e.clientX;y0=e.clientY;dx=0;if(e.pointerType==='mouse')e.preventDefault()});
   addEventListener('pointermove',e=>{if(!on)return;const mx=e.clientX-x0,my=e.clientY-y0;
     if(!lock){if(Math.abs(mx)>8&&Math.abs(mx)>Math.abs(my)){lock=1;ph.classList.add('drag');try{ph.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(my)>8){on=false;return}}
-    if(lock){dx=(i===0&&mx>0)||(i===N-1&&mx<0)?mx*.3:mx;strip.style.transform=`translateX(calc(${-i*100}% + ${dx}px))`}});
+    if(lock){dx=mx;strip.style.transform=`translateX(calc(${-(i+1)*100}% + ${dx}px))`}});
   const end=()=>{if(!on)return;on=false;ph.classList.remove('drag');if(lock){const w=strip.offsetWidth;go(dx<-w*.18?i+1:dx>w*.18?i-1:i)}};
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
   ph.addEventListener('dragstart',e=>e.preventDefault());
   go(0);
   // 最初に見えた時に1回だけ、次の画面を16pxのぞかせる
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&window.IntersectionObserver){let touched=false;ph.addEventListener('pointerdown',()=>{touched=true;strip.style.transition=''});dots.forEach(d=>d.addEventListener('click',()=>{touched=true;strip.style.transition=''}));
-    const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();setTimeout(()=>{if(touched||i)return;strip.style.transition='transform .42s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(-16px)';
-      setTimeout(()=>{if(touched)return;strip.style.transition='transform .5s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(0%)';setTimeout(()=>{if(!touched)strip.style.transition=''},520)},540)},600)},{threshold:.6});io.observe(ph)}
+    const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();setTimeout(()=>{if(touched||i)return;strip.style.transition='transform .42s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(calc(-100% - 16px))';
+      setTimeout(()=>{if(touched)return;strip.style.transition='transform .5s cubic-bezier(.23,1,.32,1)';strip.style.transform='translateX(-100%)';setTimeout(()=>{if(!touched)strip.style.transition=''},520)},540)},600)},{threshold:.6});io.observe(ph)}
 }}
 
 // 「次の目標」を手にとる: スマホの中のカードを取り出して大きく操作し、閉じるとスマホに戻る
